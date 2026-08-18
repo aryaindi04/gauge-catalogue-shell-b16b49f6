@@ -14,7 +14,6 @@ import { Route as AboutRouteImport } from './routes/about'
 import { Route as ContactRouteImport } from './routes/contact'
 import { Route as PrivacyPolicyRouteImport } from './routes/privacy-policy'
 import { Route as RequestAQuoteRouteImport } from './routes/request-a-quote'
-import { Route as TestimonialsRouteImport } from './routes/testimonials'
 import { Route as ProductsIndexRouteImport } from './routes/products.index'
 import { Route as ProductsSlugRouteImport } from './routes/products.$slug'
 
@@ -43,11 +42,6 @@ const RequestAQuoteRoute = RequestAQuoteRouteImport.update({
   path: '/request-a-quote',
   getParentRoute: () => rootRouteImport,
 } as any)
-const TestimonialsRoute = TestimonialsRouteImport.update({
-  id: '/testimonials',
-  path: '/testimonials',
-  getParentRoute: () => rootRouteImport,
-} as any)
 const ProductsIndexRoute = ProductsIndexRouteImport.update({
   id: '/products/',
   path: '/products/',
@@ -65,7 +59,6 @@ export interface FileRoutesByFullPath {
   '/contact': typeof ContactRoute
   '/privacy-policy': typeof PrivacyPolicyRoute
   '/request-a-quote': typeof RequestAQuoteRoute
-  '/testimonials': typeof TestimonialsRoute
   '/products/$slug': typeof ProductsSlugRoute
   '/products/': typeof ProductsIndexRoute
 }
@@ -75,7 +68,6 @@ export interface FileRoutesByTo {
   '/contact': typeof ContactRoute
   '/privacy-policy': typeof PrivacyPolicyRoute
   '/request-a-quote': typeof RequestAQuoteRoute
-  '/testimonials': typeof TestimonialsRoute
   '/products/$slug': typeof ProductsSlugRoute
   '/products': typeof ProductsIndexRoute
 }
@@ -86,7 +78,6 @@ export interface FileRoutesById {
   '/contact': typeof ContactRoute
   '/privacy-policy': typeof PrivacyPolicyRoute
   '/request-a-quote': typeof RequestAQuoteRoute
-  '/testimonials': typeof TestimonialsRoute
   '/products/$slug': typeof ProductsSlugRoute
   '/products/': typeof ProductsIndexRoute
 }
@@ -98,7 +89,6 @@ export interface FileRouteTypes {
     | '/contact'
     | '/privacy-policy'
     | '/request-a-quote'
-    | '/testimonials'
     | '/products/$slug'
     | '/products/'
   fileRoutesByTo: FileRoutesByTo
@@ -108,7 +98,6 @@ export interface FileRouteTypes {
     | '/contact'
     | '/privacy-policy'
     | '/request-a-quote'
-    | '/testimonials'
     | '/products/$slug'
     | '/products'
   id:
@@ -118,7 +107,6 @@ export interface FileRouteTypes {
     | '/contact'
     | '/privacy-policy'
     | '/request-a-quote'
-    | '/testimonials'
     | '/products/$slug'
     | '/products/'
   fileRoutesById: FileRoutesById
@@ -129,7 +117,6 @@ export interface RootRouteChildren {
   ContactRoute: typeof ContactRoute
   PrivacyPolicyRoute: typeof PrivacyPolicyRoute
   RequestAQuoteRoute: typeof RequestAQuoteRoute
-  TestimonialsRoute: typeof TestimonialsRoute
   ProductsSlugRoute: typeof ProductsSlugRoute
   ProductsIndexRoute: typeof ProductsIndexRoute
 }
@@ -171,13 +158,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof RequestAQuoteRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/testimonials': {
-      id: '/testimonials'
-      path: '/testimonials'
-      fullPath: '/testimonials'
-      preLoaderRoute: typeof TestimonialsRouteImport
-      parentRoute: typeof rootRouteImport
-    }
     '/products/': {
       id: '/products/'
       path: '/products'
@@ -201,7 +181,6 @@ const rootRouteChildren: RootRouteChildren = {
   ContactRoute: ContactRoute,
   PrivacyPolicyRoute: PrivacyPolicyRoute,
   RequestAQuoteRoute: RequestAQuoteRoute,
-  TestimonialsRoute: TestimonialsRoute,
   ProductsSlugRoute: ProductsSlugRoute,
   ProductsIndexRoute: ProductsIndexRoute,
 }
