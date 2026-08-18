@@ -37,6 +37,18 @@ export interface Testimonial {
   active: boolean;
 }
 
+/** A curated Instagram Reel/video card shown on the homepage. */
+export interface InstagramReel {
+  id: string;
+  /** Thumbnail image URL/import used for the card visual. */
+  thumbnail: string;
+  /** Optional short caption. */
+  caption?: string;
+  /** External link to the Reel on Instagram. */
+  url: string;
+  active: boolean;
+}
+
 export type EnquiryStatus = "New" | "Contacted" | "Quoted" | "Closed";
 
 export interface Enquiry {

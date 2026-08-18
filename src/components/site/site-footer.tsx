@@ -22,7 +22,6 @@ export function SiteFooter() {
               { to: "/products", label: "Products" },
               { to: "/request-a-quote", label: "Request a Quote" },
               { to: "/about", label: "About us" },
-              { to: "/testimonials", label: "Testimonials" },
               { to: "/contact", label: "Contact" },
               { to: "/privacy-policy", label: "Privacy Policy" },
             ].map((l) => (

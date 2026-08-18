@@ -1,9 +1,16 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { ArrowRight, PackageCheck, Ruler, Truck } from "lucide-react";
+import { ArrowRight, Star } from "lucide-react";
 import heroImage from "@/assets/hero-hotelware.jpg";
 import { ProductCard } from "@/components/site/product-card";
+import { ReelCard } from "@/components/site/reel-card";
 import { Button } from "@/components/ui/button";
-import { activeCategories, featuredProducts, siteSettings, testimonials } from "@/data/catalogue";
+import {
+  activeCategories,
+  activeReels,
+  featuredProducts,
+  siteSettings,
+  testimonials,
+} from "@/data/catalogue";
 
 export const Route = createFileRoute("/")({
   head: () => ({

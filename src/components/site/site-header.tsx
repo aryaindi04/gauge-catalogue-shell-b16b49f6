@@ -1,5 +1,5 @@
 import { Link } from "@tanstack/react-router";
-import { Menu, Phone } from "lucide-react";
+import { Menu } from "lucide-react";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
@@ -9,7 +9,6 @@ const navItems = [
   { to: "/", label: "Home" },
   { to: "/products", label: "Products" },
   { to: "/about", label: "About" },
-  { to: "/testimonials", label: "Testimonials" },
   { to: "/contact", label: "Contact" },
 ] as const;
 
@@ -46,7 +45,7 @@ export function SiteHeader() {
                 key={item.to}
                 to={item.to}
                 activeOptions={{ exact: item.to === "/" }}
-                className="rounded-md px-3 py-2 text-sm font-medium text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground data-[status=active]:text-foreground"
+                className="rounded-md px-3 py-2 text-sm font-medium text-foreground/80 transition-colors hover:bg-secondary hover:text-foreground data-[status=active]:text-foreground"
                 activeProps={{ className: "font-semibold" }}
               >
                 {item.label}
@@ -54,15 +53,11 @@ export function SiteHeader() {
             ))}
           </nav>
 
-          <a
-            href={`tel:${siteSettings.phone.replace(/\s/g, "")}`}
-            className="hidden items-center gap-2 rounded-md px-3 py-2 text-sm font-medium text-muted-foreground hover:text-foreground md:flex"
+          <Button
+            asChild
+            size="sm"
+            className="ml-2 hidden bg-primary font-semibold text-primary-foreground hover:bg-primary/90 sm:inline-flex"
           >
-            <Phone className="h-4 w-4 shrink-0" aria-hidden="true" />
-            {siteSettings.phone}
-          </a>
-
-          <Button asChild size="sm" className="hidden sm:inline-flex">
             <Link to="/request-a-quote">Request a Quote</Link>
           </Button>
 
