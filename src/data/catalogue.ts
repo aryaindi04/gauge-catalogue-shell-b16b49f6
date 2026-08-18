@@ -7,7 +7,13 @@ import catTableware from "@/assets/cat-tableware.jpg";
 import catBuffet from "@/assets/cat-buffet.jpg";
 import catLinen from "@/assets/cat-linen.jpg";
 import catAmenities from "@/assets/cat-amenities.jpg";
-import type { Category, Product, SiteSettings, Testimonial } from "@/lib/types";
+import type {
+  Category,
+  InstagramReel,
+  Product,
+  SiteSettings,
+  Testimonial,
+} from "@/lib/types";
 
 export const siteSettings: SiteSettings = {
   companyName: "Gauge16 Hotelwares",
