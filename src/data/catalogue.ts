@@ -140,7 +140,80 @@ export const products: Product[] = [
   },
 ];
 
-export const testimonials: Testimonial[] = [];
+/**
+ * TEMPORARY placeholder testimonials for the prototype layout only.
+ * These are NOT real customer testimonials and must be replaced with
+ * verified feedback before launch.
+ */
+export const testimonials: Testimonial[] = [
+  {
+    id: "t-1",
+    customerName: "Placeholder name",
+    businessName: "Sample hotel — placeholder",
+    testimonial:
+      "Placeholder testimonial text used to preview this section's layout. Verified client feedback will replace this copy.",
+    rating: 5,
+    featured: true,
+    active: true,
+  },
+  {
+    id: "t-2",
+    customerName: "Placeholder name",
+    businessName: "Sample restaurant — placeholder",
+    testimonial:
+      "Placeholder testimonial text used to preview this section's layout. Verified client feedback will replace this copy.",
+    rating: 5,
+    featured: true,
+    active: true,
+  },
+  {
+    id: "t-3",
+    customerName: "Placeholder name",
+    businessName: "Sample catering business — placeholder",
+    testimonial:
+      "Placeholder testimonial text used to preview this section's layout. Verified client feedback will replace this copy.",
+    rating: 4,
+    featured: true,
+    active: true,
+  },
+];
+
+/**
+ * TEMPORARY placeholder Instagram Reels. Replace `url`, `thumbnail` and
+ * `caption` with 3–4 actual Gauge16 Reels — this is the single source for them.
+ */
+export const instagramReels: InstagramReel[] = [
+  {
+    id: "r-1",
+    thumbnail: catTableware,
+    caption: "Placeholder reel — tableware range",
+    url: "https://www.instagram.com/",
+    active: true,
+  },
+  {
+    id: "r-2",
+    thumbnail: catBuffet,
+    caption: "Placeholder reel — buffet setup",
+    url: "https://www.instagram.com/",
+    active: true,
+  },
+  {
+    id: "r-3",
+    thumbnail: catLinen,
+    caption: "Placeholder reel — linen and towels",
+    url: "https://www.instagram.com/",
+    active: true,
+  },
+  {
+    id: "r-4",
+    thumbnail: catAmenities,
+    caption: "Placeholder reel — guest amenities",
+    url: "https://www.instagram.com/",
+    active: true,
+  },
+];
+
+export const activeReels = () => instagramReels.filter((r) => r.active);
 
 /* ---- Read helpers (swap these for data queries later) ---- */
 
