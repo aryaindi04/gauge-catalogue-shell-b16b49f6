@@ -1,0 +1,104 @@
+import { createFileRoute, Link } from "@tanstack/react-router";
+import { Clock, Instagram, Mail, MapPin, MessageCircle, Phone } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { PageHeader } from "@/components/site/page-header";
+import { siteSettings, whatsappUrl } from "@/data/catalogue";
+
+export const Route = createFileRoute("/contact")({
+  head: () => ({
+    meta: [
+      { title: "Contact Gauge16 Hotelwares — Phone, WhatsApp & Email" },
+      {
+        name: "description",
+        content:
+          "Get in touch with Gauge16 Hotelwares LLP by phone, WhatsApp or email for hotelware enquiries and quotations.",
+      },
+      { property: "og:title", content: "Contact Gauge16 Hotelwares" },
+      {
+        property: "og:description",
+        content: "Phone, WhatsApp, email and business hours for hotelware enquiries.",
+      },
+    ],
+  }),
+  component: ContactPage,
+});
+
+function ContactPage() {
+  const details = [
+    {
+      icon: Phone,
+      label: "Phone",
+      value: siteSettings.phone,
+      href: `tel:${siteSettings.phone.replace(/\s/g, "")}`,
+    },
+    {
+      icon: MessageCircle,
+      label: "WhatsApp",
+      value: "Message us",
+      href: whatsappUrl("Hello Gauge16, I have an enquiry."),
+      external: true,
+    },
+    { icon: Mail, label: "Email", value: siteSettings.email, href: `mailto:${siteSettings.email}` },
+    { icon: MapPin, label: "Address", value: siteSettings.address },
+    { icon: Clock, label: "Business hours", value: siteSettings.businessHours },
+    ...(siteSettings.instagram
+      ? [
+          {
+            icon: Instagram,
+            label: "Instagram",
+            value: "Follow us",
+            href: siteSettings.instagram,
+            external: true,
+          },
+        ]
+      : []),
+  ];
+
+  return (
+    <>
+      <PageHeader
+        eyebrow="Contact"
+        title="Get in touch"
+        description="Reach us for product enquiries, availability and quotations. We respond during business hours."
+      />
+
+      <div className="container-page py-12">
+        <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+          {details.map(({ icon: Icon, label, value, href, external }) => (
+            <div key={label} className="rounded-lg border border-border bg-card p-6 shadow-card">
+              <Icon className="h-5 w-5 text-accent" aria-hidden="true" />
+              <h2 className="mt-4 text-sm font-semibold text-muted-foreground">{label}</h2>
+              {href ? (
+                <a
+                  href={href}
+                  {...(external ? { target: "_blank", rel: "noreferrer noopener" } : {})}
+                  className="mt-1 block break-words text-base font-bold hover:underline"
+                >
+                  {value}
+                </a>
+              ) : (
+                <p className="mt-1 break-words text-base font-bold">{value}</p>
+              )}
+            </div>
+          ))}
+        </div>
+
+        <div className="mt-10 rounded-lg border border-border bg-surface p-8 text-center">
+          <h2 className="text-xl font-extrabold">Have a specific requirement?</h2>
+          <p className="mx-auto mt-3 max-w-lg text-sm leading-relaxed text-muted-foreground">
+            Use the quote form to send product details and quantities so we can respond with
+            accurate options.
+          </p>
+          <Button asChild size="lg" className="mt-6">
+            <Link to="/request-a-quote">Request a quote</Link>
+          </Button>
+        </div>
+
+        <p className="mt-8 text-xs text-muted-foreground">
+          Contact details shown are placeholders for the prototype and will be replaced with verified
+          Gauge16 information.
+        </p>
+      </div>
+    </>
+  );
+}
