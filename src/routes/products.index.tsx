@@ -5,14 +5,17 @@ import { PageHeader } from "@/components/site/page-header";
 import { ProductCard } from "@/components/site/product-card";
 import { activeCategories, searchProducts } from "@/data/catalogue";
 
-type ProductSearch = { q?: string; category?: string };
+type ProductSearch = { q?: string | undefined; category?: string | undefined };
 
 export const Route = createFileRoute("/products/")({
   validateSearch: (search: Record<string, unknown>): ProductSearch => ({
-    q: typeof search.q === "string" && search.q ? search.q : undefined,
+    q: typeof search["q"] === "string" && search["q"] ? (search["q"] as string) : undefined,
     category:
-      typeof search.category === "string" && search.category ? search.category : undefined,
+      typeof search["category"] === "string" && search["category"]
+        ? (search["category"] as string)
+        : undefined,
   }),
+
   head: () => ({
     meta: [
       { title: "Products — Gauge16 Hotelwares Catalogue" },
