@@ -121,7 +121,7 @@ export function AboutGallery({ items }: { items: AboutGalleryItem[] }) {
 
         <div className="hidden lg:block" aria-hidden="true">
           <Frame
-            item={items[(selected + 1) % items.length]}
+            item={items[(selected + 1) % items.length]!}
             aspect="aspect-[4/5]"
             eyebrow="Up next"
           />
