@@ -38,6 +38,7 @@ function HomePage() {
   const categories = activeCategories();
   const featured = featuredProducts();
   const activeTestimonials = testimonials.filter((t) => t.active);
+  const reels = activeReels();
 
   return (
     <>
@@ -75,9 +76,61 @@ function HomePage() {
         </div>
       </section>
 
+      {sections.showTestimonials && activeTestimonials.length > 0 ? (
+        <section className="border-b border-border py-14">
+          <div className="container-page">
+            <p className="eyebrow">Testimonials — placeholder content</p>
+            <h2 className="mt-2 text-2xl font-extrabold sm:text-3xl">What clients say</h2>
+            <p className="mt-3 max-w-2xl text-sm text-muted-foreground">
+              The quotes below are prototype placeholders used to preview this section. They are not
+              verified client testimonials and will be replaced with approved Gauge16 feedback.
+            </p>
+            <div className="mt-8 grid gap-6 md:grid-cols-3">
+              {activeTestimonials.slice(0, 3).map((t) => (
+                <blockquote
+                  key={t.id}
+                  className="rounded-lg border border-border bg-card p-6 text-sm leading-relaxed shadow-card"
+                >
+                  <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+                    Placeholder
+                  </p>
+                  <p className="mt-3">{t.testimonial}</p>
+                  <footer className="mt-4 text-sm font-semibold">
+                    {t.customerName}
+                    {t.businessName ? (
+                      <span className="block font-normal text-muted-foreground">
+                        {t.businessName}
+                      </span>
+                    ) : null}
+                  </footer>
+                </blockquote>
+              ))}
+            </div>
+          </div>
+        </section>
+      ) : null}
+
+      <section className="border-b border-border bg-surface py-14">
+        <div className="container-page max-w-3xl">
+          <p className="eyebrow">About Gauge16</p>
+          <h2 className="mt-2 text-2xl font-extrabold sm:text-3xl">
+            A supply partner for hospitality operations
+          </h2>
+          <p className="mt-4 text-sm leading-relaxed text-muted-foreground">
+            {homepage.aboutSummary}
+          </p>
+          <p className="mt-4 text-sm leading-relaxed text-muted-foreground">
+            We supply tableware and crockery, buffet and service equipment, linen and towels, and
+            guest amenities to hotels, resorts, restaurants, banquet venues and catering businesses.
+          </p>
+          <Button asChild variant="outline" className="mt-7">
+            <Link to="/about">Learn More About Gauge16</Link>
+          </Button>
+        </div>
+      </section>
 
       {sections.showCategories && categories.length > 0 ? (
-        <section className="border-y border-border bg-surface py-14">
+        <section className="border-b border-border py-14">
           <div className="container-page">
             <div className="grid grid-cols-[minmax(0,1fr)_auto] items-end gap-4">
               <div className="min-w-0">
@@ -138,27 +191,28 @@ function HomePage() {
         </section>
       ) : null}
 
-      {sections.showTestimonials && activeTestimonials.length > 0 ? (
+      {reels.length > 0 ? (
         <section className="border-y border-border bg-surface py-14">
           <div className="container-page">
-            <p className="eyebrow">Testimonials</p>
-            <h2 className="mt-2 text-2xl font-extrabold sm:text-3xl">What clients say</h2>
-            <div className="mt-8 grid gap-6 md:grid-cols-3">
-              {activeTestimonials.slice(0, 3).map((t) => (
-                <blockquote
-                  key={t.id}
-                  className="rounded-lg border border-border bg-card p-6 text-sm leading-relaxed shadow-card"
+            <div className="grid grid-cols-[minmax(0,1fr)_auto] items-end gap-4">
+              <div className="min-w-0">
+                <p className="eyebrow">Instagram</p>
+                <h2 className="mt-2 text-2xl font-extrabold sm:text-3xl">Latest Reels</h2>
+              </div>
+              {siteSettings.instagram ? (
+                <a
+                  href={siteSettings.instagram}
+                  target="_blank"
+                  rel="noreferrer noopener"
+                  className="shrink-0 text-sm font-semibold hover:underline"
                 >
-                  <p>{t.testimonial}</p>
-                  <footer className="mt-4 text-sm font-semibold">
-                    {t.customerName}
-                    {t.businessName ? (
-                      <span className="block font-normal text-muted-foreground">
-                        {t.businessName}
-                      </span>
-                    ) : null}
-                  </footer>
-                </blockquote>
+                  Follow us
+                </a>
+              ) : null}
+            </div>
+            <div className="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+              {reels.map((reel) => (
+                <ReelCard key={reel.id} reel={reel} />
               ))}
             </div>
           </div>
@@ -176,7 +230,12 @@ function HomePage() {
             <Button asChild size="lg" variant="secondary">
               <Link to="/request-a-quote">Request a quote</Link>
             </Button>
-            <Button asChild size="lg" variant="outline">
+            <Button
+              asChild
+              size="lg"
+              variant="outline"
+              className="border-primary-foreground/50 bg-transparent text-primary-foreground hover:bg-primary-foreground hover:text-primary"
+            >
               <Link to="/contact">Contact us</Link>
             </Button>
           </div>
