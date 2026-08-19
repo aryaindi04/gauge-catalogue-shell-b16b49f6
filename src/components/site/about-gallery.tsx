@@ -80,7 +80,11 @@ export function AboutGallery({ items }: { items: AboutGalleryItem[] }) {
             <div className="flex touch-pan-y">
               {items.map((item) => (
                 <div key={item.id} className="min-w-0 shrink-0 grow-0 basis-full pr-0">
-                  <Frame item={item} aspect="aspect-[2/1]" eyebrow="Image placeholder" />
+                  <Frame
+                    item={item}
+                    aspect="h-[220px] sm:h-[280px] lg:h-[340px]"
+                    eyebrow="Image placeholder"
+                  />
                 </div>
               ))}
             </div>
@@ -128,7 +132,7 @@ export function AboutGallery({ items }: { items: AboutGalleryItem[] }) {
         <div className="hidden lg:block" aria-hidden="true">
           <Frame
             item={items[(selected + 1) % items.length]!}
-            aspect="aspect-[4/5]"
+            aspect="h-[340px]"
             eyebrow="Up next"
           />
         </div>
