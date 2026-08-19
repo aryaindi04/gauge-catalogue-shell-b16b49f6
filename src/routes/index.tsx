@@ -38,6 +38,7 @@ function HomePage() {
   const categories = activeCategories();
   const featured = featuredProducts();
   const activeTestimonials = testimonials.filter((t) => t.active);
+  const reels = activeReels();
 
   return (
     <>
