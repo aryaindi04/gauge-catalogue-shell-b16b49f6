@@ -59,8 +59,6 @@ export function AboutGallery({ items }: { items: AboutGalleryItem[] }) {
     };
   }, [emblaApi]);
 
-  // Single timer: restarts on every slide change (automatic or manual),
-  // so a manual navigation always waits the full interval.
   React.useEffect(() => {
     if (!emblaApi) return;
     const id = window.setTimeout(() => emblaApi.scrollNext(), AUTOPLAY_MS);
@@ -81,8 +79,8 @@ export function AboutGallery({ items }: { items: AboutGalleryItem[] }) {
           <div className="overflow-hidden" ref={emblaRef}>
             <div className="flex touch-pan-y">
               {items.map((item) => (
-                <div key={item.id} className="min-w-0 flex-[0_0_100%] pr-0">
-                  <Frame item={item} aspect="aspect-[2/1] lg:aspect-[16/9]" eyebrow="Image placeholder" />
+                <div key={item.id} className="min-w-0 shrink-0 grow-0 basis-full pr-0">
+                  <Frame item={item} aspect="aspect-[2/1]" eyebrow="Image placeholder" />
                 </div>
               ))}
             </div>
