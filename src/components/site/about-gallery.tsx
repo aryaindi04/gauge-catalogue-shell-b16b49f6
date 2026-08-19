@@ -82,7 +82,7 @@ export function AboutGallery({ items }: { items: AboutGalleryItem[] }) {
             <div className="flex touch-pan-y">
               {items.map((item) => (
                 <div key={item.id} className="min-w-0 flex-[0_0_100%] pr-0">
-                  <Frame item={item} aspect="aspect-[2/1]" eyebrow="Image placeholder" />
+                  <Frame item={item} aspect="aspect-[2/1] lg:aspect-[16/9]" eyebrow="Image placeholder" />
                 </div>
               ))}
             </div>
