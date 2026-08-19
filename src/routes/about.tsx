@@ -1,6 +1,8 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { Button } from "@/components/ui/button";
 import { PageHeader } from "@/components/site/page-header";
+import { AboutGallery } from "@/components/site/about-gallery";
+import { activeAboutGallery } from "@/data/about-gallery";
 import { siteSettings } from "@/data/catalogue";
 
 export const Route = createFileRoute("/about")({
@@ -30,6 +32,10 @@ function AboutPage() {
         title="A supply partner for hospitality operations"
         description={siteSettings.homepage.aboutSummary}
       />
+
+      <AboutGallery items={activeAboutGallery()} />
+
+
 
       <div className="container-page grid gap-10 py-12 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
         <div className="space-y-8">
@@ -65,32 +71,6 @@ function AboutPage() {
             <Button asChild className="mt-5">
               <Link to="/products">Browse the catalogue</Link>
             </Button>
-          </section>
-          <section>
-            <h2 className="text-xl font-extrabold">Imagery (to be added)</h2>
-            <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
-              The areas below are reserved for verified Gauge16 photographs. No stock or
-              representative images are used here.
-            </p>
-            <div className="mt-5 grid gap-4 sm:grid-cols-2">
-              {[
-                { label: "Building / Store", note: "Exterior of the premises" },
-                { label: "Team / Group", note: "Team or group photograph" },
-                { label: "Showroom", note: "Display and product showroom" },
-                { label: "Fabrication / Work", note: "Fabrication or work in progress" },
-              ].map((slot) => (
-                <div
-                  key={slot.label}
-                  className="flex aspect-[4/3] flex-col items-center justify-center gap-1 rounded-md border border-dashed border-border bg-muted/40 p-4 text-center"
-                >
-                  <span className="text-sm font-bold">{slot.label}</span>
-                  <span className="text-xs text-muted-foreground">{slot.note}</span>
-                  <span className="mt-1 text-[11px] uppercase tracking-wide text-muted-foreground">
-                    Image placeholder
-                  </span>
-                </div>
-              ))}
-            </div>
           </section>
           <p className="rounded-md border border-dashed border-border p-4 text-xs text-muted-foreground">
             Placeholder copy for the prototype. Company details, history and credentials will be
