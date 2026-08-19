@@ -32,23 +32,6 @@ export const Route = createFileRoute("/")({
   component: HomePage,
 });
 
-const valueProps = [
-  {
-    icon: PackageCheck,
-    title: "Built for commercial use",
-    body: "Products selected for daily service in hotels, banquet halls and restaurant kitchens.",
-  },
-  {
-    icon: Ruler,
-    title: "Specification on request",
-    body: "Share sizes, finishes and volumes; we respond with options that match your standard.",
-  },
-  {
-    icon: Truck,
-    title: "Quote-based supply",
-    body: "Pricing reflects your quantity and delivery requirement rather than fixed retail rates.",
-  },
-];
 
 function HomePage() {
   const { homepage, sections } = siteSettings;
@@ -92,17 +75,6 @@ function HomePage() {
         </div>
       </section>
 
-      <section className="container-page py-14">
-        <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-          {valueProps.map(({ icon: Icon, title, body }) => (
-            <div key={title} className="rounded-lg border border-border bg-card p-6 shadow-card">
-              <Icon className="h-6 w-6 text-accent" aria-hidden="true" />
-              <h2 className="mt-4 text-base font-bold">{title}</h2>
-              <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{body}</p>
-            </div>
-          ))}
-        </div>
-      </section>
 
       {sections.showCategories && categories.length > 0 ? (
         <section className="border-y border-border bg-surface py-14">
