@@ -66,6 +66,32 @@ function AboutPage() {
               <Link to="/products">Browse the catalogue</Link>
             </Button>
           </section>
+          <section>
+            <h2 className="text-xl font-extrabold">Imagery (to be added)</h2>
+            <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
+              The areas below are reserved for verified Gauge16 photographs. No stock or
+              representative images are used here.
+            </p>
+            <div className="mt-5 grid gap-4 sm:grid-cols-2">
+              {[
+                { label: "Building / Store", note: "Exterior of the premises" },
+                { label: "Team / Group", note: "Team or group photograph" },
+                { label: "Showroom", note: "Display and product showroom" },
+                { label: "Fabrication / Work", note: "Fabrication or work in progress" },
+              ].map((slot) => (
+                <div
+                  key={slot.label}
+                  className="flex aspect-[4/3] flex-col items-center justify-center gap-1 rounded-md border border-dashed border-border bg-muted/40 p-4 text-center"
+                >
+                  <span className="text-sm font-bold">{slot.label}</span>
+                  <span className="text-xs text-muted-foreground">{slot.note}</span>
+                  <span className="mt-1 text-[11px] uppercase tracking-wide text-muted-foreground">
+                    Image placeholder
+                  </span>
+                </div>
+              ))}
+            </div>
+          </section>
           <p className="rounded-md border border-dashed border-border p-4 text-xs text-muted-foreground">
             Placeholder copy for the prototype. Company details, history and credentials will be
             replaced with verified Gauge16 content.
