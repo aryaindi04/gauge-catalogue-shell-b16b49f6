@@ -35,8 +35,6 @@ function AboutPage() {
 
       <AboutGallery items={activeAboutGallery()} />
 
-
-
       <div className="container-page grid gap-10 py-12 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
         <div className="space-y-8">
           <section>
@@ -78,7 +76,7 @@ function AboutPage() {
           </p>
         </div>
 
-        <aside className="rounded-lg border border-border bg-surface p-6">
+        <aside className="self-start rounded-lg border border-border bg-surface p-6">
           <h2 className="text-base font-bold">Company</h2>
           <dl className="mt-4 space-y-4 text-sm">
             <div>
