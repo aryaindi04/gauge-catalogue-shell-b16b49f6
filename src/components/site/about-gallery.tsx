@@ -94,7 +94,7 @@ export function AboutGallery({ items }: { items: AboutGalleryItem[] }) {
               variant="outline"
               size="icon"
               aria-label="Previous image"
-              onClick={() => emblaApi?.scrollPrev()}
+              onClick={() => goTo(() => emblaApi?.scrollPrev())}
               className="pointer-events-auto h-9 w-9 rounded-full bg-background/90"
             >
               <ChevronLeft className="h-4 w-4" aria-hidden="true" />
