@@ -118,7 +118,7 @@ export function AboutGallery({ items }: { items: AboutGalleryItem[] }) {
                 type="button"
                 aria-label={`Show ${item.label}`}
                 aria-current={index === selected}
-                onClick={() => emblaApi?.scrollTo(index)}
+                onClick={() => goTo(() => emblaApi?.scrollTo(index))}
                 className={`h-1.5 rounded-full transition-all ${
                   index === selected ? "w-7 bg-foreground" : "w-3 bg-border"
                 }`}
