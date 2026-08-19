@@ -31,14 +31,14 @@ function Frame({
           <ImageIcon className="h-8 w-8 text-muted-foreground/50" />
         </span>
       )}
-      <figcaption className="relative z-10 m-3 rounded-md border border-border/60 bg-background/85 px-4 py-3 backdrop-blur-sm">
+      <figcaption className="relative z-10 m-2 sm:m-3 rounded-md border border-border/60 bg-background/85 px-3 py-2 sm:px-4 sm:py-3 backdrop-blur-sm">
         {eyebrow ? (
           <span className="block text-[11px] uppercase tracking-wide text-muted-foreground">
             {eyebrow}
           </span>
         ) : null}
-        <span className="block text-sm font-bold">{item.label}</span>
-        <span className="block text-xs text-muted-foreground">{item.note}</span>
+        <span className="block text-xs sm:text-sm font-bold">{item.label}</span>
+        <span className="block text-[10px] sm:text-xs text-muted-foreground">{item.note}</span>
       </figcaption>
     </figure>
   );
