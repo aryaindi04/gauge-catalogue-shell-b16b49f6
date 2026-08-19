@@ -1,0 +1,1 @@
+Backend Phase 1B is intentionally non-visual. The branch contains the typed Supabase schema and read-only data access layer. Prototype content is not migrated because it contains placeholders rather than verified Gauge16 business data.
