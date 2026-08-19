@@ -104,7 +104,7 @@ export function AboutGallery({ items }: { items: AboutGalleryItem[] }) {
               variant="outline"
               size="icon"
               aria-label="Next image"
-              onClick={() => emblaApi?.scrollNext()}
+              onClick={() => goTo(() => emblaApi?.scrollNext())}
               className="pointer-events-auto h-9 w-9 rounded-full bg-background/90"
             >
               <ChevronRight className="h-4 w-4" aria-hidden="true" />
