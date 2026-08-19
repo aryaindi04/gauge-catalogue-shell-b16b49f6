@@ -31,6 +31,10 @@ function AboutPage() {
         description={siteSettings.homepage.aboutSummary}
       />
 
+      <AboutGallery items={activeAboutGallery()} />
+
+
+
       <div className="container-page grid gap-10 py-12 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
         <div className="space-y-8">
           <section>
