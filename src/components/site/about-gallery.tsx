@@ -47,6 +47,7 @@ function Frame({
 export function AboutGallery({ items }: { items: AboutGalleryItem[] }) {
   const [emblaRef, emblaApi] = useEmblaCarousel({ loop: true, align: "start" });
   const [selected, setSelected] = React.useState(0);
+  const [timerKey, setTimerKey] = React.useState(0);
 
   React.useEffect(() => {
     if (!emblaApi) return;
@@ -58,18 +59,25 @@ export function AboutGallery({ items }: { items: AboutGalleryItem[] }) {
     };
   }, [emblaApi]);
 
+  // Single timer: restarts on every slide change (automatic or manual),
+  // so a manual navigation always waits the full interval.
   React.useEffect(() => {
     if (!emblaApi) return;
-    const id = window.setInterval(() => emblaApi.scrollNext(), AUTOPLAY_MS);
-    return () => window.clearInterval(id);
-  }, [emblaApi]);
+    const id = window.setTimeout(() => emblaApi.scrollNext(), AUTOPLAY_MS);
+    return () => window.clearTimeout(id);
+  }, [emblaApi, selected, timerKey]);
+
+  const goTo = (action: () => void) => {
+    action();
+    setTimerKey((k) => k + 1);
+  };
 
   if (items.length === 0) return null;
 
   return (
-    <section aria-label="Gauge16 gallery" className="container-page pt-10">
-      <div className="grid gap-4 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
-        <div className="relative">
+    <section aria-label="Gauge16 gallery" className="container-page overflow-hidden pt-10">
+      <div className="grid min-w-0 gap-4 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
+        <div className="relative min-w-0">
           <div className="overflow-hidden" ref={emblaRef}>
             <div className="flex touch-pan-y">
               {items.map((item) => (
