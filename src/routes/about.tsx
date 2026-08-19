@@ -76,7 +76,7 @@ function AboutPage() {
           </p>
         </div>
 
-        <aside className="self-start rounded-lg border border-border bg-surface p-6">
+        <aside className="h-fit self-start rounded-lg border border-border bg-surface p-6">
           <h2 className="text-base font-bold">Company</h2>
           <dl className="mt-4 space-y-4 text-sm">
             <div>
