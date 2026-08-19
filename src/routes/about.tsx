@@ -1,6 +1,8 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { Button } from "@/components/ui/button";
 import { PageHeader } from "@/components/site/page-header";
+import { AboutGallery } from "@/components/site/about-gallery";
+import { activeAboutGallery } from "@/data/about-gallery";
 import { siteSettings } from "@/data/catalogue";
 
 export const Route = createFileRoute("/about")({
