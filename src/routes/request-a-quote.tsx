@@ -1,5 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { MessageCircle, Phone } from "lucide-react";
+import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -12,6 +13,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { PageHeader } from "@/components/site/page-header";
+import { createEnquiry } from "@/data/catalogue-db";
 import { activeProducts, getProductBySlug, siteSettings, whatsappUrl } from "@/data/catalogue";
 
 type QuoteSearch = { product?: string | undefined };
