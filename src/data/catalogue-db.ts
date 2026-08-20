@@ -7,7 +7,6 @@ import type { Category, Product, SiteSettings, Testimonial } from "@/lib/types";
 import {
   categories as prototypeCategories,
   products as prototypeProducts,
-  testimonials as prototypeTestimonials,
 } from "@/data/catalogue";
 
 /** Database-backed catalogue reads with temporary prototype fallback until verified product data is available. */
@@ -30,7 +29,7 @@ export async function fetchActiveCategories(): Promise<Category[]> {
     .eq("active", true)
     .order("name");
   if (error) throw error;
-  await syncHomepageTestimonials();
+
   return (data ?? []).map((row) => ({
     id: row.id,
     slug: row.slug,
@@ -46,7 +45,9 @@ function mapPrototypeProductsToDatabaseCategories(dbCategories: Category[]): Pro
     const prototypeCategory = prototypeCategories.find((category) => category.id === product.categoryId);
     return {
       ...product,
-      categoryId: prototypeCategory ? categoryIdBySlug.get(prototypeCategory.slug) ?? product.categoryId : product.categoryId,
+      categoryId: prototypeCategory
+        ? categoryIdBySlug.get(prototypeCategory.slug) ?? product.categoryId
+        : product.categoryId,
     };
   });
 }
@@ -135,16 +136,6 @@ export async function fetchActiveTestimonials(): Promise<Testimonial[]> {
     .order("created_at", { ascending: false });
   if (error) throw error;
   return mapDatabaseTestimonials(data ?? []);
-}
-
-/**
- * Loads approved database testimonials into the existing homepage data source.
- * When the table is empty, the clearly-labelled prototype testimonials remain in place.
- */
-export async function syncHomepageTestimonials(): Promise<void> {
-  const testimonials = await fetchActiveTestimonials();
-  if (testimonials.length === 0) return;
-  prototypeTestimonials.splice(0, prototypeTestimonials.length, ...testimonials);
 }
 
 export async function fetchSiteSettings(): Promise<SiteSettings | undefined> {
