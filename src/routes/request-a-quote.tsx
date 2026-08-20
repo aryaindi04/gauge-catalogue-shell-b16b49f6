@@ -109,8 +109,8 @@ function QuotePage() {
               <Input id="phone" name="phone" type="tel" autoComplete="tel" required />
             </div>
             <div className="grid gap-2">
-              <Label htmlFor="email">Email</Label>
-              <Input id="email" name="email" type="email" autoComplete="email" />
+              <Label htmlFor="email">Email *</Label>
+              <Input id="email" name="email" type="email" autoComplete="email" required />
             </div>
             <div className="grid gap-2">
               <Label htmlFor="product">Product</Label>
