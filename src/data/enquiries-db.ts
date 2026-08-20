@@ -4,7 +4,7 @@ export type EnquiryInput = {
   customerName: string;
   businessName?: string;
   phone: string;
-  email?: string;
+  email: string;
   productId?: string;
   quantity?: string;
   requirement?: string;
@@ -16,7 +16,7 @@ export async function submitEnquiry(input: EnquiryInput): Promise<void> {
     customer_name: input.customerName.trim(),
     business_name: input.businessName?.trim() || null,
     phone: input.phone.trim(),
-    email: input.email?.trim() || null,
+    email: input.email.trim(),
     product_id: input.productId || null,
     quantity: input.quantity?.trim() || null,
     requirement: input.requirement?.trim() || null,
