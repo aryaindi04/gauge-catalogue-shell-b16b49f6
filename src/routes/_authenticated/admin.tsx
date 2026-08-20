@@ -1,9 +1,34 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
-import { useQueryClient } from "@tanstack/react-query";
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { PageHeader } from "@/components/site/page-header";
 import { Button } from "@/components/ui/button";
 import { supabase } from "@/integrations/supabase/client";
+import type { Tables } from "@/integrations/supabase/types";
+
+type Product = Tables<"products">;
+type Category = Tables<"categories">;
+
+type ProductForm = {
+  name: string;
+  short_description: string;
+  detailed_description: string;
+  specifications: string;
+  category_id: string;
+  images: string;
+  active: boolean;
+  featured: boolean;
+};
+
+const emptyForm: ProductForm = {
+  name: "",
+  short_description: "",
+  detailed_description: "",
+  specifications: "",
+  category_id: "",
+  images: "",
+  active: true,
+  featured: false,
+};
 
 export const Route = createFileRoute("/_authenticated/admin")({
   head: () => ({
@@ -24,20 +49,145 @@ export const Route = createFileRoute("/_authenticated/admin")({
   component: AdminPage,
 });
 
+function makeSlug(value: string) {
+  return value
+    .trim()
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/(^-|-$)/g, "");
+}
+
+function toForm(product: Product): ProductForm {
+  return {
+    name: product.name,
+    short_description: product.short_description,
+    detailed_description: product.detailed_description ?? "",
+    specifications: product.specifications ?? "",
+    category_id: product.category_id ?? "",
+    images: product.images.join("\n"),
+    active: product.active,
+    featured: product.featured,
+  };
+}
+
 function AdminPage() {
   const navigate = useNavigate();
-  const queryClient = useQueryClient();
   const [email, setEmail] = useState<string | null>(null);
-  const [signingOut, setSigningOut] = useState(false);
+  const [products, setProducts] = useState<Product[]>([]);
+  const [categories, setCategories] = useState<Category[]>([]);
+  const [form, setForm] = useState<ProductForm>(emptyForm);
+  const [editingId, setEditingId] = useState<string | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [saving, setSaving] = useState(false);
+  const [message, setMessage] = useState<string | null>(null);
+
+  const categoryMap = useMemo(
+    () => new Map(categories.map((category) => [category.id, category.name])),
+    [categories],
+  );
+
+  async function loadProducts() {
+    const [{ data: productData, error: productError }, { data: categoryData, error: categoryError }] =
+      await Promise.all([
+        supabase.from("products").select("*").order("created_at", { ascending: false }),
+        supabase.from("categories").select("*").order("name"),
+      ]);
+
+    if (productError || categoryError) {
+      setMessage("Could not load products. Please try again.");
+      return;
+    }
+
+    setProducts(productData ?? []);
+    setCategories(categoryData ?? []);
+  }
 
   useEffect(() => {
-    supabase.auth.getUser().then(({ data }) => setEmail(data.user?.email ?? null));
+    let mounted = true;
+
+    supabase.auth.getUser().then(({ data }) => {
+      if (mounted) setEmail(data.user?.email ?? null);
+    });
+
+    loadProducts().finally(() => {
+      if (mounted) setLoading(false);
+    });
+
+    return () => {
+      mounted = false;
+    };
   }, []);
 
+  function startNew() {
+    setEditingId(null);
+    setForm(emptyForm);
+    setMessage(null);
+  }
+
+  function startEdit(product: Product) {
+    setEditingId(product.id);
+    setForm(toForm(product));
+    setMessage(null);
+    window.scrollTo({ top: document.body.scrollHeight, behavior: "smooth" });
+  }
+
+  async function saveProduct(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (!form.name.trim() || !form.short_description.trim()) {
+      setMessage("Product name and short description are required.");
+      return;
+    }
+
+    setSaving(true);
+    setMessage(null);
+
+    const payload = {
+      name: form.name.trim(),
+      slug: makeSlug(form.name),
+      short_description: form.short_description.trim(),
+      detailed_description: form.detailed_description.trim() || null,
+      specifications: form.specifications.trim() || null,
+      category_id: form.category_id || null,
+      images: form.images
+        .split("\n")
+        .map((image) => image.trim())
+        .filter(Boolean),
+      active: form.active,
+      featured: form.featured,
+      updated_at: new Date().toISOString(),
+    };
+
+    const result = editingId
+      ? await supabase.from("products").update(payload).eq("id", editingId)
+      : await supabase.from("products").insert(payload);
+
+    setSaving(false);
+
+    if (result.error) {
+      setMessage(result.error.message);
+      return;
+    }
+
+    await loadProducts();
+    setMessage(editingId ? "Product updated." : "Product added.");
+    startNew();
+  }
+
+  async function deleteProduct(product: Product) {
+    if (!window.confirm(`Delete “${product.name}”? This cannot be undone.`)) return;
+
+    const { error } = await supabase.from("products").delete().eq("id", product.id);
+    if (error) {
+      setMessage(error.message);
+      return;
+    }
+
+    if (editingId === product.id) startNew();
+    await loadProducts();
+    setMessage("Product deleted.");
+  }
+
   async function handleSignOut() {
-    setSigningOut(true);
-    await queryClient.cancelQueries();
-    queryClient.clear();
     await supabase.auth.signOut();
     navigate({ to: "/auth", replace: true });
   }
@@ -46,25 +196,195 @@ function AdminPage() {
     <>
       <PageHeader eyebrow="Admin" title="Administration" description="Signed-in staff area." />
 
-      <div className="container-page py-12">
-        <div className="rounded-lg border border-border bg-card p-6 shadow-card sm:p-8">
-          <p className="text-sm text-muted-foreground">
-            {email ? `Signed in as ${email}.` : "Signed in."}
-          </p>
-          <p className="mt-3 text-sm leading-relaxed">
-            Admin modules will be added here in later steps.
-          </p>
-          <Button
-            type="button"
-            variant="outline"
-            className="mt-6 w-full sm:w-auto"
-            onClick={handleSignOut}
-            disabled={signingOut}
-          >
-            {signingOut ? "Signing out…" : "Sign out"}
+      <main className="container-page py-10 sm:py-12">
+        <div className="rounded-lg border border-border bg-card p-5 shadow-card sm:p-8">
+          <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+            <div>
+              <p className="text-sm text-muted-foreground">
+                {email ? `Signed in as ${email}.` : "Signed in."}
+              </p>
+              <h2 className="mt-2 text-2xl font-semibold tracking-tight">Products</h2>
+              <p className="mt-1 text-sm text-muted-foreground">
+                Add and maintain the products shown in the public catalogue.
+              </p>
+            </div>
+            <Button type="button" onClick={startNew} className="w-full sm:w-auto">
+              Add product
+            </Button>
+          </div>
+
+          {message && (
+            <div className="mt-5 rounded-md border border-border bg-muted/40 px-4 py-3 text-sm">
+              {message}
+            </div>
+          )}
+
+          <div className="mt-8 overflow-x-auto rounded-md border border-border">
+            {loading ? (
+              <p className="p-5 text-sm text-muted-foreground">Loading products…</p>
+            ) : products.length === 0 ? (
+              <p className="p-5 text-sm text-muted-foreground">No products yet. Add your first product below.</p>
+            ) : (
+              <table className="w-full min-w-[720px] text-left text-sm">
+                <thead className="border-b border-border bg-muted/30">
+                  <tr>
+                    <th className="px-4 py-3 font-medium">Product</th>
+                    <th className="px-4 py-3 font-medium">Category</th>
+                    <th className="px-4 py-3 font-medium">Status</th>
+                    <th className="px-4 py-3 font-medium">Actions</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {products.map((product) => (
+                    <tr key={product.id} className="border-b border-border last:border-0">
+                      <td className="px-4 py-4 font-medium">{product.name}</td>
+                      <td className="px-4 py-4 text-muted-foreground">
+                        {product.category_id ? categoryMap.get(product.category_id) ?? "—" : "Uncategorised"}
+                      </td>
+                      <td className="px-4 py-4 text-muted-foreground">
+                        {product.active ? "Active" : "Inactive"}
+                        {product.featured ? " · Featured" : ""}
+                      </td>
+                      <td className="px-4 py-4">
+                        <div className="flex flex-wrap gap-2">
+                          <Button type="button" variant="outline" size="sm" onClick={() => startEdit(product)}>
+                            Edit
+                          </Button>
+                          <Button type="button" variant="outline" size="sm" onClick={() => deleteProduct(product)}>
+                            Delete
+                          </Button>
+                        </div>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            )}
+          </div>
+        </div>
+
+        <form onSubmit={saveProduct} className="mt-8 rounded-lg border border-border bg-card p-5 shadow-card sm:p-8">
+          <div className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
+            <div>
+              <p className="text-xs font-medium uppercase tracking-[0.18em] text-muted-foreground">
+                {editingId ? "Edit product" : "New product"}
+              </p>
+              <h2 className="mt-1 text-2xl font-semibold tracking-tight">
+                {editingId ? "Update product" : "Add a product"}
+              </h2>
+            </div>
+            {editingId && (
+              <Button type="button" variant="ghost" onClick={startNew}>
+                Cancel edit
+              </Button>
+            )}
+          </div>
+
+          <div className="mt-6 grid gap-5 sm:grid-cols-2">
+            <label className="text-sm font-medium">
+              Product name *
+              <input
+                className="mt-2 flex h-11 w-full rounded-md border border-input bg-background px-3 text-sm font-normal outline-none focus:ring-2 focus:ring-ring"
+                value={form.name}
+                onChange={(event) => setForm({ ...form, name: event.target.value })}
+                placeholder="e.g. Stainless Steel Chafing Dish"
+                required
+              />
+            </label>
+
+            <label className="text-sm font-medium">
+              Category
+              <select
+                className="mt-2 flex h-11 w-full rounded-md border border-input bg-background px-3 text-sm font-normal outline-none focus:ring-2 focus:ring-ring"
+                value={form.category_id}
+                onChange={(event) => setForm({ ...form, category_id: event.target.value })}
+              >
+                <option value="">Uncategorised</option>
+                {categories.map((category) => (
+                  <option key={category.id} value={category.id}>
+                    {category.name}
+                  </option>
+                ))}
+              </select>
+            </label>
+
+            <label className="text-sm font-medium sm:col-span-2">
+              Short description *
+              <input
+                className="mt-2 flex h-11 w-full rounded-md border border-input bg-background px-3 text-sm font-normal outline-none focus:ring-2 focus:ring-ring"
+                value={form.short_description}
+                onChange={(event) => setForm({ ...form, short_description: event.target.value })}
+                placeholder="A concise description for catalogue cards"
+                required
+              />
+            </label>
+
+            <label className="text-sm font-medium sm:col-span-2">
+              Detailed description
+              <textarea
+                className="mt-2 min-h-28 w-full rounded-md border border-input bg-background px-3 py-2 text-sm font-normal outline-none focus:ring-2 focus:ring-ring"
+                value={form.detailed_description}
+                onChange={(event) => setForm({ ...form, detailed_description: event.target.value })}
+                placeholder="Optional product details"
+              />
+            </label>
+
+            <label className="text-sm font-medium">
+              Specifications
+              <textarea
+                className="mt-2 min-h-28 w-full rounded-md border border-input bg-background px-3 py-2 text-sm font-normal outline-none focus:ring-2 focus:ring-ring"
+                value={form.specifications}
+                onChange={(event) => setForm({ ...form, specifications: event.target.value })}
+                placeholder="Optional sizes, materials, finishes, etc."
+              />
+            </label>
+
+            <label className="text-sm font-medium">
+              Image URLs
+              <textarea
+                className="mt-2 min-h-28 w-full rounded-md border border-input bg-background px-3 py-2 text-sm font-normal outline-none focus:ring-2 focus:ring-ring"
+                value={form.images}
+                onChange={(event) => setForm({ ...form, images: event.target.value })}
+                placeholder="One image URL per line"
+              />
+            </label>
+          </div>
+
+          <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:gap-6">
+            <label className="flex items-center gap-2 text-sm">
+              <input
+                type="checkbox"
+                checked={form.active}
+                onChange={(event) => setForm({ ...form, active: event.target.checked })}
+              />
+              Active
+            </label>
+            <label className="flex items-center gap-2 text-sm">
+              <input
+                type="checkbox"
+                checked={form.featured}
+                onChange={(event) => setForm({ ...form, featured: event.target.checked })}
+              />
+              Featured
+            </label>
+          </div>
+
+          <div className="mt-7 flex flex-col gap-3 sm:flex-row">
+            <Button type="submit" disabled={saving} className="w-full sm:w-auto">
+              {saving ? "Saving…" : editingId ? "Save changes" : "Add product"}
+            </Button>
+            <Button type="button" variant="outline" onClick={startNew} className="w-full sm:w-auto">
+              Clear form
+            </Button>
+          </div>
+        </form>
+
+        <div className="mt-8 flex justify-end">
+          <Button type="button" variant="outline" onClick={handleSignOut}>
+            Sign out
           </Button>
         </div>
-      </div>
+      </main>
     </>
   );
 }
