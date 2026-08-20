@@ -84,9 +84,9 @@ export async function fetchProductBySlug(slug: string): Promise<Product | undefi
     name: data.name,
     categoryId: data.category_id ?? "",
     shortDescription: data.short_description,
-    detailedDescription: data.detailed_description ?? undefined,
+    ...(data.detailed_description ? { detailedDescription: data.detailed_description } : {}),
     images: data.images,
-    specifications: data.specifications ?? undefined,
+    ...(data.specifications ? { specifications: data.specifications } : {}),
     featured: data.featured,
     active: data.active,
   };
