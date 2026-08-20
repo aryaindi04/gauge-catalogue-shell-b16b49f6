@@ -4,7 +4,11 @@ import catLinen from "@/assets/cat-linen.jpg";
 import catTableware from "@/assets/cat-tableware.jpg";
 import { supabase } from "@/integrations/supabase/client";
 import type { Category, Product, SiteSettings, Testimonial } from "@/lib/types";
-import { categories as prototypeCategories, products as prototypeProducts } from "@/data/catalogue";
+import {
+  categories as prototypeCategories,
+  products as prototypeProducts,
+  testimonials as prototypeTestimonials,
+} from "@/data/catalogue";
 
 /** Database-backed catalogue reads with temporary prototype fallback until verified product data is available. */
 
@@ -101,15 +105,16 @@ export async function fetchProductBySlug(slug: string): Promise<Product | undefi
   return (await fetchActiveProducts()).find((product) => product.slug === slug);
 }
 
-export async function fetchActiveTestimonials(): Promise<Testimonial[]> {
-  const { data, error } = await supabase
-    .from("testimonials")
-    .select("id, customer_name, business_name, testimonial, rating, featured, active")
-    .eq("active", true)
-    .order("featured", { ascending: false })
-    .order("created_at", { ascending: false });
-  if (error) throw error;
-  return (data ?? []).map((row) => ({
+function mapDatabaseTestimonials(data: Array<{
+  id: string;
+  customer_name: string;
+  business_name: string | null;
+  testimonial: string;
+  rating: number | null;
+  featured: boolean;
+  active: boolean;
+}>): Testimonial[] {
+  return data.map((row) => ({
     id: row.id,
     customerName: row.customer_name,
     businessName: row.business_name ?? undefined,
@@ -118,6 +123,27 @@ export async function fetchActiveTestimonials(): Promise<Testimonial[]> {
     featured: row.featured,
     active: row.active,
   }));
+}
+
+export async function fetchActiveTestimonials(): Promise<Testimonial[]> {
+  const { data, error } = await supabase
+    .from("testimonials")
+    .select("id, customer_name, business_name, testimonial, rating, featured, active")
+    .eq("active", true)
+    .order("featured", { ascending: false })
+    .order("created_at", { ascending: false });
+  if (error) throw error;
+  return mapDatabaseTestimonials(data ?? []);
+}
+
+/**
+ * Loads approved database testimonials into the existing homepage data source.
+ * When the table is empty, the clearly-labelled prototype testimonials remain in place.
+ */
+export async function syncHomepageTestimonials(): Promise<void> {
+  const testimonials = await fetchActiveTestimonials();
+  if (testimonials.length === 0) return;
+  prototypeTestimonials.splice(0, prototypeTestimonials.length, ...testimonials);
 }
 
 export async function fetchSiteSettings(): Promise<SiteSettings | undefined> {
