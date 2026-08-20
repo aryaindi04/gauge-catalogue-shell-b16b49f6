@@ -209,7 +209,7 @@ function AdminPage() {
     navigate({ to: "/auth", replace: true });
   }
 
-  const showForm = formOpen || (!loading && products.length === 0);
+  const showForm = formOpen;
 
   return (
     <>
@@ -227,7 +227,7 @@ function AdminPage() {
                 Add and maintain the products shown in the public catalogue.
               </p>
             </div>
-            {(!showForm || products.length > 0) && (
+            {!showForm && (
               <Button type="button" onClick={openNewProduct} className="w-full sm:w-auto">
                 Add product
               </Button>
@@ -245,7 +245,7 @@ function AdminPage() {
               <p className="p-5 text-sm text-muted-foreground">Loading products…</p>
             ) : products.length === 0 ? (
               <div className="p-5 text-sm text-muted-foreground">
-                No products yet. Add your first product using the form below.
+                No products yet. Click Add product to create your first product.
               </div>
             ) : (
               <table className="w-full min-w-[720px] text-left text-sm">
