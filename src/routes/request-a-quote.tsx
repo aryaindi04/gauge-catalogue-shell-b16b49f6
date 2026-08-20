@@ -45,6 +45,50 @@ function QuotePage() {
   const selected = productSlug ? getProductBySlug(productSlug) : undefined;
   const products = activeProducts();
 
+  const [productValue, setProductValue] = useState(selected?.slug ?? "general");
+  const [submitting, setSubmitting] = useState(false);
+  const [status, setStatus] = useState<{ kind: "success" | "error"; message: string } | null>(null);
+
+  async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (submitting) return;
+
+    const form = event.currentTarget;
+    const values = new FormData(form);
+    const get = (key: string) => String(values.get(key) ?? "").trim();
+
+    setSubmitting(true);
+    setStatus(null);
+
+    try {
+      await createEnquiry({
+        customerName: get("customerName"),
+        businessName: get("businessName"),
+        phone: get("phone"),
+        email: get("email"),
+        ...(productValue !== "general" ? { productSlug: productValue } : {}),
+        quantity: get("quantity"),
+        requirement: get("message"),
+      });
+      form.reset();
+      setProductValue("general");
+      setStatus({
+        kind: "success",
+        message: "Thank you — your enquiry has been received. We'll get back to you shortly.",
+      });
+    } catch (error) {
+      setStatus({
+        kind: "error",
+        message:
+          error instanceof Error
+            ? `We couldn't submit your enquiry: ${error.message}. Please try again or reach us by phone or WhatsApp.`
+            : "We couldn't submit your enquiry. Please try again or reach us by phone or WhatsApp.",
+      });
+    } finally {
+      setSubmitting(false);
+    }
+  }
+
   return (
     <>
       <PageHeader
@@ -56,7 +100,7 @@ function QuotePage() {
       <div className="container-page grid gap-10 py-12 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
         <form
           className="rounded-lg border border-border bg-card p-6 shadow-card sm:p-8"
-          onSubmit={(e) => e.preventDefault()}
+          onSubmit={handleSubmit}
         >
           <div className="grid gap-5 sm:grid-cols-2">
             <div className="grid gap-2">
@@ -72,12 +116,12 @@ function QuotePage() {
               <Input id="phone" name="phone" type="tel" autoComplete="tel" required />
             </div>
             <div className="grid gap-2">
-              <Label htmlFor="email">Email</Label>
-              <Input id="email" name="email" type="email" autoComplete="email" />
+              <Label htmlFor="email">Email *</Label>
+              <Input id="email" name="email" type="email" autoComplete="email" required />
             </div>
             <div className="grid gap-2">
               <Label htmlFor="product">Product</Label>
-              <Select defaultValue={selected?.slug ?? "general"}>
+              <Select value={productValue} onValueChange={setProductValue} name="product">
                 <SelectTrigger id="product">
                   <SelectValue placeholder="Select a product" />
                 </SelectTrigger>
@@ -106,14 +150,24 @@ function QuotePage() {
             </div>
           </div>
 
-          <Button type="submit" size="lg" className="mt-7 w-full sm:w-auto">
-            Submit enquiry
+          <Button type="submit" size="lg" className="mt-7 w-full sm:w-auto" disabled={submitting}>
+            {submitting ? "Submitting…" : "Submit enquiry"}
           </Button>
-          <p className="mt-3 text-xs text-muted-foreground">
-            Form submission is not connected yet — this is the layout for the enquiry step. In the
-            meantime, reach us by phone or WhatsApp.
-          </p>
+          {status ? (
+            <p
+              role="status"
+              aria-live="polite"
+              className={`mt-3 text-sm ${status.kind === "success" ? "text-foreground" : "text-destructive"}`}
+            >
+              {status.message}
+            </p>
+          ) : (
+            <p className="mt-3 text-xs text-muted-foreground">
+              We respond during business hours. You can also reach us by phone or WhatsApp.
+            </p>
+          )}
         </form>
+
 
         <aside className="space-y-6">
           <div className="rounded-lg border border-border bg-surface p-6">
