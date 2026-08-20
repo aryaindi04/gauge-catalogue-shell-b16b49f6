@@ -1,3 +1,7 @@
+import catAmenities from "@/assets/cat-amenities.jpg";
+import catBuffet from "@/assets/cat-buffet.jpg";
+import catLinen from "@/assets/cat-linen.jpg";
+import catTableware from "@/assets/cat-tableware.jpg";
 import { supabase } from "@/integrations/supabase/client";
 import type { Category, Product, SiteSettings, Testimonial } from "@/lib/types";
 
@@ -7,14 +11,14 @@ import type { Category, Product, SiteSettings, Testimonial } from "@/lib/types";
  */
 
 const categoryImageBySlug: Record<string, string> = {
-  tableware: "/src/assets/cat-tableware.jpg",
-  "buffet-service": "/src/assets/cat-buffet.jpg",
-  linen: "/src/assets/cat-linen.jpg",
-  "guest-amenities": "/src/assets/cat-amenities.jpg",
+  tableware: catTableware,
+  "buffet-service": catBuffet,
+  linen: catLinen,
+  "guest-amenities": catAmenities,
 };
 
 function categoryImage(slug: string): string {
-  return categoryImageBySlug[slug] ?? "";
+  return categoryImageBySlug[slug] ?? catTableware;
 }
 
 export async function fetchActiveCategories(): Promise<Category[]> {
