@@ -1,11 +1,16 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
+import { useEffect, useMemo, useState } from "react";
 import { Search } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { PageHeader } from "@/components/site/page-header";
 import { ProductCard } from "@/components/site/product-card";
-import { activeCategories, searchProducts } from "@/data/catalogue";
+import { supabase } from "@/integrations/supabase/client";
+import type { Tables } from "@/integrations/supabase/types";
+import type { Category, Product } from "@/lib/types";
 
 type ProductSearch = { q?: string | undefined; category?: string | undefined };
+type DbProduct = Tables<"products">;
+type DbCategory = Tables<"categories">;
 
 export const Route = createFileRoute("/products/")({
   validateSearch: (search: Record<string, unknown>): ProductSearch => ({
@@ -34,11 +39,92 @@ export const Route = createFileRoute("/products/")({
   component: ProductsPage,
 });
 
+function mapCategory(category: DbCategory): Category {
+  return {
+    id: category.id,
+    slug: category.slug,
+    name: category.name,
+    image: category.image_url ?? "",
+    active: category.active,
+  };
+}
+
+function mapProduct(product: DbProduct): Product {
+  return {
+    id: product.id,
+    slug: product.slug ?? product.id,
+    name: product.name,
+    categoryId: product.category_id ?? "",
+    shortDescription: product.short_description,
+    detailedDescription: product.detailed_description ?? undefined,
+    images: product.images,
+    specifications: product.specifications ?? undefined,
+    featured: product.featured,
+    active: product.active,
+  };
+}
+
 function ProductsPage() {
   const { q, category } = Route.useSearch();
   const navigate = Route.useNavigate();
-  const categories = activeCategories();
-  const results = searchProducts(q ?? "", category);
+  const [dbProducts, setDbProducts] = useState<DbProduct[]>([]);
+  const [dbCategories, setDbCategories] = useState<DbCategory[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState<string | null>(null);
+
+  useEffect(() => {
+    let mounted = true;
+
+    async function loadCatalogue() {
+      setLoading(true);
+      setLoadError(null);
+
+      const [{ data: productData, error: productError }, { data: categoryData, error: categoryError }] =
+        await Promise.all([
+          supabase.from("products").select("*").eq("active", true).order("created_at", { ascending: false }),
+          supabase.from("categories").select("*").eq("active", true).order("name"),
+        ]);
+
+      if (!mounted) return;
+
+      if (productError || categoryError) {
+        setLoadError("We couldn't load the catalogue right now. Please try again.");
+        setDbProducts([]);
+        setDbCategories([]);
+      } else {
+        setDbProducts(productData ?? []);
+        setDbCategories(categoryData ?? []);
+      }
+
+      setLoading(false);
+    }
+
+    loadCatalogue();
+    return () => {
+      mounted = false;
+    };
+  }, []);
+
+  const categories = useMemo(() => dbCategories.map(mapCategory), [dbCategories]);
+
+  const results = useMemo(() => {
+    const selectedCategory = categories.find((item) => item.slug === category);
+    const query = (q ?? "").trim().toLowerCase();
+
+    return dbProducts
+      .map(mapProduct)
+      .filter((product) => {
+        const productCategory = dbCategories.find((item) => item.id === product.categoryId);
+        const matchesCategory = !selectedCategory || product.categoryId === selectedCategory.id;
+        const matchesQuery =
+          !query ||
+          product.name.toLowerCase().includes(query) ||
+          product.shortDescription.toLowerCase().includes(query) ||
+          (productCategory?.name.toLowerCase().includes(query) ?? false);
+
+        return matchesCategory && matchesQuery;
+      });
+  }, [category, q, dbCategories, dbProducts, categories]);
 
   return (
     <>
@@ -101,21 +187,41 @@ function ProductsPage() {
         </div>
 
         <p className="mt-6 text-sm text-muted-foreground" aria-live="polite">
-          {results.length} {results.length === 1 ? "product" : "products"}
+          {loading ? "Loading products…" : `${results.length} ${results.length === 1 ? "product" : "products"}`}
         </p>
 
-        {results.length > 0 ? (
+        {loadError ? (
+          <div className="mt-6 rounded-lg border border-dashed border-border p-10 text-center">
+            <h2 className="text-base font-bold">Catalogue unavailable</h2>
+            <p className="mx-auto mt-2 max-w-md text-sm text-muted-foreground">{loadError}</p>
+          </div>
+        ) : loading ? (
+          <div className="mt-6 rounded-lg border border-dashed border-border p-10 text-center">
+            <p className="text-sm text-muted-foreground">Loading the latest catalogue…</p>
+          </div>
+        ) : results.length > 0 ? (
           <div className="mt-6 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-            {results.map((product) => (
-              <ProductCard key={product.id} product={product} />
-            ))}
+            {results.map((product) => {
+              const productCategory = dbCategories.find((item) => item.id === product.categoryId);
+              return (
+                <ProductCard
+                  key={product.id}
+                  product={product}
+                  categoryName={productCategory?.name}
+                  fallbackImage={productCategory?.image_url ?? undefined}
+                />
+              );
+            })}
           </div>
         ) : (
           <div className="mt-6 rounded-lg border border-dashed border-border p-10 text-center">
-            <h2 className="text-base font-bold">No products matched your search</h2>
+            <h2 className="text-base font-bold">
+              {dbProducts.length === 0 ? "No products yet" : "No products matched your search"}
+            </h2>
             <p className="mx-auto mt-2 max-w-md text-sm text-muted-foreground">
-              Try a different keyword or category. If you need something not listed here, send us
-              your requirement and we'll check availability.
+              {dbProducts.length === 0
+                ? "Our catalogue is being updated. Please check back soon or send us your requirement."
+                : "Try a different keyword or category. If you need something not listed here, send us your requirement and we'll check availability."}
             </p>
             <Link
               to="/request-a-quote"
