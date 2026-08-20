@@ -105,9 +105,9 @@ export async function fetchActiveTestimonials(): Promise<Testimonial[]> {
   return (data ?? []).map((row) => ({
     id: row.id,
     customerName: row.customer_name,
-    businessName: row.business_name ?? undefined,
+    ...(row.business_name ? { businessName: row.business_name } : {}),
     testimonial: row.testimonial,
-    rating: row.rating ?? undefined,
+    ...(row.rating != null ? { rating: row.rating } : {}),
     featured: row.featured,
     active: row.active,
   }));
