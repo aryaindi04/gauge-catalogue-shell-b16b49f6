@@ -17,6 +17,8 @@ const categoryImageBySlug: Record<string, string> = {
   "guest-amenities": catAmenities,
 };
 
+const categoryOrder = ["tableware", "buffet-service", "linen", "guest-amenities"];
+
 function categoryImage(slug: string): string {
   return categoryImageBySlug[slug] ?? catTableware;
 }
@@ -25,18 +27,23 @@ export async function fetchActiveCategories(): Promise<Category[]> {
   const { data, error } = await supabase
     .from("categories")
     .select("id, slug, name, image_url, active")
-    .eq("active", true)
-    .order("name");
+    .eq("active", true);
 
   if (error) throw error;
 
-  return (data ?? []).map((row) => ({
-    id: row.id,
-    slug: row.slug,
-    name: row.name,
-    image: row.image_url || categoryImage(row.slug),
-    active: row.active,
-  }));
+  return (data ?? [])
+    .map((row) => ({
+      id: row.id,
+      slug: row.slug,
+      name: row.name,
+      image: row.image_url || categoryImage(row.slug),
+      active: row.active,
+    }))
+    .sort((a, b) => {
+      const aIndex = categoryOrder.indexOf(a.slug);
+      const bIndex = categoryOrder.indexOf(b.slug);
+      return (aIndex === -1 ? 999 : aIndex) - (bIndex === -1 ? 999 : bIndex);
+    });
 }
 
 export async function fetchActiveProducts(): Promise<Product[]> {
