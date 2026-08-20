@@ -77,6 +77,7 @@ function AdminPage() {
   const [categories, setCategories] = useState<Category[]>([]);
   const [form, setForm] = useState<ProductForm>(emptyForm);
   const [editingId, setEditingId] = useState<string | null>(null);
+  const [formOpen, setFormOpen] = useState(false);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
@@ -118,9 +119,20 @@ function AdminPage() {
     };
   }, []);
 
-  function startNew() {
+  function openNewProduct() {
     setEditingId(null);
     setForm(emptyForm);
+    setMessage(null);
+    setFormOpen(true);
+    window.setTimeout(() => {
+      document.getElementById("product-form")?.scrollIntoView({ behavior: "smooth", block: "start" });
+    }, 0);
+  }
+
+  function closeForm() {
+    setEditingId(null);
+    setForm(emptyForm);
+    setFormOpen(false);
     setMessage(null);
   }
 
@@ -128,7 +140,10 @@ function AdminPage() {
     setEditingId(product.id);
     setForm(toForm(product));
     setMessage(null);
-    window.scrollTo({ top: document.body.scrollHeight, behavior: "smooth" });
+    setFormOpen(true);
+    window.setTimeout(() => {
+      document.getElementById("product-form")?.scrollIntoView({ behavior: "smooth", block: "start" });
+    }, 0);
   }
 
   async function saveProduct(event: React.FormEvent<HTMLFormElement>) {
@@ -170,7 +185,9 @@ function AdminPage() {
 
     await loadProducts();
     setMessage(editingId ? "Product updated." : "Product added.");
-    startNew();
+    setEditingId(null);
+    setForm(emptyForm);
+    setFormOpen(false);
   }
 
   async function deleteProduct(product: Product) {
@@ -182,7 +199,7 @@ function AdminPage() {
       return;
     }
 
-    if (editingId === product.id) startNew();
+    if (editingId === product.id) closeForm();
     await loadProducts();
     setMessage("Product deleted.");
   }
@@ -191,6 +208,8 @@ function AdminPage() {
     await supabase.auth.signOut();
     navigate({ to: "/auth", replace: true });
   }
+
+  const showForm = formOpen || (!loading && products.length === 0);
 
   return (
     <>
@@ -208,9 +227,11 @@ function AdminPage() {
                 Add and maintain the products shown in the public catalogue.
               </p>
             </div>
-            <Button type="button" onClick={startNew} className="w-full sm:w-auto">
-              Add product
-            </Button>
+            {(!showForm || products.length > 0) && (
+              <Button type="button" onClick={openNewProduct} className="w-full sm:w-auto">
+                Add product
+              </Button>
+            )}
           </div>
 
           {message && (
@@ -223,7 +244,9 @@ function AdminPage() {
             {loading ? (
               <p className="p-5 text-sm text-muted-foreground">Loading products…</p>
             ) : products.length === 0 ? (
-              <p className="p-5 text-sm text-muted-foreground">No products yet. Add your first product below.</p>
+              <div className="p-5 text-sm text-muted-foreground">
+                No products yet. Add your first product using the form below.
+              </div>
             ) : (
               <table className="w-full min-w-[720px] text-left text-sm">
                 <thead className="border-b border-border bg-muted/30">
@@ -263,121 +286,123 @@ function AdminPage() {
           </div>
         </div>
 
-        <form onSubmit={saveProduct} className="mt-8 rounded-lg border border-border bg-card p-5 shadow-card sm:p-8">
-          <div className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
-            <div>
-              <p className="text-xs font-medium uppercase tracking-[0.18em] text-muted-foreground">
-                {editingId ? "Edit product" : "New product"}
-              </p>
-              <h2 className="mt-1 text-2xl font-semibold tracking-tight">
-                {editingId ? "Update product" : "Add a product"}
-              </h2>
+        {showForm && (
+          <form id="product-form" onSubmit={saveProduct} className="mt-8 rounded-lg border border-border bg-card p-5 shadow-card sm:p-8">
+            <div className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
+              <div>
+                <p className="text-xs font-medium uppercase tracking-[0.18em] text-muted-foreground">
+                  {editingId ? "Edit product" : "New product"}
+                </p>
+                <h2 className="mt-1 text-2xl font-semibold tracking-tight">
+                  {editingId ? "Update product" : "Add a product"}
+                </h2>
+              </div>
+              {editingId && (
+                <Button type="button" variant="ghost" onClick={closeForm}>
+                  Cancel edit
+                </Button>
+              )}
             </div>
-            {editingId && (
-              <Button type="button" variant="ghost" onClick={startNew}>
-                Cancel edit
+
+            <div className="mt-6 grid gap-5 sm:grid-cols-2">
+              <label className="text-sm font-medium">
+                Product name *
+                <input
+                  className="mt-2 flex h-11 w-full rounded-md border border-input bg-background px-3 text-sm font-normal outline-none focus:ring-2 focus:ring-ring"
+                  value={form.name}
+                  onChange={(event) => setForm({ ...form, name: event.target.value })}
+                  placeholder="e.g. Stainless Steel Chafing Dish"
+                  required
+                />
+              </label>
+
+              <label className="text-sm font-medium">
+                Category
+                <select
+                  className="mt-2 flex h-11 w-full rounded-md border border-input bg-background px-3 text-sm font-normal outline-none focus:ring-2 focus:ring-ring"
+                  value={form.category_id}
+                  onChange={(event) => setForm({ ...form, category_id: event.target.value })}
+                >
+                  <option value="">Uncategorised</option>
+                  {categories.map((category) => (
+                    <option key={category.id} value={category.id}>
+                      {category.name}
+                    </option>
+                  ))}
+                </select>
+              </label>
+
+              <label className="text-sm font-medium sm:col-span-2">
+                Short description *
+                <input
+                  className="mt-2 flex h-11 w-full rounded-md border border-input bg-background px-3 text-sm font-normal outline-none focus:ring-2 focus:ring-ring"
+                  value={form.short_description}
+                  onChange={(event) => setForm({ ...form, short_description: event.target.value })}
+                  placeholder="A concise description for catalogue cards"
+                  required
+                />
+              </label>
+
+              <label className="text-sm font-medium sm:col-span-2">
+                Detailed description
+                <textarea
+                  className="mt-2 min-h-28 w-full rounded-md border border-input bg-background px-3 py-2 text-sm font-normal outline-none focus:ring-2 focus:ring-ring"
+                  value={form.detailed_description}
+                  onChange={(event) => setForm({ ...form, detailed_description: event.target.value })}
+                  placeholder="Optional product details"
+                />
+              </label>
+
+              <label className="text-sm font-medium">
+                Specifications
+                <textarea
+                  className="mt-2 min-h-28 w-full rounded-md border border-input bg-background px-3 py-2 text-sm font-normal outline-none focus:ring-2 focus:ring-ring"
+                  value={form.specifications}
+                  onChange={(event) => setForm({ ...form, specifications: event.target.value })}
+                  placeholder="Optional sizes, materials, finishes, etc."
+                />
+              </label>
+
+              <label className="text-sm font-medium">
+                Image URLs
+                <textarea
+                  className="mt-2 min-h-28 w-full rounded-md border border-input bg-background px-3 py-2 text-sm font-normal outline-none focus:ring-2 focus:ring-ring"
+                  value={form.images}
+                  onChange={(event) => setForm({ ...form, images: event.target.value })}
+                  placeholder="One image URL per line"
+                />
+              </label>
+            </div>
+
+            <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:gap-6">
+              <label className="flex items-center gap-2 text-sm">
+                <input
+                  type="checkbox"
+                  checked={form.active}
+                  onChange={(event) => setForm({ ...form, active: event.target.checked })}
+                />
+                Active
+              </label>
+              <label className="flex items-center gap-2 text-sm">
+                <input
+                  type="checkbox"
+                  checked={form.featured}
+                  onChange={(event) => setForm({ ...form, featured: event.target.checked })}
+                />
+                Featured
+              </label>
+            </div>
+
+            <div className="mt-7 flex flex-col gap-3 sm:flex-row">
+              <Button type="submit" disabled={saving} className="w-full sm:w-auto">
+                {saving ? "Saving…" : editingId ? "Save changes" : "Add product"}
               </Button>
-            )}
-          </div>
-
-          <div className="mt-6 grid gap-5 sm:grid-cols-2">
-            <label className="text-sm font-medium">
-              Product name *
-              <input
-                className="mt-2 flex h-11 w-full rounded-md border border-input bg-background px-3 text-sm font-normal outline-none focus:ring-2 focus:ring-ring"
-                value={form.name}
-                onChange={(event) => setForm({ ...form, name: event.target.value })}
-                placeholder="e.g. Stainless Steel Chafing Dish"
-                required
-              />
-            </label>
-
-            <label className="text-sm font-medium">
-              Category
-              <select
-                className="mt-2 flex h-11 w-full rounded-md border border-input bg-background px-3 text-sm font-normal outline-none focus:ring-2 focus:ring-ring"
-                value={form.category_id}
-                onChange={(event) => setForm({ ...form, category_id: event.target.value })}
-              >
-                <option value="">Uncategorised</option>
-                {categories.map((category) => (
-                  <option key={category.id} value={category.id}>
-                    {category.name}
-                  </option>
-                ))}
-              </select>
-            </label>
-
-            <label className="text-sm font-medium sm:col-span-2">
-              Short description *
-              <input
-                className="mt-2 flex h-11 w-full rounded-md border border-input bg-background px-3 text-sm font-normal outline-none focus:ring-2 focus:ring-ring"
-                value={form.short_description}
-                onChange={(event) => setForm({ ...form, short_description: event.target.value })}
-                placeholder="A concise description for catalogue cards"
-                required
-              />
-            </label>
-
-            <label className="text-sm font-medium sm:col-span-2">
-              Detailed description
-              <textarea
-                className="mt-2 min-h-28 w-full rounded-md border border-input bg-background px-3 py-2 text-sm font-normal outline-none focus:ring-2 focus:ring-ring"
-                value={form.detailed_description}
-                onChange={(event) => setForm({ ...form, detailed_description: event.target.value })}
-                placeholder="Optional product details"
-              />
-            </label>
-
-            <label className="text-sm font-medium">
-              Specifications
-              <textarea
-                className="mt-2 min-h-28 w-full rounded-md border border-input bg-background px-3 py-2 text-sm font-normal outline-none focus:ring-2 focus:ring-ring"
-                value={form.specifications}
-                onChange={(event) => setForm({ ...form, specifications: event.target.value })}
-                placeholder="Optional sizes, materials, finishes, etc."
-              />
-            </label>
-
-            <label className="text-sm font-medium">
-              Image URLs
-              <textarea
-                className="mt-2 min-h-28 w-full rounded-md border border-input bg-background px-3 py-2 text-sm font-normal outline-none focus:ring-2 focus:ring-ring"
-                value={form.images}
-                onChange={(event) => setForm({ ...form, images: event.target.value })}
-                placeholder="One image URL per line"
-              />
-            </label>
-          </div>
-
-          <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:gap-6">
-            <label className="flex items-center gap-2 text-sm">
-              <input
-                type="checkbox"
-                checked={form.active}
-                onChange={(event) => setForm({ ...form, active: event.target.checked })}
-              />
-              Active
-            </label>
-            <label className="flex items-center gap-2 text-sm">
-              <input
-                type="checkbox"
-                checked={form.featured}
-                onChange={(event) => setForm({ ...form, featured: event.target.checked })}
-              />
-              Featured
-            </label>
-          </div>
-
-          <div className="mt-7 flex flex-col gap-3 sm:flex-row">
-            <Button type="submit" disabled={saving} className="w-full sm:w-auto">
-              {saving ? "Saving…" : editingId ? "Save changes" : "Add product"}
-            </Button>
-            <Button type="button" variant="outline" onClick={startNew} className="w-full sm:w-auto">
-              Clear form
-            </Button>
-          </div>
-        </form>
+              <Button type="button" variant="outline" onClick={closeForm} className="w-full sm:w-auto">
+                Cancel
+              </Button>
+            </div>
+          </form>
+        )}
 
         <div className="mt-8 flex justify-end">
           <Button type="button" variant="outline" onClick={handleSignOut}>
