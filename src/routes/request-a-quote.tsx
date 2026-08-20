@@ -1,3 +1,4 @@
+import { useState, type FormEvent } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { MessageCircle, Phone } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -13,6 +14,7 @@ import {
 } from "@/components/ui/select";
 import { PageHeader } from "@/components/site/page-header";
 import { activeProducts, getProductBySlug, siteSettings, whatsappUrl } from "@/data/catalogue";
+import { submitEnquiry } from "@/data/enquiries-db";
 
 type QuoteSearch = { product?: string | undefined };
 
@@ -42,6 +44,43 @@ function QuotePage() {
   const { product: productSlug } = Route.useSearch();
   const selected = productSlug ? getProductBySlug(productSlug) : undefined;
   const products = activeProducts();
+  const [selectedProductSlug, setSelectedProductSlug] = useState(productSlug ?? "general");
+  const [submitting, setSubmitting] = useState(false);
+  const [submitted, setSubmitted] = useState(false);
+  const [submitError, setSubmitError] = useState<string | null>(null);
+
+  const selectedForEnquiry = selectedProductSlug !== "general"
+    ? getProductBySlug(selectedProductSlug)
+    : undefined;
+
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setSubmitting(true);
+    setSubmitted(false);
+    setSubmitError(null);
+
+    const form = new FormData(event.currentTarget);
+
+    try {
+      await submitEnquiry({
+        customerName: String(form.get("customerName") ?? ""),
+        businessName: String(form.get("businessName") ?? ""),
+        phone: String(form.get("phone") ?? ""),
+        email: String(form.get("email") ?? ""),
+        productId: selectedForEnquiry?.id,
+        quantity: String(form.get("quantity") ?? ""),
+        requirement: String(form.get("message") ?? ""),
+      });
+      setSubmitted(true);
+      event.currentTarget.reset();
+      setSelectedProductSlug("general");
+    } catch (error) {
+      console.error("[Enquiry] Failed to submit enquiry", error);
+      setSubmitError("We couldn't submit your enquiry. Please try again or contact us directly.");
+    } finally {
+      setSubmitting(false);
+    }
+  }
 
   return (
     <>
@@ -54,7 +93,7 @@ function QuotePage() {
       <div className="container-page grid gap-10 py-12 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
         <form
           className="rounded-lg border border-border bg-card p-6 shadow-card sm:p-8"
-          onSubmit={(e) => e.preventDefault()}
+          onSubmit={handleSubmit}
         >
           <div className="grid gap-5 sm:grid-cols-2">
             <div className="grid gap-2">
@@ -75,7 +114,7 @@ function QuotePage() {
             </div>
             <div className="grid gap-2">
               <Label htmlFor="product">Product</Label>
-              <Select defaultValue={selected?.slug ?? "general"}>
+              <Select value={selectedProductSlug} onValueChange={setSelectedProductSlug}>
                 <SelectTrigger id="product">
                   <SelectValue placeholder="Select a product" />
                 </SelectTrigger>
@@ -104,13 +143,25 @@ function QuotePage() {
             </div>
           </div>
 
-          <Button type="submit" size="lg" className="mt-7 w-full sm:w-auto">
-            Submit enquiry
+          <Button type="submit" size="lg" className="mt-7 w-full sm:w-auto" disabled={submitting}>
+            {submitting ? "Submitting…" : "Submit enquiry"}
           </Button>
-          <p className="mt-3 text-xs text-muted-foreground">
-            Form submission is not connected yet — this is the layout for the enquiry step. In the
-            meantime, reach us by phone or WhatsApp.
-          </p>
+
+          {submitted ? (
+            <p className="mt-3 text-sm font-medium" role="status">
+              Thank you. Your enquiry has been submitted successfully.
+            </p>
+          ) : null}
+          {submitError ? (
+            <p className="mt-3 text-sm text-destructive" role="alert">
+              {submitError}
+            </p>
+          ) : null}
+          {!submitted && !submitError ? (
+            <p className="mt-3 text-xs text-muted-foreground">
+              Your enquiry will be recorded securely and reviewed by the Gauge16 team.
+            </p>
+          ) : null}
         </form>
 
         <aside className="space-y-6">
@@ -129,8 +180,8 @@ function QuotePage() {
               <Button asChild variant="outline">
                 <a
                   href={whatsappUrl(
-                    selected
-                      ? `Hello Gauge16, I'd like a quote for ${selected.name}.`
+                    selectedForEnquiry
+                      ? `Hello Gauge16, I'd like a quote for ${selectedForEnquiry.name}.`
                       : "Hello Gauge16, I'd like a quote.",
                   )}
                   target="_blank"
@@ -143,23 +194,23 @@ function QuotePage() {
             </div>
           </div>
 
-          {selected ? (
+          {selectedForEnquiry ? (
             <div className="rounded-lg border border-border bg-card p-6 shadow-card">
               <p className="eyebrow">Enquiring about</p>
               <div className="mt-3 overflow-hidden rounded-md border border-border">
                 <img
-                  src={selected.images[0]}
-                  alt={selected.name}
+                  src={selectedForEnquiry.images[0]}
+                  alt={selectedForEnquiry.name}
                   loading="lazy"
                   width={1024}
                   height={768}
                   className="h-full w-full object-cover"
                 />
               </div>
-              <h2 className="mt-4 text-sm font-bold">{selected.name}</h2>
+              <h2 className="mt-4 text-sm font-bold">{selectedForEnquiry.name}</h2>
               <Link
                 to="/products/$slug"
-                params={{ slug: selected.slug }}
+                params={{ slug: selectedForEnquiry.slug }}
                 className="mt-2 inline-block text-sm font-semibold hover:underline"
               >
                 View product
