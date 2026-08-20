@@ -1,5 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { ArrowRight, Star } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import heroImage from "@/assets/hero-hotelware.jpg";
 import { ProductCard } from "@/components/site/product-card";
 import { ReelCard } from "@/components/site/reel-card";
@@ -11,8 +11,17 @@ import {
   siteSettings,
   testimonials,
 } from "@/data/catalogue";
+import { fetchActiveCategories } from "@/data/catalogue-db";
 
 export const Route = createFileRoute("/")({
+  loader: async () => {
+    try {
+      return { databaseCategories: await fetchActiveCategories() };
+    } catch (error) {
+      console.error("[Catalogue] Failed to load categories from Supabase", error);
+      return { databaseCategories: null };
+    }
+  },
   head: () => ({
     meta: [
       { title: "Gauge16 Hotelwares — Hotel & Restaurant Supplies (B2B)" },
@@ -32,10 +41,10 @@ export const Route = createFileRoute("/")({
   component: HomePage,
 });
 
-
 function HomePage() {
+  const { databaseCategories } = Route.useLoaderData();
   const { homepage, sections } = siteSettings;
-  const categories = activeCategories();
+  const categories = databaseCategories ?? activeCategories();
   const featured = featuredProducts();
   const activeTestimonials = testimonials.filter((t) => t.active);
   const reels = activeReels();
