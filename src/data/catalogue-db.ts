@@ -54,9 +54,9 @@ export async function fetchActiveProducts(): Promise<Product[]> {
     name: row.name,
     categoryId: row.category_id ?? "",
     shortDescription: row.short_description,
-    detailedDescription: row.detailed_description ?? undefined,
+    ...(row.detailed_description ? { detailedDescription: row.detailed_description } : {}),
     images: row.images,
-    specifications: row.specifications ?? undefined,
+    ...(row.specifications ? { specifications: row.specifications } : {}),
     featured: row.featured,
     active: row.active,
   }));
@@ -84,9 +84,9 @@ export async function fetchProductBySlug(slug: string): Promise<Product | undefi
     name: data.name,
     categoryId: data.category_id ?? "",
     shortDescription: data.short_description,
-    detailedDescription: data.detailed_description ?? undefined,
+    ...(data.detailed_description ? { detailedDescription: data.detailed_description } : {}),
     images: data.images,
-    specifications: data.specifications ?? undefined,
+    ...(data.specifications ? { specifications: data.specifications } : {}),
     featured: data.featured,
     active: data.active,
   };
@@ -105,9 +105,9 @@ export async function fetchActiveTestimonials(): Promise<Testimonial[]> {
   return (data ?? []).map((row) => ({
     id: row.id,
     customerName: row.customer_name,
-    businessName: row.business_name ?? undefined,
+    ...(row.business_name ? { businessName: row.business_name } : {}),
     testimonial: row.testimonial,
-    rating: row.rating ?? undefined,
+    ...(row.rating != null ? { rating: row.rating } : {}),
     featured: row.featured,
     active: row.active,
   }));
@@ -125,6 +125,7 @@ export async function fetchSiteSettings(): Promise<SiteSettings | undefined> {
 
   const homepage = data.homepage_copy as Record<string, unknown>;
   const sections = data.section_visibility as Record<string, unknown>;
+  const str = (value: unknown) => (typeof value === "string" ? value : "");
 
   return {
     companyName: data.company_name ?? "",
@@ -134,17 +135,56 @@ export async function fetchSiteSettings(): Promise<SiteSettings | undefined> {
     email: data.email ?? "",
     address: data.address ?? "",
     businessHours: data.business_hours ?? "",
-    instagram: data.instagram ?? undefined,
+    ...(data.instagram ? { instagram: data.instagram } : {}),
     homepage: {
-      heroEyebrow: typeof homepage.heroEyebrow === "string" ? homepage.heroEyebrow : "",
-      heroTitle: typeof homepage.heroTitle === "string" ? homepage.heroTitle : "",
-      heroSubtitle: typeof homepage.heroSubtitle === "string" ? homepage.heroSubtitle : "",
-      aboutSummary: typeof homepage.aboutSummary === "string" ? homepage.aboutSummary : "",
+      heroEyebrow: str(homepage["heroEyebrow"]),
+      heroTitle: str(homepage["heroTitle"]),
+      heroSubtitle: str(homepage["heroSubtitle"]),
+      aboutSummary: str(homepage["aboutSummary"]),
     },
     sections: {
-      showFeaturedProducts: sections.showFeaturedProducts === true,
-      showCategories: sections.showCategories === true,
-      showTestimonials: sections.showTestimonials === true,
+      showFeaturedProducts: sections["showFeaturedProducts"] === true,
+      showCategories: sections["showCategories"] === true,
+      showTestimonials: sections["showTestimonials"] === true,
     },
   };
+}
+
+export interface EnquiryInput {
+  customerName: string;
+  businessName?: string;
+  phone: string;
+  email: string;
+  productSlug?: string;
+  quantity?: string;
+  requirement?: string;
+}
+
+/** Resolves a product slug to its database UUID; returns null when unknown. */
+export async function resolveProductId(slug: string): Promise<string | null> {
+  const { data, error } = await supabase
+    .from("products")
+    .select("id")
+    .eq("slug", slug)
+    .eq("active", true)
+    .maybeSingle();
+
+  if (error) throw error;
+  return data?.id ?? null;
+}
+
+export async function createEnquiry(input: EnquiryInput): Promise<void> {
+  const productId = input.productSlug ? await resolveProductId(input.productSlug) : null;
+
+  const { error } = await supabase.from("enquiries").insert({
+    customer_name: input.customerName,
+    business_name: input.businessName?.trim() ? input.businessName.trim() : null,
+    phone: input.phone,
+    email: input.email,
+    product_id: productId,
+    quantity: input.quantity?.trim() ? input.quantity.trim() : null,
+    requirement: input.requirement?.trim() ? input.requirement.trim() : null,
+  });
+
+  if (error) throw error;
 }
