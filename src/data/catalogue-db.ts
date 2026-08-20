@@ -149,3 +149,42 @@ export async function fetchSiteSettings(): Promise<SiteSettings | undefined> {
     },
   };
 }
+
+export interface EnquiryInput {
+  customerName: string;
+  businessName?: string;
+  phone: string;
+  email: string;
+  productSlug?: string;
+  quantity?: string;
+  requirement?: string;
+}
+
+/** Resolves a product slug to its database UUID; returns null when unknown. */
+export async function resolveProductId(slug: string): Promise<string | null> {
+  const { data, error } = await supabase
+    .from("products")
+    .select("id")
+    .eq("slug", slug)
+    .eq("active", true)
+    .maybeSingle();
+
+  if (error) throw error;
+  return data?.id ?? null;
+}
+
+export async function createEnquiry(input: EnquiryInput): Promise<void> {
+  const productId = input.productSlug ? await resolveProductId(input.productSlug) : null;
+
+  const { error } = await supabase.from("enquiries").insert({
+    customer_name: input.customerName,
+    business_name: input.businessName?.trim() ? input.businessName.trim() : null,
+    phone: input.phone,
+    email: input.email,
+    product_id: productId,
+    quantity: input.quantity?.trim() ? input.quantity.trim() : null,
+    requirement: input.requirement?.trim() ? input.requirement.trim() : null,
+  });
+
+  if (error) throw error;
+}
