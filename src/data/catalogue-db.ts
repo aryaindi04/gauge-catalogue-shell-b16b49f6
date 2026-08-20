@@ -30,6 +30,7 @@ export async function fetchActiveCategories(): Promise<Category[]> {
     .eq("active", true)
     .order("name");
   if (error) throw error;
+  await syncHomepageTestimonials();
   return (data ?? []).map((row) => ({
     id: row.id,
     slug: row.slug,
