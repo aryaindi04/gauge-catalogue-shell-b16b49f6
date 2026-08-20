@@ -125,6 +125,7 @@ export async function fetchSiteSettings(): Promise<SiteSettings | undefined> {
 
   const homepage = data.homepage_copy as Record<string, unknown>;
   const sections = data.section_visibility as Record<string, unknown>;
+  const str = (value: unknown) => (typeof value === "string" ? value : "");
 
   return {
     companyName: data.company_name ?? "",
@@ -134,17 +135,17 @@ export async function fetchSiteSettings(): Promise<SiteSettings | undefined> {
     email: data.email ?? "",
     address: data.address ?? "",
     businessHours: data.business_hours ?? "",
-    instagram: data.instagram ?? undefined,
+    ...(data.instagram ? { instagram: data.instagram } : {}),
     homepage: {
-      heroEyebrow: typeof homepage.heroEyebrow === "string" ? homepage.heroEyebrow : "",
-      heroTitle: typeof homepage.heroTitle === "string" ? homepage.heroTitle : "",
-      heroSubtitle: typeof homepage.heroSubtitle === "string" ? homepage.heroSubtitle : "",
-      aboutSummary: typeof homepage.aboutSummary === "string" ? homepage.aboutSummary : "",
+      heroEyebrow: str(homepage["heroEyebrow"]),
+      heroTitle: str(homepage["heroTitle"]),
+      heroSubtitle: str(homepage["heroSubtitle"]),
+      aboutSummary: str(homepage["aboutSummary"]),
     },
     sections: {
-      showFeaturedProducts: sections.showFeaturedProducts === true,
-      showCategories: sections.showCategories === true,
-      showTestimonials: sections.showTestimonials === true,
+      showFeaturedProducts: sections["showFeaturedProducts"] === true,
+      showCategories: sections["showCategories"] === true,
+      showTestimonials: sections["showTestimonials"] === true,
     },
   };
 }
