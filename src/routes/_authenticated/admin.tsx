@@ -1,9 +1,11 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
+import { ProductImageManager } from "@/components/admin/product-image-manager";
 import { PageHeader } from "@/components/site/page-header";
 import { Button } from "@/components/ui/button";
 import { supabase } from "@/integrations/supabase/client";
 import type { Tables } from "@/integrations/supabase/types";
+import { deleteProductImages } from "@/lib/product-images";
 
 type Product = Tables<"products">;
 type Category = Tables<"categories">;
@@ -14,7 +16,7 @@ type ProductForm = {
   detailed_description: string;
   specifications: string;
   category_id: string;
-  images: string;
+  images: string[];
   active: boolean;
   featured: boolean;
 };
@@ -25,7 +27,7 @@ const emptyForm: ProductForm = {
   detailed_description: "",
   specifications: "",
   category_id: "",
-  images: "",
+  images: [],
   active: true,
   featured: false,
 };
