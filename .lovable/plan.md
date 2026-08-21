@@ -45,3 +45,9 @@
 - No new admin modules, no changes to categories/testimonials/enquiries, no visual redesign elsewhere.
 - Image uploads go through the browser Supabase client under the admin session (RLS-enforced), consistent with the rest of the admin screen.
 - If the workspace blocks public storage buckets, I'll report it and fall back to signed URLs rather than silently changing approach.
+
+## Pre-existing build errors to fix in the same step
+`src/routes/products.index.tsx` currently fails typecheck under `exactOptionalPropertyTypes`:
+- `mapProduct` assigns `detailedDescription`/`specifications` as `string | undefined` (fix with conditional spreads, as already done in `catalogue-db.ts`).
+- `<ProductCard categoryName={...} fallbackImage={...}>` passes possibly-`undefined` props (widen the `ProductCard` prop types to `?: string | undefined`).
+These are blocking the build, so they get fixed first — no code changes while in plan mode.
