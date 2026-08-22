@@ -1,16 +1,13 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { ArrowRight, Star } from "lucide-react";
+import { useEffect, useState } from "react";
+import { ArrowRight } from "lucide-react";
 import heroImage from "@/assets/hero-hotelware.jpg";
 import { ProductCard } from "@/components/site/product-card";
 import { ReelCard } from "@/components/site/reel-card";
 import { Button } from "@/components/ui/button";
-import {
-  activeCategories,
-  activeReels,
-  featuredProducts,
-  siteSettings,
-  testimonials,
-} from "@/data/catalogue";
+import { fetchActiveCategories, fetchFeaturedProducts } from "@/data/catalogue-db";
+import { activeReels, siteSettings, testimonials } from "@/data/catalogue";
+import type { Category, Product } from "@/lib/types";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -35,10 +32,28 @@ export const Route = createFileRoute("/")({
 
 function HomePage() {
   const { homepage, sections } = siteSettings;
-  const categories = activeCategories();
-  const featured = featuredProducts();
+  const [categories, setCategories] = useState<Category[]>([]);
+  const [featured, setFeatured] = useState<Product[]>([]);
   const activeTestimonials = testimonials.filter((t) => t.active);
   const reels = activeReels();
+
+  // Build a category-name lookup for ProductCard
+  const categoryMap = new Map(categories.map((c) => [c.id, c.name]));
+
+  useEffect(() => {
+    let mounted = true;
+    Promise.all([fetchActiveCategories(), fetchFeaturedProducts()]).then(
+      ([cats, feats]) => {
+        if (mounted) {
+          setCategories(cats);
+          setFeatured(feats);
+        }
+      },
+    );
+    return () => {
+      mounted = false;
+    };
+  }, []);
 
   return (
     <>
@@ -129,7 +144,7 @@ function HomePage() {
         </div>
       </section>
 
-      {sections.showCategories && categories.length > 0 ? (
+      {sections.showCategories ? (
         <section className="border-b border-border py-14">
           <div className="container-page">
             <div className="grid grid-cols-[minmax(0,1fr)_auto] items-end gap-4">
@@ -172,7 +187,7 @@ function HomePage() {
         </section>
       ) : null}
 
-      {sections.showFeaturedProducts && featured.length > 0 ? (
+      {sections.showFeaturedProducts ? (
         <section className="container-page py-14">
           <div className="grid grid-cols-[minmax(0,1fr)_auto] items-end gap-4">
             <div className="min-w-0">
@@ -185,7 +200,7 @@ function HomePage() {
           </div>
           <div className="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
             {featured.map((product) => (
-              <ProductCard key={product.id} product={product} />
+              <ProductCard key={product.id} product={product} categoryName={categoryMap.get(product.categoryId)} />
             ))}
           </div>
         </section>

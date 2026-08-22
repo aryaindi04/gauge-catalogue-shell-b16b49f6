@@ -1,6 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { MessageCircle, Phone } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -13,8 +13,9 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { PageHeader } from "@/components/site/page-header";
-import { createEnquiry } from "@/data/catalogue-db";
-import { activeProducts, getProductBySlug, siteSettings, whatsappUrl } from "@/data/catalogue";
+import { createEnquiry, fetchActiveProducts, fetchProductBySlug } from "@/data/catalogue-db";
+import { siteSettings, whatsappUrl } from "@/data/catalogue";
+import type { Product } from "@/lib/types";
 
 type QuoteSearch = { product?: string | undefined };
 
@@ -42,12 +43,30 @@ export const Route = createFileRoute("/request-a-quote")({
 
 function QuotePage() {
   const { product: productSlug } = Route.useSearch();
-  const selected = productSlug ? getProductBySlug(productSlug) : undefined;
-  const products = activeProducts();
+  const [products, setProducts] = useState<Product[]>([]);
+  const [selected, setSelected] = useState<Product | undefined>(undefined);
 
-  const [productValue, setProductValue] = useState(selected?.slug ?? "general");
+  const [productValue, setProductValue] = useState(productSlug ?? "general");
   const [submitting, setSubmitting] = useState(false);
   const [status, setStatus] = useState<{ kind: "success" | "error"; message: string } | null>(null);
+
+  useEffect(() => {
+    let mounted = true;
+    fetchActiveProducts().then((all) => {
+      if (!mounted) return;
+      setProducts(all);
+      if (productSlug) {
+        const found = all.find((p) => p.slug === productSlug);
+        if (found) {
+          setSelected(found);
+          setProductValue(found.slug);
+        }
+      }
+    });
+    return () => {
+      mounted = false;
+    };
+  }, [productSlug]);
 
   async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();

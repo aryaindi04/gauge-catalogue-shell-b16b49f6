@@ -1,5 +1,4 @@
 import { Link } from "@tanstack/react-router";
-import { getCategoryById } from "@/data/catalogue";
 import { useResolvedImageUrls } from "@/lib/product-images";
 import type { Product } from "@/lib/types";
 
@@ -12,8 +11,8 @@ export function ProductCard({
   categoryName?: string | undefined;
   fallbackImage?: string | undefined;
 }) {
-  const staticCategory = getCategoryById(product.categoryId);
-  const displayCategory = categoryName ?? staticCategory?.name;
+  const displayCategory = categoryName;
+
   const primary = product.images[0];
   const resolved = useResolvedImageUrls(primary ? [primary] : []);
   const image = resolved[0] || fallbackImage;

@@ -1,19 +1,33 @@
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import { ArrowLeft, MessageCircle } from "lucide-react";
+import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { ProductCard } from "@/components/site/product-card";
 import {
-  activeProducts,
-  getCategoryById,
-  getProductBySlug,
-  whatsappUrl,
-} from "@/data/catalogue";
+  fetchActiveCategories,
+  fetchActiveProducts,
+  fetchProductBySlug,
+} from "@/data/catalogue-db";
+import { whatsappUrl } from "@/data/catalogue";
+import { useResolvedImageUrls } from "@/lib/product-images";
+import type { Category, Product } from "@/lib/types";
 
 export const Route = createFileRoute("/products/$slug")({
-  loader: ({ params }) => {
-    const product = getProductBySlug(params.slug);
+  loader: async ({ params }) => {
+    const [product, categories, allProducts] = await Promise.all([
+      fetchProductBySlug(params.slug),
+      fetchActiveCategories(),
+      fetchActiveProducts(),
+    ]);
     if (!product) throw notFound();
-    return { product };
+
+    const category = categories.find((c) => c.id === product.categoryId);
+    const related = allProducts
+      .filter((p) => p.categoryId === product.categoryId && p.id !== product.id)
+      .slice(0, 3);
+    const categoryMap = new Map(categories.map((c) => [c.id, c.name]));
+
+    return { product, category, related, categoryMap };
   },
   head: ({ loaderData }) => {
     if (!loaderData) {
@@ -36,12 +50,63 @@ export const Route = createFileRoute("/products/$slug")({
   notFoundComponent: ProductNotFound,
 });
 
+function ProductImageGallery({ images, productName }: { images: string[]; productName: string }) {
+  const resolved = useResolvedImageUrls(images);
+  const [selectedIndex, setSelectedIndex] = useState(0);
+
+  if (resolved.length === 0) {
+    return (
+      <div className="flex aspect-[4/3] items-center justify-center rounded-lg border border-border bg-muted text-sm text-muted-foreground">
+        Product image coming soon
+      </div>
+    );
+  }
+
+  const selectedImage = resolved[selectedIndex] ?? resolved[0];
+
+  return (
+    <div className="space-y-3">
+      <div className="overflow-hidden rounded-lg border border-border bg-muted shadow-card">
+        <img
+          src={selectedImage}
+          alt={productName}
+          width={1024}
+          height={768}
+          className="h-full w-full object-cover"
+        />
+      </div>
+      {resolved.length > 1 ? (
+        <div className="grid grid-cols-4 gap-2 sm:gap-3">
+          {resolved.map((src, i) => (
+            <button
+              key={src + i}
+              type="button"
+              onClick={() => setSelectedIndex(i)}
+              aria-label={`View ${productName} image ${i + 1}`}
+              className={`overflow-hidden rounded-md border-2 transition-colors ${
+                i === selectedIndex
+                  ? "border-primary ring-1 ring-primary/30"
+                  : "border-border hover:border-accent"
+              }`}
+            >
+              <img
+                src={src}
+                alt={`${productName} view ${i + 1}`}
+                loading="lazy"
+                width={256}
+                height={192}
+                className="aspect-[4/3] h-full w-full object-cover"
+              />
+            </button>
+          ))}
+        </div>
+      ) : null}
+    </div>
+  );
+}
+
 function ProductDetailPage() {
-  const { product } = Route.useLoaderData();
-  const category = getCategoryById(product.categoryId);
-  const related = activeProducts()
-    .filter((p) => p.categoryId === product.categoryId && p.id !== product.id)
-    .slice(0, 3);
+  const { product, category, related, categoryMap } = Route.useLoaderData();
 
   return (
     <>
@@ -55,33 +120,7 @@ function ProductDetailPage() {
       </div>
 
       <div className="container-page grid gap-10 py-12 lg:grid-cols-2">
-        <div className="space-y-4">
-          <div className="overflow-hidden rounded-lg border border-border bg-muted shadow-card">
-            <img
-              src={product.images[0]}
-              alt={product.name}
-              width={1024}
-              height={768}
-              className="h-full w-full object-cover"
-            />
-          </div>
-          {product.images.length > 1 ? (
-            <div className="grid grid-cols-4 gap-3">
-              {product.images.slice(1).map((src, i) => (
-                <div key={src + i} className="overflow-hidden rounded-md border border-border">
-                  <img
-                    src={src}
-                    alt={`${product.name} view ${i + 2}`}
-                    loading="lazy"
-                    width={1024}
-                    height={768}
-                    className="h-full w-full object-cover"
-                  />
-                </div>
-              ))}
-            </div>
-          ) : null}
-        </div>
+        <ProductImageGallery images={product.images} productName={product.name} />
 
         <div className="min-w-0">
           {category ? (
@@ -152,7 +191,7 @@ function ProductDetailPage() {
             <h2 className="text-2xl font-extrabold">Related products</h2>
             <div className="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
               {related.map((p) => (
-                <ProductCard key={p.id} product={p} />
+                <ProductCard key={p.id} product={p} categoryName={categoryMap.get(p.categoryId)} />
               ))}
             </div>
           </div>
@@ -195,3 +234,6 @@ function ProductDetailError() {
     </div>
   );
 }
+
+
+

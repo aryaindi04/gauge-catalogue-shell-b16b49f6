@@ -57,7 +57,7 @@ function mapProduct(product: DbProduct): Product {
     categoryId: product.category_id ?? "",
     shortDescription: product.short_description,
     ...(product.detailed_description ? { detailedDescription: product.detailed_description } : {}),
-    images: product.images,
+    images: product.images || [],
     ...(product.specifications ? { specifications: product.specifications } : {}),
     featured: product.featured,
     active: product.active,

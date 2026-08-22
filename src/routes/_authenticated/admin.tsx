@@ -1,5 +1,5 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { ProductImageManager } from "@/components/admin/product-image-manager";
 import { PageHeader } from "@/components/site/page-header";
 import { Button } from "@/components/ui/button";
@@ -66,7 +66,7 @@ function toForm(product: Product): ProductForm {
     detailed_description: product.detailed_description ?? "",
     specifications: product.specifications ?? "",
     category_id: product.category_id ?? "",
-    images: product.images.join("\n"),
+    images: product.images ? [...product.images] : [],
     active: product.active,
     featured: product.featured,
   };
@@ -82,7 +82,11 @@ function AdminPage() {
   const [formOpen, setFormOpen] = useState(false);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
+  const [uploading, setUploading] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
+
+  // Track the original images when editing so we can clean up removed ones on save
+  const originalImagesRef = useRef<string[]>([]);
 
   const categoryMap = useMemo(
     () => new Map(categories.map((category) => [category.id, category.name])),
@@ -124,6 +128,7 @@ function AdminPage() {
   function openNewProduct() {
     setEditingId(null);
     setForm(emptyForm);
+    originalImagesRef.current = [];
     setMessage(null);
     setFormOpen(true);
     window.setTimeout(() => {
@@ -134,13 +139,16 @@ function AdminPage() {
   function closeForm() {
     setEditingId(null);
     setForm(emptyForm);
+    originalImagesRef.current = [];
     setFormOpen(false);
     setMessage(null);
   }
 
   function startEdit(product: Product) {
     setEditingId(product.id);
-    setForm(toForm(product));
+    const formData = toForm(product);
+    setForm(formData);
+    originalImagesRef.current = [...product.images];
     setMessage(null);
     setFormOpen(true);
     window.setTimeout(() => {
@@ -165,10 +173,7 @@ function AdminPage() {
       detailed_description: form.detailed_description.trim() || null,
       specifications: form.specifications.trim() || null,
       category_id: form.category_id || null,
-      images: form.images
-        .split("\n")
-        .map((image) => image.trim())
-        .filter(Boolean),
+      images: form.images,
       active: form.active,
       featured: form.featured,
       updated_at: new Date().toISOString(),
@@ -185,20 +190,40 @@ function AdminPage() {
       return;
     }
 
+    // Clean up storage for images that were removed during editing
+    if (editingId) {
+      const removedImages = originalImagesRef.current.filter(
+        (img) => !form.images.includes(img),
+      );
+      if (removedImages.length > 0) {
+        deleteProductImages(removedImages).catch(() => {
+          /* best-effort cleanup */
+        });
+      }
+    }
+
     await loadProducts();
     setMessage(editingId ? "Product updated." : "Product added.");
     setEditingId(null);
     setForm(emptyForm);
+    originalImagesRef.current = [];
     setFormOpen(false);
   }
 
   async function deleteProduct(product: Product) {
-    if (!window.confirm(`Delete “${product.name}”? This cannot be undone.`)) return;
+    if (!window.confirm(`Delete "${product.name}"? This cannot be undone.`)) return;
 
     const { error } = await supabase.from("products").delete().eq("id", product.id);
     if (error) {
       setMessage(error.message);
       return;
+    }
+
+    // Clean up associated storage images
+    if (product.images.length > 0) {
+      deleteProductImages(product.images).catch(() => {
+        /* best-effort cleanup */
+      });
     }
 
     if (editingId === product.id) closeForm();
@@ -355,7 +380,7 @@ function AdminPage() {
                 />
               </label>
 
-              <label className="text-sm font-medium">
+              <label className="text-sm font-medium sm:col-span-2">
                 Specifications
                 <textarea
                   className="mt-2 min-h-28 w-full rounded-md border border-input bg-background px-3 py-2 text-sm font-normal outline-none focus:ring-2 focus:ring-ring"
@@ -365,15 +390,12 @@ function AdminPage() {
                 />
               </label>
 
-              <label className="text-sm font-medium">
-                Image URLs
-                <textarea
-                  className="mt-2 min-h-28 w-full rounded-md border border-input bg-background px-3 py-2 text-sm font-normal outline-none focus:ring-2 focus:ring-ring"
-                  value={form.images}
-                  onChange={(event) => setForm({ ...form, images: event.target.value })}
-                  placeholder="One image URL per line"
-                />
-              </label>
+              <ProductImageManager
+                values={form.images}
+                folder={form.name ? makeSlug(form.name) : "new-product"}
+                onChange={(next) => setForm({ ...form, images: next })}
+                onUploadingChange={setUploading}
+              />
             </div>
 
             <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:gap-6">
@@ -396,7 +418,7 @@ function AdminPage() {
             </div>
 
             <div className="mt-7 flex flex-col gap-3 sm:flex-row">
-              <Button type="submit" disabled={saving} className="w-full sm:w-auto">
+              <Button type="submit" disabled={saving || uploading} className="w-full sm:w-auto">
                 {saving ? "Saving…" : editingId ? "Save changes" : "Add product"}
               </Button>
               <Button type="button" variant="outline" onClick={closeForm} className="w-full sm:w-auto">
@@ -411,7 +433,7 @@ function AdminPage() {
             Sign out
           </Button>
         </div>
-      </main>
+    </main>
     </>
   );
 }

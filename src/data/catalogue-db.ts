@@ -55,7 +55,7 @@ export async function fetchActiveProducts(): Promise<Product[]> {
     categoryId: row.category_id ?? "",
     shortDescription: row.short_description,
     ...(row.detailed_description ? { detailedDescription: row.detailed_description } : {}),
-    images: row.images,
+    images: row.images || [],
     ...(row.specifications ? { specifications: row.specifications } : {}),
     featured: row.featured,
     active: row.active,
