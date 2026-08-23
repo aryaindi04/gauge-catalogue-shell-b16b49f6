@@ -70,6 +70,7 @@ function QuotePage() {
   const { product: productSlug } = Route.useSearch();
   const [products, setProducts] = useState<Product[]>([]);
   const [selected, setSelected] = useState<Product | undefined>(undefined);
+  const notify = useServerFn(notifyNewEnquiry);
 
   const [productValue, setProductValue] = useState(productSlug ?? "general");
   const [submitting, setSubmitting] = useState(false);
