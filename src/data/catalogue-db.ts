@@ -173,10 +173,18 @@ export async function resolveProductId(slug: string): Promise<string | null> {
   return data?.id ?? null;
 }
 
-export async function createEnquiry(input: EnquiryInput): Promise<void> {
+/**
+ * Persists a complete enquiry record and returns its id.
+ *
+ * The id is generated client-side because anonymous visitors may insert but not
+ * read enquiries (RLS), so the insert cannot return the created row.
+ */
+export async function createEnquiry(input: EnquiryInput): Promise<string> {
   const productId = input.productSlug ? await resolveProductId(input.productSlug) : null;
+  const id = crypto.randomUUID();
 
   const { error } = await supabase.from("enquiries").insert({
+    id,
     customer_name: input.customerName,
     business_name: input.businessName?.trim() ? input.businessName.trim() : null,
     phone: input.phone,
@@ -187,4 +195,5 @@ export async function createEnquiry(input: EnquiryInput): Promise<void> {
   });
 
   if (error) throw error;
+  return id;
 }
