@@ -1,4 +1,4 @@
-import { createFileRoute, useNavigate } from "@tanstack/react-router";
+import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { ProductImageManager } from "@/components/admin/product-image-manager";
 import { PageHeader } from "@/components/site/page-header";
@@ -254,11 +254,16 @@ function AdminPage() {
                 Add and maintain the products shown in the public catalogue.
               </p>
             </div>
-            {!showForm && (
-              <Button type="button" onClick={openNewProduct} className="w-full sm:w-auto">
-                Add product
+            <div className="flex flex-col gap-3 sm:flex-row">
+              <Button asChild variant="outline" className="w-full sm:w-auto">
+                <Link to="/enquiries">View enquiries</Link>
               </Button>
-            )}
+              {!showForm && (
+                <Button type="button" onClick={openNewProduct} className="w-full sm:w-auto">
+                  Add product
+                </Button>
+              )}
+            </div>
           </div>
 
           {message && (

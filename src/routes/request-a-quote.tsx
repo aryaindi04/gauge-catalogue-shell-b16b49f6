@@ -1,6 +1,8 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
+import { useServerFn } from "@tanstack/react-start";
 import { CheckCircle2, MessageCircle, Phone } from "lucide-react";
 import { useEffect, useState } from "react";
+import { notifyNewEnquiry } from "@/lib/enquiries.functions";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -68,6 +70,7 @@ function QuotePage() {
   const { product: productSlug } = Route.useSearch();
   const [products, setProducts] = useState<Product[]>([]);
   const [selected, setSelected] = useState<Product | undefined>(undefined);
+  const notify = useServerFn(notifyNewEnquiry);
 
   const [productValue, setProductValue] = useState(productSlug ?? "general");
   const [submitting, setSubmitting] = useState(false);
@@ -153,7 +156,7 @@ function QuotePage() {
     setErrorMessage(null);
 
     try {
-      await createEnquiry({
+      const enquiryId = await createEnquiry({
         customerName,
         businessName: get("businessName"),
         phone,
@@ -162,6 +165,9 @@ function QuotePage() {
         quantity: get("quantity"),
         requirement: get("message"),
       });
+      // The enquiry itself is already saved; the admin notification is
+      // best-effort and must never block or fail the visitor's submission.
+      void notify({ data: { enquiryId } }).catch(() => undefined);
       form.reset();
       setProductValue("general");
       setSelected(undefined);
