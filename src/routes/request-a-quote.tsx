@@ -74,6 +74,30 @@ function QuotePage() {
   const [submitted, setSubmitted] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
+  const [phoneError, setPhoneError] = useState<string | null>(null);
+  const [emailError, setEmailError] = useState<string | null>(null);
+
+  /** Valid Indian mobile: exactly 10 digits, starting with 6, 7, 8, or 9. */
+  function validatePhone(value: string): string | null {
+    const digits = value.replace(/\D/g, "");
+    if (digits.length === 0) return null; // empty handled by `required`
+    if (!/^[6-9]\d{9}$/.test(digits)) {
+      return "Enter a valid 10-digit Indian mobile number starting with 6, 7, 8, or 9.";
+    }
+    return null;
+  }
+
+  /** B2B email: standard format with a domain label and a TLD (≥2 chars). */
+  function validateEmail(value: string): string | null {
+    if (value.length === 0) return null; // empty handled by `required`
+    // Require: local@domain.tld  — TLD must be at least 2 characters
+    const emailRe = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+    if (!emailRe.test(value)) {
+      return "Enter a valid email address (e.g. you@yourcompany.com).";
+    }
+    return null;
+  }
+
   useEffect(() => {
     let mounted = true;
     fetchActiveProducts().then((all) => {
@@ -118,6 +142,12 @@ function QuotePage() {
       setErrorMessage("Please fill in your name, phone and email before submitting.");
       return;
     }
+
+    const pErr = validatePhone(phone);
+    const eErr = validateEmail(email);
+    setPhoneError(pErr);
+    setEmailError(eErr);
+    if (pErr || eErr) return;
 
     setSubmitting(true);
     setErrorMessage(null);
@@ -212,11 +242,45 @@ function QuotePage() {
               </div>
               <div className="grid gap-2">
                 <Label htmlFor="phone">Phone *</Label>
-                <Input id="phone" name="phone" type="tel" autoComplete="tel" required />
+                <Input
+                  id="phone"
+                  name="phone"
+                  type="tel"
+                  autoComplete="tel"
+                  required
+                  aria-describedby={phoneError ? "phone-error" : undefined}
+                  aria-invalid={phoneError ? true : undefined}
+                  onChange={(e) => {
+                    if (phoneError) setPhoneError(validatePhone(e.target.value.trim()));
+                  }}
+                  onBlur={(e) => setPhoneError(validatePhone(e.target.value.trim()))}
+                />
+                {phoneError && (
+                  <p id="phone-error" role="alert" className="text-xs text-destructive">
+                    {phoneError}
+                  </p>
+                )}
               </div>
               <div className="grid gap-2">
                 <Label htmlFor="email">Email *</Label>
-                <Input id="email" name="email" type="email" autoComplete="email" required />
+                <Input
+                  id="email"
+                  name="email"
+                  type="email"
+                  autoComplete="email"
+                  required
+                  aria-describedby={emailError ? "email-error" : undefined}
+                  aria-invalid={emailError ? true : undefined}
+                  onChange={(e) => {
+                    if (emailError) setEmailError(validateEmail(e.target.value.trim()));
+                  }}
+                  onBlur={(e) => setEmailError(validateEmail(e.target.value.trim()))}
+                />
+                {emailError && (
+                  <p id="email-error" role="alert" className="text-xs text-destructive">
+                    {emailError}
+                  </p>
+                )}
               </div>
               <div className="grid gap-2">
                 <Label htmlFor="product">Product</Label>
@@ -265,7 +329,16 @@ function QuotePage() {
         )}
 
         {/* ── Sidebar ── */}
-        <aside className="space-y-6">
+        {/*
+          On mobile/tablet the aside is a flex column.
+          "Prefer to talk?" is DOM-first (preserves desktop block order).
+          "Enquiring About" is DOM-second but uses order-first to float
+          above "Prefer to talk?" on mobile/tablet. On lg+ the aside
+          switches to block, which ignores flex order entirely, so
+          DOM order takes effect and "Prefer to talk?" appears first.
+        */}
+        <aside className="flex flex-col gap-6 lg:block lg:space-y-6">
+          {/* "Prefer to talk?" card — DOM-first = desktop first */}
           <div className="rounded-lg border border-border bg-surface p-6">
             <h2 className="text-base font-bold">Prefer to talk?</h2>
             <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
@@ -291,8 +364,9 @@ function QuotePage() {
             </div>
           </div>
 
+          {/* "Enquiring About" card — DOM-second, order-first on mobile/tablet */}
           {selected ? (
-            <div className="rounded-lg border border-border bg-card p-6 shadow-card">
+            <div className="order-first rounded-lg border border-border bg-card p-6 shadow-card lg:order-none">
               <p className="eyebrow">Enquiring about</p>
               <SelectedProductImage product={selected} />
               <h2 className="mt-4 text-sm font-bold">{selected.name}</h2>
