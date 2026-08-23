@@ -153,7 +153,7 @@ function QuotePage() {
     setErrorMessage(null);
 
     try {
-      await createEnquiry({
+      const enquiryId = await createEnquiry({
         customerName,
         businessName: get("businessName"),
         phone,
@@ -162,6 +162,9 @@ function QuotePage() {
         quantity: get("quantity"),
         requirement: get("message"),
       });
+      // The enquiry itself is already saved; the admin notification is
+      // best-effort and must never block or fail the visitor's submission.
+      void notify({ data: { enquiryId } }).catch(() => undefined);
       form.reset();
       setProductValue("general");
       setSelected(undefined);
