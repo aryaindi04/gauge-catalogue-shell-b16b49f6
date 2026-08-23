@@ -6,7 +6,12 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { supabase } from "@/integrations/supabase/client";
 
+type AuthSearch = { redirect?: string | undefined };
+
 export const Route = createFileRoute("/auth")({
+  validateSearch: (search: Record<string, unknown>): AuthSearch => ({
+    redirect: typeof search["redirect"] === "string" ? (search["redirect"] as string) : undefined,
+  }),
   head: () => ({
     meta: [
       { title: "Admin Sign In — Gauge16 Hotelwares" },
@@ -27,6 +32,7 @@ export const Route = createFileRoute("/auth")({
 
 function AuthPage() {
   const navigate = useNavigate();
+  const { redirect: redirectTo } = Route.useSearch();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [submitting, setSubmitting] = useState(false);
@@ -35,12 +41,18 @@ function AuthPage() {
   useEffect(() => {
     let active = true;
     supabase.auth.getUser().then(({ data }) => {
-      if (active && data.user) navigate({ to: "/admin", replace: true });
+      if (active && data.user) {
+        if (redirectTo) {
+          window.location.href = redirectTo;
+        } else {
+          navigate({ to: "/admin", replace: true });
+        }
+      }
     });
     return () => {
       active = false;
     };
-  }, [navigate]);
+  }, [navigate, redirectTo]);
 
   async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -56,7 +68,11 @@ function AuthPage() {
       return;
     }
 
-    navigate({ to: "/admin", replace: true });
+    if (redirectTo) {
+      window.location.href = redirectTo;
+    } else {
+      navigate({ to: "/admin", replace: true });
+    }
   }
 
   return (

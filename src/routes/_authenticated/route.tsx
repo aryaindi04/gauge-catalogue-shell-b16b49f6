@@ -3,9 +3,13 @@ import { supabase } from "@/integrations/supabase/client";
 
 export const Route = createFileRoute("/_authenticated")({
   ssr: false,
-  beforeLoad: async () => {
+  beforeLoad: async ({ location }) => {
     const { data, error } = await supabase.auth.getUser();
-    if (error || !data.user) throw redirect({ to: "/auth" });
+    if (error || !data.user) {
+      // Preserve the current path+search so auth.tsx can redirect back after login.
+      const returnTo = location.href;
+      throw redirect({ to: "/auth", search: { redirect: returnTo } });
+    }
     return { user: data.user };
   },
   component: () => <Outlet />,
