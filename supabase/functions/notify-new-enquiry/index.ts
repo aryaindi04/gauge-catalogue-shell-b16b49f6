@@ -26,18 +26,33 @@ function escapeHtml(value: string) {
   return value.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 }
 
+function getManagedSecretKey() {
+  const raw = Deno.env.get("SUPABASE_SECRET_KEYS");
+  if (raw) {
+    try {
+      const keys = JSON.parse(raw) as Record<string, string>;
+      if (keys.default) return keys.default;
+    } catch (error) {
+      console.error("notify-new-enquiry: invalid SUPABASE_SECRET_KEYS", error);
+    }
+  }
+
+  // Legacy fallback for projects that still expose the service-role variable.
+  return Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
+}
+
 Deno.serve(async (request) => {
   if (request.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
   if (request.method !== "POST") return json({ sent: false, reason: "method-not-allowed" }, 405);
 
   const supabaseUrl = Deno.env.get("SUPABASE_URL");
-  const serviceRoleKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
+  const secretKey = getManagedSecretKey();
   const resendApiKey = Deno.env.get("RESEND_API_KEY");
   const from = Deno.env.get("ENQUIRY_NOTIFICATION_FROM");
   const to = Deno.env.get("ENQUIRY_NOTIFICATION_TO") || Deno.env.get("NOTIFY_EMAIL");
 
-  if (!supabaseUrl || !serviceRoleKey) {
-    console.error("notify-new-enquiry: Supabase runtime credentials are unavailable");
+  if (!supabaseUrl || !secretKey) {
+    console.error("notify-new-enquiry: Supabase managed secret key is unavailable");
     return json({ sent: false, reason: "supabase-not-configured" }, 500);
   }
 
@@ -58,7 +73,7 @@ Deno.serve(async (request) => {
     return json({ sent: false, reason: "invalid-enquiry-id" }, 400);
   }
 
-  const supabase = createClient(supabaseUrl, serviceRoleKey, {
+  const supabase = createClient(supabaseUrl, secretKey, {
     auth: { persistSession: false, autoRefreshToken: false },
   });
 
