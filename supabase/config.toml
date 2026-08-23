@@ -1,1 +1,4 @@
 project_id = "xiemglfrcskioawlssuy"
+
+[functions.notify-new-enquiry]
+verify_jwt = false
