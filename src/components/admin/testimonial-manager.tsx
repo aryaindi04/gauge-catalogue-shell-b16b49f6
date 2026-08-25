@@ -125,10 +125,13 @@ export function TestimonialManager() {
   }
 
   async function toggleFlag(row: TestimonialRow, field: "active" | "featured") {
-    const { error } = await supabase
-      .from("testimonials")
-      .update({ [field]: !row[field], updated_at: new Date().toISOString() })
-      .eq("id", row.id);
+    const patch =
+      field === "active"
+        ? { active: !row.active, updated_at: new Date().toISOString() }
+        : { featured: !row.featured, updated_at: new Date().toISOString() };
+
+    const { error } = await supabase.from("testimonials").update(patch).eq("id", row.id);
+
 
     if (error) {
       setMessage(error.message);
