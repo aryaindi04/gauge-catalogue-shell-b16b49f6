@@ -85,6 +85,13 @@ function AdminPage() {
   const [uploading, setUploading] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
 
+  // Categories management (independent of product form state)
+  const [categoryForm, setCategoryForm] = useState({ name: "", slug: "", active: true });
+  const [editingCategoryId, setEditingCategoryId] = useState<string | null>(null);
+  const [savingCategory, setSavingCategory] = useState(false);
+  const [categoryMessage, setCategoryMessage] = useState<string | null>(null);
+
+
   // Track the original images when editing so we can clean up removed ones on save
   const originalImagesRef = useRef<string[]>([]);
 
