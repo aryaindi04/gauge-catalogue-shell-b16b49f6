@@ -132,6 +132,76 @@ function AdminPage() {
     };
   }, []);
 
+  async function reloadCategories() {
+    const { data } = await supabase.from("categories").select("*").order("name");
+    setCategories(data ?? []);
+  }
+
+  function startEditCategory(category: Category) {
+    setEditingCategoryId(category.id);
+    setCategoryForm({ name: category.name, slug: category.slug, active: category.active });
+    setCategoryMessage(null);
+  }
+
+  function resetCategoryForm() {
+    setEditingCategoryId(null);
+    setCategoryForm({ name: "", slug: "", active: true });
+    setCategoryMessage(null);
+  }
+
+  async function saveCategory(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const name = categoryForm.name.trim();
+    const slug = makeSlug(categoryForm.slug || categoryForm.name);
+
+    if (!name || !slug) {
+      setCategoryMessage("Category name and slug are required.");
+      return;
+    }
+
+    const duplicate = categories.some(
+      (category) => category.slug === slug && category.id !== editingCategoryId,
+    );
+    if (duplicate) {
+      setCategoryMessage(`Another category already uses the slug "${slug}".`);
+      return;
+    }
+
+    setSavingCategory(true);
+    setCategoryMessage(null);
+
+    const payload = { name, slug, active: categoryForm.active };
+    const result = editingCategoryId
+      ? await supabase.from("categories").update(payload).eq("id", editingCategoryId)
+      : await supabase.from("categories").insert(payload);
+
+    setSavingCategory(false);
+
+    if (result.error) {
+      setCategoryMessage(result.error.message);
+      return;
+    }
+
+    await reloadCategories();
+    setCategoryMessage(editingCategoryId ? "Category updated." : "Category added.");
+    setEditingCategoryId(null);
+    setCategoryForm({ name: "", slug: "", active: true });
+  }
+
+  async function toggleCategoryActive(category: Category) {
+    const { error } = await supabase
+      .from("categories")
+      .update({ active: !category.active })
+      .eq("id", category.id);
+    if (error) {
+      setCategoryMessage(error.message);
+      return;
+    }
+    await reloadCategories();
+    setCategoryMessage(`"${category.name}" is now ${category.active ? "inactive" : "active"}.`);
+  }
+
+
   function openNewProduct() {
     setEditingId(null);
     setForm(emptyForm);
