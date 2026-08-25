@@ -395,6 +395,133 @@ function AdminPage() {
           </div>
         </div>
 
+        <section className="mt-8 rounded-lg border border-border bg-card p-5 shadow-card sm:p-8">
+          <h2 className="text-2xl font-semibold tracking-tight">Categories</h2>
+          <p className="mt-1 text-sm text-muted-foreground">
+            Manage the categories used across the catalogue and the product form.
+          </p>
+
+          {categoryMessage && (
+            <div className="mt-5 rounded-md border border-border bg-muted/40 px-4 py-3 text-sm">
+              {categoryMessage}
+            </div>
+          )}
+
+          <div className="mt-6 overflow-x-auto rounded-md border border-border">
+            {categories.length === 0 ? (
+              <p className="p-5 text-sm text-muted-foreground">No categories yet.</p>
+            ) : (
+              <table className="w-full min-w-[560px] text-left text-sm">
+                <thead className="border-b border-border bg-muted/30">
+                  <tr>
+                    <th className="px-4 py-3 font-medium">Name</th>
+                    <th className="px-4 py-3 font-medium">Slug</th>
+                    <th className="px-4 py-3 font-medium">Status</th>
+                    <th className="px-4 py-3 font-medium">Actions</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {categories.map((category) => (
+                    <tr key={category.id} className="border-b border-border last:border-0">
+                      <td className="px-4 py-4 font-medium">{category.name}</td>
+                      <td className="px-4 py-4 text-muted-foreground">{category.slug}</td>
+                      <td className="px-4 py-4 text-muted-foreground">
+                        {category.active ? "Active" : "Inactive"}
+                      </td>
+                      <td className="px-4 py-4">
+                        <div className="flex flex-wrap gap-2">
+                          <Button
+                            type="button"
+                            variant="outline"
+                            size="sm"
+                            onClick={() => startEditCategory(category)}
+                          >
+                            Edit
+                          </Button>
+                          <Button
+                            type="button"
+                            variant="outline"
+                            size="sm"
+                            onClick={() => toggleCategoryActive(category)}
+                          >
+                            {category.active ? "Deactivate" : "Activate"}
+                          </Button>
+                        </div>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            )}
+          </div>
+
+          <form onSubmit={saveCategory} className="mt-6 grid gap-5 sm:grid-cols-2">
+            <label className="text-sm font-medium">
+              Category name *
+              <input
+                className="mt-2 flex h-11 w-full rounded-md border border-input bg-background px-3 text-sm font-normal outline-none focus:ring-2 focus:ring-ring"
+                value={categoryForm.name}
+                onChange={(event) =>
+                  setCategoryForm((current) => ({
+                    ...current,
+                    name: event.target.value,
+                    slug:
+                      editingCategoryId || current.slug !== makeSlug(current.name)
+                        ? current.slug
+                        : makeSlug(event.target.value),
+                  }))
+                }
+                placeholder="e.g. Buffet Ware"
+                required
+              />
+            </label>
+
+            <label className="text-sm font-medium">
+              Slug *
+              <input
+                className="mt-2 flex h-11 w-full rounded-md border border-input bg-background px-3 text-sm font-normal outline-none focus:ring-2 focus:ring-ring"
+                value={categoryForm.slug}
+                onChange={(event) => setCategoryForm({ ...categoryForm, slug: event.target.value })}
+                placeholder="buffet-ware"
+                required
+              />
+            </label>
+
+            <label className="flex items-center gap-2 text-sm sm:col-span-2">
+              <input
+                type="checkbox"
+                checked={categoryForm.active}
+                onChange={(event) =>
+                  setCategoryForm({ ...categoryForm, active: event.target.checked })
+                }
+              />
+              Active
+            </label>
+
+            <div className="flex flex-col gap-3 sm:col-span-2 sm:flex-row">
+              <Button type="submit" disabled={savingCategory} className="w-full sm:w-auto">
+                {savingCategory
+                  ? "Saving…"
+                  : editingCategoryId
+                    ? "Save changes"
+                    : "Add category"}
+              </Button>
+              {editingCategoryId && (
+                <Button
+                  type="button"
+                  variant="outline"
+                  onClick={resetCategoryForm}
+                  className="w-full sm:w-auto"
+                >
+                  Cancel edit
+                </Button>
+              )}
+            </div>
+          </form>
+        </section>
+
+
+
         {showForm && (
           <form id="product-form" onSubmit={saveProduct} className="mt-8 rounded-lg border border-border bg-card p-5 shadow-card sm:p-8">
             <div className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
