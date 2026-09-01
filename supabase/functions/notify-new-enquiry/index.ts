@@ -77,6 +77,7 @@ Deno.serve(async (request) => {
   if (request.method !== "POST") return json({ sent: false, reason: "method-not-allowed" }, 405);
 
   const supabaseUrl = Deno.env.get("SUPABASE_URL");
+  const acceptedKeys = getManagedSecretKeys();
   const secretKey = getManagedSecretKey();
   const resendApiKey = Deno.env.get("RESEND_API_KEY");
   const from = Deno.env.get("ENQUIRY_NOTIFICATION_FROM");
@@ -86,6 +87,12 @@ Deno.serve(async (request) => {
     console.error("notify-new-enquiry: Supabase managed secret key is unavailable");
     return json({ sent: false, reason: "supabase-not-configured" }, 500);
   }
+
+  if (!isTrustedCaller(request, acceptedKeys)) {
+    console.warn("notify-new-enquiry: rejected untrusted caller");
+    return json({ sent: false, reason: "unauthorized" }, 401);
+  }
+
 
   if (!resendApiKey || !from || !to) {
     console.error("notify-new-enquiry: Resend configuration is incomplete");
