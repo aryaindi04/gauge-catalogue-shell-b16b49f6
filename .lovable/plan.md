@@ -1,53 +1,44 @@
-# Product Image Upload & Management
+# Security investigation (diagnosis only — no changes made)
 
-## What I found (current state)
+No code, SQL, RLS, secret, auth, or configuration change was made in this turn. Nothing was auto-fixed.
 
-- `products.images` is a `text[]`, NOT NULL, default `{}` — one or more images per product already supported, and array order gives deterministic ordering (index 0 = primary). No schema change needed.
-- Admin (`src/routes/_authenticated/admin.tsx`) currently manages images as a plain "Image URLs" textarea (one URL per line). No file upload exists.
-- There are **no storage buckets** in the backend yet — persistent image storage must be created.
-- `ProductCard` already falls back to `product.images[0]` then a category image, then the "Product image coming soon" placeholder. So the card needs no redesign — it just needs real image URLs to exist.
-- Product Detail (`src/routes/products.$slug.tsx`) still reads the **static prototype catalogue** (`getProductBySlug`), not the database. It already renders `images[0]` large plus a thumbnail row, but it will never show admin-uploaded images (and DB-only products 404 there) until it reads from the database.
-- RLS: products are admin-write / public-read by admin email. Storage will follow the same rule.
+## Evidence gathered
 
-## Plan
+Current scan result (just run): **1 active warning** — "Signed-In Users Can Execute SECURITY DEFINER Function". The "Unauthenticated enquiry-notification function" item did **not** reappear in this scan (it is a non-persisted advisory from the app-level scanner), but the underlying configuration it describes is real and is documented below.
 
-### 1. Storage
-- Create a public storage bucket `product-images`.
-- RLS on `storage.objects`: public read for that bucket; insert/update/delete limited to the single admin email (same condition already used on `products`).
-- Files stored under `products/<product-slug-or-uuid>/<timestamp>-<random>.<ext>`; saved values are public URLs, persisted in `products.images`.
+Relevant implementation:
 
-### 2. Admin image manager (in the existing add/edit form, replacing the URL textarea)
-- Multi-file picker (`accept="image/*"`, multiple).
-- Client validation: type must be jpeg/png/webp/avif; max ~5 MB per file; clear inline error listing rejected files, and submission is blocked while uploads are in flight.
-- Responsive thumbnail grid (2 cols mobile → 4 desktop, no fixed widths) showing existing + newly uploaded images, with per-item:
-  - "Make cover" (moves that image to index 0; the current cover is badged "Primary")
-  - "Remove"
-- Upload progress/error state per file; failed uploads are dropped, not saved.
-- Existing products with no images keep working (empty array is valid; the picker just shows an empty state).
+- `supabase/config.toml` — `[functions.notify-new-enquiry] verify_jwt = false`, so the function accepts unauthenticated HTTP calls.
+- `supabase/functions/notify-new-enquiry/index.ts` — validates the body is JSON, requires `enquiryId` to match a 36-char UUID shape, looks the row up with the managed secret key, rejects anything whose `submitted_at` is older than 10 minutes (or more than 60s in the future), then posts a fixed-recipient email to Resend. It returns only `{ sent: true }` / `{ sent: false, reason }` — no enquiry content is ever returned to the caller.
+- `src/lib/enquiries.functions.ts` → `notifyNewEnquiry` (TanStack server fn, no auth middleware) invokes the Edge Function; called from `src/routes/request-a-quote.tsx:170` as a best-effort background call after the anonymous insert.
+- Database functions (`pg_proc`): `public.has_role(uuid, app_role)` — `SECURITY DEFINER`, owner `postgres`, EXECUTE granted to `authenticated` and `service_role` only (**anon is not granted**). `public.set_updated_at` is `SECURITY INVOKER` (not flagged).
+- RLS policies: `enquiries` — INSERT `to anon, authenticated` (`with check true`), SELECT/UPDATE `to authenticated` gated by `has_role(auth.uid(),'admin')`; no anon read/update/delete. `site_settings` — public SELECT, admin ALL via `has_role`. `user_roles` — SELECT own rows only.
 
-### 3. Cleanup of abandoned files
-- On removing an image that lives in our bucket, delete the object from storage when the product is saved (removals are staged so cancelling an edit doesn't destroy files).
-- On product delete, delete that product's stored objects.
-- Externally hosted URLs (not in our bucket) are kept as-is and never deleted.
+## Warning 1 — "Unauthenticated enquiry-notification function"
 
-### 4. Public surfaces
-- `ProductCard`: no visual change; it already uses `images[0]` with the category-image and placeholder fallbacks — verified end to end once uploads land.
-- Product Detail: switch its loader to the existing DB fetcher (`fetchProductBySlug` in `src/data/catalogue-db.ts`) with category and related products from the DB, keeping the current markup. Primary image large, remaining images as a simple responsive thumbnail row that swaps the main image on tap/click (no carousel library). With one image, the thumbnail row is hidden; with none, a restrained placeholder in the same style as the card.
+- **Why flagged:** `verify_jwt = false` makes the function a public endpoint; the scanner flags any unauthenticated function that touches data or an external provider.
+- **Real vulnerability?** Not a data-exposure vulnerability. It is intentional by architecture (anonymous visitors submit the quote form and must be able to trigger the notification), and it leaks nothing: no enquiry fields are returned, the recipient is server-side configuration, and lookup requires the exact enquiry UUID.
+- **Residual risk (low, real):** anyone holding a *recent* enquiry UUID could re-trigger a duplicate admin email within the 10-minute window — an email-noise/abuse vector, not a data breach. UUID guessing is not feasible.
+- **First security boundary:** the Edge Function's HTTP entry point (`verify_jwt = false`), backed immediately by the UUID-shape check and the 10-minute freshness gate. The database boundary (anon has INSERT-only on `enquiries`) is behind it and intact.
+- **Necessary to fix for production?** No. Optional hardening only.
+- **Smallest safe fix (if desired):** require a shared secret header inside the function and send it from the TanStack server function (which runs server-side, so the value never reaches the browser). This needs one new secret — explicitly out of scope unless you ask. A no-new-secret alternative is a small per-enquiry rate limit (one notification per enquiry id) inside the function.
 
-### 5. Verification
-- Add a product with multiple images, set a non-first image as cover, save, reload — order and primary persist.
-- Edit: remove one image, add another, save; confirm the removed object is gone from storage.
-- Public products list shows the primary image; a product with no images still shows the fallback.
-- Product detail: multi-image gallery, single-image, and no-image cases.
-- Mobile viewport (375px) check on the admin image grid and the detail gallery.
+## Warning 2 — "Signed-In Users Can Execute SECURITY DEFINER Function"
 
-## Notes / constraints
-- No new admin modules, no changes to categories/testimonials/enquiries, no visual redesign elsewhere.
-- Image uploads go through the browser Supabase client under the admin session (RLS-enforced), consistent with the rest of the admin screen.
-- If the workspace blocks public storage buckets, I'll report it and fall back to signed URLs rather than silently changing approach.
+- **Why flagged:** the linter reports every `SECURITY DEFINER` function in the exposed `public` schema that `authenticated` can EXECUTE. Here that is `public.has_role`.
+- **Real vulnerability?** No — advisory, and the grant is required. Every admin RLS policy on `enquiries` and `site_settings` calls `has_role(auth.uid(), 'admin')`; RLS evaluates it as the calling role, so revoking EXECUTE from `authenticated` would break all admin reads/writes. The function is safe by construction: `STABLE`, `search_path = public`, only returns a boolean, and cannot be used to grant a role. `anon` already has no EXECUTE.
+- **First security boundary:** the `user_roles` table + `has_role` gate that separates admin from ordinary signed-in users. It is currently correct (`user_roles` is readable only for your own rows; role is not stored on any profile table).
+- **Necessary to fix?** No. The correct disposition is to mark this finding as intentional/ignored in the scanner, not to change SQL.
+- **Smallest safe fix:** none. Any "fix" (revoking EXECUTE or switching to SECURITY INVOKER) would break admin access.
 
-## Pre-existing build errors to fix in the same step
-`src/routes/products.index.tsx` currently fails typecheck under `exactOptionalPropertyTypes`:
-- `mapProduct` assigns `detailedDescription`/`specifications` as `string | undefined` (fix with conditional spreads, as already done in `catalogue-db.ts`).
-- `<ProductCard categoryName={...} fallbackImage={...}>` passes possibly-`undefined` props (widen the `ProductCard` prop types to `?: string | undefined`).
-These are blocking the build, so they get fixed first — no code changes while in plan mode.
+## Verification plan (for whenever a change is actually approved)
+
+1. Re-read `pg_policies` and `pg_proc` ACLs before and after — diff must contain only the intended line.
+2. Anonymous insert into `enquiries` must still return 201; anonymous SELECT must still be denied (42501).
+3. Signed-in admin must still list enquiries and update status/notes.
+4. Notification path: call the Edge Function once with a genuinely fresh enquiry id and confirm `{"sent": true}` plus a Resend acceptance line in the function logs. If a shared secret were added, also confirm a call *without* the header returns 401 and the real form submission still succeeds.
+5. Re-run the security scan and confirm no new findings.
+
+## Statement
+
+No changes were made. No migration was run, no file edited, no secret created, no automatic fix applied. The enquiry submission path, `notify-new-enquiry`, Resend configuration, and secrets are untouched.
