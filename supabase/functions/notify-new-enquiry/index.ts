@@ -26,20 +26,51 @@ function escapeHtml(value: string) {
   return value.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 }
 
-function getManagedSecretKey() {
+function getManagedSecretKeys() {
+  const keys = new Set<string>();
   const raw = Deno.env.get("SUPABASE_SECRET_KEYS");
   if (raw) {
     try {
-      const keys = JSON.parse(raw) as Record<string, string>;
-      if (keys.default) return keys.default;
+      const parsed = JSON.parse(raw) as Record<string, string>;
+      for (const value of Object.values(parsed)) {
+        if (typeof value === "string" && value) keys.add(value);
+      }
     } catch (error) {
       console.error("notify-new-enquiry: invalid SUPABASE_SECRET_KEYS", error);
     }
   }
 
   // Legacy fallback for projects that still expose the service-role variable.
-  return Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
+  const legacy = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
+  if (legacy) keys.add(legacy);
+
+  return [...keys];
 }
+
+function getManagedSecretKey() {
+  return getManagedSecretKeys()[0];
+}
+
+/** Constant-time-ish comparison so the check does not leak the key by timing. */
+function keysMatch(a: string, b: string) {
+  if (a.length !== b.length) return false;
+  let diff = 0;
+  for (let i = 0; i < a.length; i += 1) diff |= a.charCodeAt(i) ^ b.charCodeAt(i);
+  return diff === 0;
+}
+
+/**
+ * This function is intentionally reachable without a user JWT (anonymous
+ * visitors submit the quote form), so it authorises the CALLER instead: only
+ * the project's own server-side secret key may trigger an email.
+ */
+function isTrustedCaller(request: Request, acceptedKeys: string[]) {
+  const bearer = request.headers.get("Authorization")?.replace(/^Bearer\s+/i, "").trim() ?? "";
+  const apiKey = request.headers.get("apikey")?.trim() ?? "";
+  const presented = [bearer, apiKey].filter(Boolean);
+  return presented.some((candidate) => acceptedKeys.some((key) => keysMatch(candidate, key)));
+}
+
 
 Deno.serve(async (request) => {
   if (request.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
