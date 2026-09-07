@@ -3,7 +3,31 @@ import catBuffet from "@/assets/cat-buffet.jpg";
 import catLinen from "@/assets/cat-linen.jpg";
 import catTableware from "@/assets/cat-tableware.jpg";
 import { supabase } from "@/integrations/supabase/client";
+import { isStoragePath, resolveImageUrls } from "@/lib/product-images";
 import type { Category, Product, SiteSettings, Testimonial } from "@/lib/types";
+
+/**
+ * Fetches ALL testimonials regardless of active/featured status.
+ * Used by the homepage to display every testimonial that exists.
+ */
+export async function fetchAllTestimonials(): Promise<Testimonial[]> {
+  const { data, error } = await supabase
+    .from("testimonials")
+    .select("id, customer_name, business_name, testimonial, rating, featured, active")
+    .order("created_at", { ascending: false });
+
+  if (error) throw error;
+
+  return (data ?? []).map((row) => ({
+    id: row.id,
+    customerName: row.customer_name,
+    ...(row.business_name ? { businessName: row.business_name } : {}),
+    testimonial: row.testimonial,
+    ...(row.rating != null ? { rating: row.rating } : {}),
+    featured: row.featured,
+    active: row.active,
+  }));
+}
 
 /**
  * Database-backed catalogue reads. This module intentionally does not change
@@ -30,11 +54,31 @@ export async function fetchActiveCategories(): Promise<Category[]> {
 
   if (error) throw error;
 
-  return (data ?? []).map((row) => ({
+  const rows = data ?? [];
+
+  // Resolve any storage-path image_urls to signed URLs
+  const storagePaths = rows
+    .map((row) => row.image_url)
+    .filter((url): url is string => !!url && isStoragePath(url));
+
+  const signedMap = new Map<string, string>();
+  if (storagePaths.length > 0) {
+    const resolved = await resolveImageUrls(storagePaths);
+    storagePaths.forEach((path, i) => {
+      if (resolved[i]) signedMap.set(path, resolved[i]);
+    });
+  }
+
+  return rows.map((row) => ({
     id: row.id,
     slug: row.slug,
     name: row.name,
-    image: row.image_url || categoryImage(row.slug),
+    image:
+      row.image_url
+        ? isStoragePath(row.image_url)
+          ? signedMap.get(row.image_url) ?? categoryImage(row.slug)
+          : row.image_url
+        : categoryImage(row.slug),
     active: row.active,
   }));
 }
@@ -98,6 +142,27 @@ export async function fetchActiveTestimonials(): Promise<Testimonial[]> {
     .select("id, customer_name, business_name, testimonial, rating, featured, active")
     .eq("active", true)
     .order("featured", { ascending: false })
+    .order("created_at", { ascending: false });
+
+  if (error) throw error;
+
+  return (data ?? []).map((row) => ({
+    id: row.id,
+    customerName: row.customer_name,
+    ...(row.business_name ? { businessName: row.business_name } : {}),
+    testimonial: row.testimonial,
+    ...(row.rating != null ? { rating: row.rating } : {}),
+    featured: row.featured,
+    active: row.active,
+  }));
+}
+
+export async function fetchFeaturedTestimonials(): Promise<Testimonial[]> {
+  const { data, error } = await supabase
+    .from("testimonials")
+    .select("id, customer_name, business_name, testimonial, rating, featured, active")
+    .eq("active", true)
+    .eq("featured", true)
     .order("created_at", { ascending: false });
 
   if (error) throw error;

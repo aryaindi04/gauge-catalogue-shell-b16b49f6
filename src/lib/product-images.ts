@@ -68,6 +68,25 @@ export async function deleteProductImages(values: string[]): Promise<void> {
   await supabase.storage.from(PRODUCT_IMAGE_BUCKET).remove(paths);
 }
 
+/** Uploads a single category image and returns its storage object path. */
+export async function uploadCategoryImage(file: File, slug: string): Promise<string> {
+  const safeSlug = (slug || "misc").replace(/[^a-z0-9-]+/gi, "-").toLowerCase();
+  const path = `categories/${safeSlug}/${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${extensionFor(file)}`;
+
+  const { error } = await supabase.storage
+    .from(PRODUCT_IMAGE_BUCKET)
+    .upload(path, file, { cacheControl: "3600", upsert: false, contentType: file.type });
+
+  if (error) throw error;
+  return path;
+}
+
+/** Removes a single category image from storage; external URLs are ignored. */
+export async function deleteCategoryImage(value: string): Promise<void> {
+  if (!isStoragePath(value)) return;
+  await supabase.storage.from(PRODUCT_IMAGE_BUCKET).remove([value]);
+}
+
 /** Resolves stored values (paths or URLs) into displayable URLs, order preserved. */
 export async function resolveImageUrls(values: string[]): Promise<string[]> {
   if (values.length === 0) return [];

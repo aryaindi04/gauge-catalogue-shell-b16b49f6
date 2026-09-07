@@ -33,7 +33,13 @@ export const notifyNewEnquiry = createServerFn({ method: "POST" })
       .eq("id", data.enquiryId)
       .maybeSingle();
 
-    if (error || !enquiry) return { sent: false, reason: "enquiry-not-found" as const };
+    if (error) {
+      console.error("[notifyNewEnquiry] Supabase fetch error:", error);
+      return { sent: false, reason: "enquiry-fetch-failed" as const };
+    }
+    if (!enquiry) {
+      return { sent: false, reason: "enquiry-not-found" as const };
+    }
 
     // Only notify for genuinely fresh submissions so this endpoint cannot be
     // replayed to re-send mail for historic enquiries.

@@ -1,13 +1,21 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useEffect, useState } from "react";
-import { ArrowRight } from "lucide-react";
+import { useCallback, useEffect, useState } from "react";
+import { ArrowRight, Star } from "lucide-react";
 import heroImage from "@/assets/hero-hotelware.jpg";
 import { ProductCard } from "@/components/site/product-card";
 import { ReelCard } from "@/components/site/reel-card";
 import { Button } from "@/components/ui/button";
-import { fetchActiveCategories, fetchFeaturedProducts } from "@/data/catalogue-db";
-import { activeReels, siteSettings, testimonials } from "@/data/catalogue";
-import type { Category, Product } from "@/lib/types";
+import {
+  Carousel,
+  CarouselContent,
+  CarouselItem,
+  CarouselPrevious,
+  CarouselNext,
+  type CarouselApi,
+} from "@/components/ui/carousel";
+import { fetchActiveCategories, fetchFeaturedProducts, fetchAllTestimonials } from "@/data/catalogue-db";
+import { activeReels, siteSettings } from "@/data/catalogue";
+import type { Category, Product, Testimonial } from "@/lib/types";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -30,11 +38,123 @@ export const Route = createFileRoute("/")({
 });
 
 
+function StarRating({ rating }: { rating?: number }) {
+  const stars = Math.max(0, Math.min(5, Math.round(rating ?? 0)));
+  return (
+    <div className="flex gap-0.5" aria-label={`${stars} out of 5 stars`}>
+      {Array.from({ length: 5 }, (_, i) => (
+        <Star
+          key={i}
+          className={`h-4 w-4 ${i < stars ? "fill-accent text-accent" : "fill-none text-border"}`}
+          aria-hidden="true"
+        />
+      ))}
+    </div>
+  );
+}
+
+
+function TestimonialCarousel({ testimonials }: { testimonials: Testimonial[] }) {
+  const [api, setApi] = useState<CarouselApi>();
+  const [currentIndex, setCurrentIndex] = useState(0);
+  const [slideCount, setSlideCount] = useState(0);
+
+  const count = testimonials.length;
+
+  let containerClass = "w-full";
+  let itemClass = "basis-full sm:basis-1/2 lg:basis-1/3";
+
+  if (count === 1) {
+    containerClass = "max-w-md mx-auto";
+    itemClass = "basis-full";
+  } else if (count === 2) {
+    containerClass = "max-w-3xl mx-auto";
+    itemClass = "basis-full sm:basis-1/2";
+  }
+
+  const onSelect = useCallback(() => {
+    if (!api) return;
+    setCurrentIndex(api.selectedScrollSnap());
+    setSlideCount(api.scrollSnapList().length);
+  }, [api]);
+
+  useEffect(() => {
+    if (!api) return;
+    onSelect();
+    api.on("select", onSelect);
+    api.on("reInit", onSelect);
+    return () => {
+      api.off("select", onSelect);
+      api.off("reInit", onSelect);
+    };
+  }, [api, onSelect]);
+
+  return (
+    <div className={`relative ${containerClass} sm:px-14`}>
+      <Carousel
+        setApi={setApi}
+        opts={{ align: "start", loop: false }}
+        className="w-full"
+      >
+        <CarouselContent className="-ml-4 md:-ml-6">
+          {testimonials.map((t) => (
+            <CarouselItem
+              key={t.id}
+              className={`pl-4 md:pl-6 ${itemClass}`}
+            >
+              <blockquote className="flex h-full flex-col rounded-lg border border-border bg-card p-6 shadow-card transition-shadow hover:shadow-lg">
+                {t.rating != null && (
+                  <div className="mb-4">
+                    <StarRating rating={t.rating} />
+                  </div>
+                )}
+                <p className="flex-1 text-sm leading-relaxed text-foreground">
+                  &ldquo;{t.testimonial}&rdquo;
+                </p>
+                <footer className="mt-5 border-t border-border pt-4">
+                  <p className="text-sm font-semibold">{t.customerName}</p>
+                  {t.businessName && (
+                    <p className="mt-0.5 text-xs text-muted-foreground">
+                      {t.businessName}
+                    </p>
+                  )}
+                </footer>
+              </blockquote>
+            </CarouselItem>
+          ))}
+        </CarouselContent>
+        <CarouselPrevious className="-left-10 lg:-left-12 hidden sm:inline-flex" />
+        <CarouselNext className="-right-10 lg:-right-12 hidden sm:inline-flex" />
+      </Carousel>
+
+      {/* Pagination dots */}
+      {slideCount > 1 && (
+        <div className="mt-6 flex justify-center gap-2" aria-label="Carousel pagination">
+          {Array.from({ length: slideCount }, (_, i) => (
+            <button
+              key={i}
+              type="button"
+              className={`h-2 rounded-full transition-all duration-300 ${
+                i === currentIndex
+                  ? "w-6 bg-primary"
+                  : "w-2 bg-border hover:bg-muted-foreground/40"
+              }`}
+              aria-label={`Go to slide ${i + 1}`}
+              onClick={() => api?.scrollTo(i)}
+            />
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
+
+
 function HomePage() {
   const { homepage, sections } = siteSettings;
   const [categories, setCategories] = useState<Category[]>([]);
   const [featured, setFeatured] = useState<Product[]>([]);
-  const activeTestimonials = testimonials.filter((t) => t.active);
+  const [featuredTestimonials, setFeaturedTestimonials] = useState<Testimonial[]>([]);
   const reels = activeReels();
 
   // Build a category-name lookup for ProductCard
@@ -42,11 +162,12 @@ function HomePage() {
 
   useEffect(() => {
     let mounted = true;
-    Promise.all([fetchActiveCategories(), fetchFeaturedProducts()]).then(
-      ([cats, feats]) => {
+    Promise.all([fetchActiveCategories(), fetchFeaturedProducts(), fetchAllTestimonials()]).then(
+      ([cats, feats, tests]) => {
         if (mounted) {
           setCategories(cats);
           setFeatured(feats);
+          setFeaturedTestimonials(tests);
         }
       },
     );
@@ -91,35 +212,13 @@ function HomePage() {
         </div>
       </section>
 
-      {sections.showTestimonials && activeTestimonials.length > 0 ? (
+      {sections.showTestimonials && featuredTestimonials.length > 0 ? (
         <section className="border-b border-border py-14">
           <div className="container-page">
-            <p className="eyebrow">Testimonials — placeholder content</p>
+            <p className="eyebrow">Testimonials</p>
             <h2 className="mt-2 text-2xl font-extrabold sm:text-3xl">What clients say</h2>
-            <p className="mt-3 max-w-2xl text-sm text-muted-foreground">
-              The quotes below are prototype placeholders used to preview this section. They are not
-              verified client testimonials and will be replaced with approved Gauge16 feedback.
-            </p>
-            <div className="mt-8 grid gap-6 md:grid-cols-3">
-              {activeTestimonials.slice(0, 3).map((t) => (
-                <blockquote
-                  key={t.id}
-                  className="rounded-lg border border-border bg-card p-6 text-sm leading-relaxed shadow-card"
-                >
-                  <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
-                    Placeholder
-                  </p>
-                  <p className="mt-3">{t.testimonial}</p>
-                  <footer className="mt-4 text-sm font-semibold">
-                    {t.customerName}
-                    {t.businessName ? (
-                      <span className="block font-normal text-muted-foreground">
-                        {t.businessName}
-                      </span>
-                    ) : null}
-                  </footer>
-                </blockquote>
-              ))}
+            <div className="mt-8">
+              <TestimonialCarousel testimonials={featuredTestimonials} />
             </div>
           </div>
         </section>

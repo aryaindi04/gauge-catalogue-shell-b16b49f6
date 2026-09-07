@@ -1,6 +1,7 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { ProductImageManager } from "@/components/admin/product-image-manager";
+import { TestimonialManager } from "@/components/admin/testimonial-manager";
 import { PageHeader } from "@/components/site/page-header";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -12,7 +13,15 @@ import {
 } from "@/components/ui/dialog";
 import { supabase } from "@/integrations/supabase/client";
 import type { Tables } from "@/integrations/supabase/types";
-import { deleteProductImages } from "@/lib/product-images";
+import {
+  deleteProductImages,
+  uploadCategoryImage,
+  deleteCategoryImage,
+  isStoragePath,
+  ALLOWED_IMAGE_TYPES,
+  validateImageFile,
+  useResolvedImageUrls,
+} from "@/lib/product-images";
 
 type Product = Tables<"products">;
 type Category = Tables<"categories">;
@@ -110,12 +119,30 @@ function AdminPage() {
   const [activeTab, setActiveTab] = useState<string>(enquiryId ? "enquiries" : "products");
   const [selectedEnquiry, setSelectedEnquiry] = useState<Enquiry | null>(null);
 
-  // Form state
+  // Product form state
   const [form, setForm] = useState<ProductForm>(emptyForm);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [formOpen, setFormOpen] = useState(false);
   const [saving, setSaving] = useState(false);
   const [uploading, setUploading] = useState(false);
+
+  // Category form state
+  const [catForm, setCatForm] = useState<{ name: string; image_url: string; active: boolean }>({ name: "", image_url: "", active: true });
+  const [catEditingId, setCatEditingId] = useState<string | null>(null);
+  const [catFormOpen, setCatFormOpen] = useState(false);
+  const [catSaving, setCatSaving] = useState(false);
+  const [catMessage, setCatMessage] = useState<string | null>(null);
+  const [catUploading, setCatUploading] = useState(false);
+  const catOriginalImageRef = useRef<string>("");
+  const catFileInputRef = useRef<HTMLInputElement>(null);
+
+  // Resolve category image for preview when it's a storage path
+  const catPreviewUrls = useResolvedImageUrls(catForm.image_url ? [catForm.image_url] : []);
+  const catPreviewUrl = catForm.image_url
+    ? isStoragePath(catForm.image_url)
+      ? catPreviewUrls[0] ?? null
+      : catForm.image_url
+    : null;
 
   // Track the original images when editing so we can clean up removed ones on save
   const originalImagesRef = useRef<string[]>([]);
@@ -200,6 +227,8 @@ function AdminPage() {
       }
     }
   }, [enquiryId, enquiriesLoading, enquiries, selectedEnquiry]);
+
+  // ── Product CRUD helpers ──
 
   function openNewProduct() {
     setEditingId(null);
@@ -286,22 +315,6 @@ function AdminPage() {
     setFormOpen(false);
   }
 
-  async function updateEnquiryStatus(id: string, newStatus: string) {
-    setUpdatingStatus(true);
-    const { error } = await supabase.from("enquiries").update({ status: newStatus }).eq("id", id);
-    setUpdatingStatus(false);
-
-    if (error) {
-      alert("Failed to update status: " + error.message);
-      return;
-    }
-
-    setEnquiries((prev) => prev.map((e) => (e.id === id ? { ...e, status: newStatus } : e)));
-    if (selectedEnquiry && selectedEnquiry.id === id) {
-      setSelectedEnquiry({ ...selectedEnquiry, status: newStatus });
-    }
-  }
-
   async function deleteProduct(product: Product) {
     if (!window.confirm(`Delete "${product.name}"? This cannot be undone.`)) return;
 
@@ -321,6 +334,148 @@ function AdminPage() {
     if (editingId === product.id) closeForm();
     await loadData();
     setMessage("Product deleted.");
+  }
+
+  // ── Category CRUD helpers ──
+
+  function openNewCategory() {
+    setCatEditingId(null);
+    setCatForm({ name: "", image_url: "", active: true });
+    catOriginalImageRef.current = "";
+    setCatMessage(null);
+    setCatFormOpen(true);
+    window.setTimeout(() => {
+      document.getElementById("category-form")?.scrollIntoView({ behavior: "smooth", block: "start" });
+    }, 0);
+  }
+
+  function closeCatForm() {
+    setCatEditingId(null);
+    setCatForm({ name: "", image_url: "", active: true });
+    catOriginalImageRef.current = "";
+    setCatFormOpen(false);
+    setCatMessage(null);
+  }
+
+  function startCatEdit(category: Category) {
+    setCatEditingId(category.id);
+    setCatForm({
+      name: category.name,
+      image_url: category.image_url ?? "",
+      active: category.active,
+    });
+    catOriginalImageRef.current = category.image_url ?? "";
+    setCatMessage(null);
+    setCatFormOpen(true);
+    window.setTimeout(() => {
+      document.getElementById("category-form")?.scrollIntoView({ behavior: "smooth", block: "start" });
+    }, 0);
+  }
+
+  async function handleCatImageUpload(fileList: FileList | null) {
+    if (!fileList || fileList.length === 0) return;
+    const file = fileList[0];
+    if (!file) return;
+    const problem = validateImageFile(file);
+    if (problem) {
+      setCatMessage(problem);
+      return;
+    }
+
+    setCatUploading(true);
+    setCatMessage(null);
+    try {
+      const path = await uploadCategoryImage(file, catForm.name ? makeSlug(catForm.name) : "misc");
+      // If there was a previous storage image, queue it for cleanup
+      if (catForm.image_url && isStoragePath(catForm.image_url)) {
+        deleteCategoryImage(catForm.image_url).catch(() => { /* best-effort */ });
+      }
+      setCatForm({ ...catForm, image_url: path });
+    } catch (err) {
+      setCatMessage(err instanceof Error ? err.message : "Image upload failed.");
+    }
+    setCatUploading(false);
+    if (catFileInputRef.current) catFileInputRef.current.value = "";
+  }
+
+  function removeCatImage() {
+    setCatForm({ ...catForm, image_url: "" });
+  }
+
+  async function saveCategory(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (!catForm.name.trim()) {
+      setCatMessage("Category name is required.");
+      return;
+    }
+
+    setCatSaving(true);
+    setCatMessage(null);
+
+    const payload = {
+      name: catForm.name.trim(),
+      slug: makeSlug(catForm.name),
+      image_url: catForm.image_url.trim() || null,
+      active: catForm.active,
+      updated_at: new Date().toISOString(),
+    };
+
+    const result = catEditingId
+      ? await supabase.from("categories").update(payload).eq("id", catEditingId)
+      : await supabase.from("categories").insert(payload);
+
+    setCatSaving(false);
+
+    if (result.error) {
+      setCatMessage(result.error.message);
+      return;
+    }
+
+    // Clean up original storage image if it was removed or replaced
+    if (catEditingId && catOriginalImageRef.current && catOriginalImageRef.current !== catForm.image_url) {
+      deleteCategoryImage(catOriginalImageRef.current).catch(() => { /* best-effort */ });
+    }
+
+    await loadData();
+    setCatMessage(catEditingId ? "Category updated." : "Category added.");
+    closeCatForm();
+  }
+
+  async function deleteCategory(category: Category) {
+    if (!window.confirm(`Delete category "${category.name}"? This cannot be undone.`)) return;
+
+    const { error } = await supabase.from("categories").delete().eq("id", category.id);
+    if (error) {
+      setCatMessage(error.message);
+      return;
+    }
+
+    // Clean up storage image
+    if (category.image_url && isStoragePath(category.image_url)) {
+      deleteCategoryImage(category.image_url).catch(() => { /* best-effort */ });
+    }
+
+    if (catEditingId === category.id) closeCatForm();
+    await loadData();
+    setCatMessage("Category deleted.");
+  }
+
+  // ── Other helpers ──
+
+  async function updateEnquiryStatus(id: string, newStatus: string) {
+    setUpdatingStatus(true);
+    const { error } = await supabase.from("enquiries").update({ status: newStatus }).eq("id", id);
+    setUpdatingStatus(false);
+
+    if (error) {
+      alert("Failed to update status: " + error.message);
+      return;
+    }
+
+    setEnquiries((prev) => prev.map((e) => (e.id === id ? { ...e, status: newStatus } : e)));
+    if (selectedEnquiry && selectedEnquiry.id === id) {
+      setSelectedEnquiry({ ...selectedEnquiry, status: newStatus });
+    }
   }
 
   async function handleSignOut() {
@@ -347,8 +502,10 @@ function AdminPage() {
 
         <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
           <TabsList className="mb-6 w-full justify-start overflow-x-auto">
-            <TabsTrigger value="enquiries" className="min-w-[120px]">Enquiries</TabsTrigger>
             <TabsTrigger value="products" className="min-w-[120px]">Products</TabsTrigger>
+            <TabsTrigger value="categories" className="min-w-[120px]">Categories</TabsTrigger>
+            <TabsTrigger value="enquiries" className="min-w-[120px]">Enquiries</TabsTrigger>
+            <TabsTrigger value="testimonials" className="min-w-[120px]">Testimonials</TabsTrigger>
           </TabsList>
 
           <TabsContent value="enquiries" className="space-y-8 outline-none">
@@ -479,187 +636,356 @@ function AdminPage() {
 
           <TabsContent value="products" className="space-y-8 outline-none">
             {/* ── Products ── */}
-            <div className="rounded-lg border border-border bg-card p-5 shadow-card sm:p-8">
-              <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-                <div>
-                  <h2 className="text-2xl font-semibold tracking-tight">Products</h2>
-                  <p className="mt-1 text-sm text-muted-foreground">
-                    Add and maintain the products shown in the public catalogue.
-                  </p>
-                </div>
-                {!showForm && (
-                  <Button type="button" onClick={openNewProduct} className="w-full sm:w-auto">
-                    Add product
-                  </Button>
-                )}
-              </div>
-
-              {message && (
-                <div className="mt-5 rounded-md border border-border bg-muted/40 px-4 py-3 text-sm">
-                  {message}
-                </div>
-              )}
-
-              <div className="mt-8 overflow-x-auto rounded-md border border-border">
-                {loading ? (
-                  <p className="p-5 text-sm text-muted-foreground">Loading products…</p>
-                ) : products.length === 0 ? (
-                  <div className="p-5 text-sm text-muted-foreground">
-                    No products yet. Click Add product to create your first product.
+                <div className="rounded-lg border border-border bg-card p-5 shadow-card sm:p-8">
+                  <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+                    <div>
+                      <h2 className="text-2xl font-semibold tracking-tight">Products</h2>
+                      <p className="mt-1 text-sm text-muted-foreground">
+                        Add and maintain the products shown in the public catalogue.
+                      </p>
+                    </div>
+                    {!showForm && (
+                      <Button type="button" onClick={openNewProduct} className="w-full sm:w-auto">
+                        Add product
+                      </Button>
+                    )}
                   </div>
-                ) : (
-                  <table className="w-full min-w-[720px] text-left text-sm">
-                    <thead className="border-b border-border bg-muted/30">
-                      <tr>
-                        <th className="px-4 py-3 font-medium">Product</th>
-                        <th className="px-4 py-3 font-medium">Category</th>
-                        <th className="px-4 py-3 font-medium">Status</th>
-                        <th className="px-4 py-3 font-medium">Actions</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {products.map((product) => (
-                        <tr key={product.id} className="border-b border-border last:border-0">
-                          <td className="px-4 py-4 font-medium">{product.name}</td>
-                          <td className="px-4 py-4 text-muted-foreground">
-                            {product.category_id ? categoryMap.get(product.category_id) ?? "—" : "Uncategorised"}
-                          </td>
-                          <td className="px-4 py-4 text-muted-foreground">
-                            {product.active ? "Active" : "Inactive"}
-                            {product.featured ? " · Featured" : ""}
-                          </td>
-                          <td className="px-4 py-4">
-                            <div className="flex flex-wrap gap-2">
-                              <Button type="button" variant="outline" size="sm" onClick={() => startEdit(product)}>
-                                Edit
-                              </Button>
-                              <Button type="button" variant="outline" size="sm" onClick={() => deleteProduct(product)}>
-                                Delete
+
+                  {message && (
+                    <div className="mt-5 rounded-md border border-border bg-muted/40 px-4 py-3 text-sm">
+                      {message}
+                    </div>
+                  )}
+
+                  <div className="mt-8 overflow-x-auto rounded-md border border-border">
+                    {loading ? (
+                      <p className="p-5 text-sm text-muted-foreground">Loading products…</p>
+                    ) : products.length === 0 ? (
+                      <div className="p-5 text-sm text-muted-foreground">
+                        No products yet. Click Add product to create your first product.
+                      </div>
+                    ) : (
+                      <table className="w-full min-w-[720px] text-left text-sm">
+                        <thead className="border-b border-border bg-muted/30">
+                          <tr>
+                            <th className="px-4 py-3 font-medium">Product</th>
+                            <th className="px-4 py-3 font-medium">Category</th>
+                            <th className="px-4 py-3 font-medium">Status</th>
+                            <th className="px-4 py-3 font-medium">Actions</th>
+                          </tr>
+                        </thead>
+                        <tbody>
+                          {products.map((product) => (
+                            <tr key={product.id} className="border-b border-border last:border-0">
+                              <td className="px-4 py-4 font-medium">{product.name}</td>
+                              <td className="px-4 py-4 text-muted-foreground">
+                                {product.category_id ? categoryMap.get(product.category_id) ?? "—" : "Uncategorised"}
+                              </td>
+                              <td className="px-4 py-4 text-muted-foreground">
+                                {product.active ? "Active" : "Inactive"}
+                                {product.featured ? " · Featured" : ""}
+                              </td>
+                              <td className="px-4 py-4">
+                                <div className="flex flex-wrap gap-2">
+                                  <Button type="button" variant="outline" size="sm" onClick={() => startEdit(product)}>
+                                    Edit
+                                  </Button>
+                                  <Button type="button" variant="outline" size="sm" onClick={() => deleteProduct(product)}>
+                                    Delete
+                                  </Button>
+                                </div>
+                              </td>
+                            </tr>
+                          ))}
+                        </tbody>
+                      </table>
+                    )}
+                  </div>
+                </div>
+
+                {showForm && (
+                  <form id="product-form" onSubmit={saveProduct} className="rounded-lg border border-border bg-card p-5 shadow-card sm:p-8">
+                    <div className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
+                      <div>
+                        <p className="text-xs font-medium uppercase tracking-[0.18em] text-muted-foreground">
+                          {editingId ? "Edit product" : "New product"}
+                        </p>
+                        <h2 className="mt-1 text-2xl font-semibold tracking-tight">
+                          {editingId ? "Update product" : "Add a product"}
+                        </h2>
+                      </div>
+                      {editingId && (
+                        <Button type="button" variant="ghost" onClick={closeForm}>
+                          Cancel edit
+                        </Button>
+                      )}
+                    </div>
+
+                    <div className="mt-6 grid gap-5 sm:grid-cols-2">
+                      <label className="text-sm font-medium">
+                        Product name *
+                        <input
+                          className="mt-2 flex h-11 w-full rounded-md border border-input bg-background px-3 text-sm font-normal outline-none focus:ring-2 focus:ring-ring"
+                          value={form.name}
+                          onChange={(event) => setForm({ ...form, name: event.target.value })}
+                          placeholder="e.g. Stainless Steel Chafing Dish"
+                          required
+                        />
+                      </label>
+
+                      <label className="text-sm font-medium">
+                        Category
+                        <select
+                          className="mt-2 flex h-11 w-full rounded-md border border-input bg-background px-3 text-sm font-normal outline-none focus:ring-2 focus:ring-ring"
+                          value={form.category_id}
+                          onChange={(event) => setForm({ ...form, category_id: event.target.value })}
+                        >
+                          <option value="">Uncategorised</option>
+                          {categories.map((category) => (
+                            <option key={category.id} value={category.id}>
+                              {category.name}
+                            </option>
+                          ))}
+                        </select>
+                      </label>
+
+                      <label className="text-sm font-medium sm:col-span-2">
+                        Short description *
+                        <input
+                          className="mt-2 flex h-11 w-full rounded-md border border-input bg-background px-3 text-sm font-normal outline-none focus:ring-2 focus:ring-ring"
+                          value={form.short_description}
+                          onChange={(event) => setForm({ ...form, short_description: event.target.value })}
+                          placeholder="A concise description for catalogue cards"
+                          required
+                        />
+                      </label>
+
+                      <label className="text-sm font-medium sm:col-span-2">
+                        Detailed description
+                        <textarea
+                          className="mt-2 min-h-28 w-full rounded-md border border-input bg-background px-3 py-2 text-sm font-normal outline-none focus:ring-2 focus:ring-ring"
+                          value={form.detailed_description}
+                          onChange={(event) => setForm({ ...form, detailed_description: event.target.value })}
+                          placeholder="Optional product details"
+                        />
+                      </label>
+
+                      <label className="text-sm font-medium sm:col-span-2">
+                        Specifications
+                        <textarea
+                          className="mt-2 min-h-28 w-full rounded-md border border-input bg-background px-3 py-2 text-sm font-normal outline-none focus:ring-2 focus:ring-ring"
+                          value={form.specifications}
+                          onChange={(event) => setForm({ ...form, specifications: event.target.value })}
+                          placeholder="Optional sizes, materials, finishes, etc."
+                        />
+                      </label>
+
+                      <ProductImageManager
+                        values={form.images}
+                        folder={form.name ? makeSlug(form.name) : "new-product"}
+                        onChange={(next) => setForm({ ...form, images: next })}
+                        onUploadingChange={setUploading}
+                      />
+                    </div>
+
+                    <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:gap-6">
+                      <label className="flex items-center gap-2 text-sm">
+                        <input
+                          type="checkbox"
+                          checked={form.active}
+                          onChange={(event) => setForm({ ...form, active: event.target.checked })}
+                        />
+                        Active
+                      </label>
+                      <label className="flex items-center gap-2 text-sm">
+                        <input
+                          type="checkbox"
+                          checked={form.featured}
+                          onChange={(event) => setForm({ ...form, featured: event.target.checked })}
+                        />
+                        Featured
+                      </label>
+                    </div>
+
+                    <div className="mt-7 flex flex-col gap-3 sm:flex-row">
+                      <Button type="submit" disabled={saving || uploading} className="w-full sm:w-auto">
+                        {saving ? "Saving…" : editingId ? "Save changes" : "Add product"}
+                      </Button>
+                      <Button type="button" variant="outline" onClick={closeForm} className="w-full sm:w-auto">
+                        Cancel
+                      </Button>
+                    </div>
+                  </form>
+            )}
+          </TabsContent>
+
+          <TabsContent value="categories" className="space-y-8 outline-none">
+            {/* ── Categories ── */}
+                <div className="rounded-lg border border-border bg-card p-5 shadow-card sm:p-8">
+                  <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+                    <div>
+                      <h2 className="text-2xl font-semibold tracking-tight">Categories</h2>
+                      <p className="mt-1 text-sm text-muted-foreground">
+                        Manage the product categories used in the public catalogue.
+                      </p>
+                    </div>
+                    {!catFormOpen && (
+                      <Button type="button" onClick={openNewCategory} className="w-full sm:w-auto">
+                        Add category
+                      </Button>
+                    )}
+                  </div>
+
+                  {catMessage && (
+                    <div className="mt-5 rounded-md border border-border bg-muted/40 px-4 py-3 text-sm">
+                      {catMessage}
+                    </div>
+                  )}
+
+                  <div className="mt-8 overflow-x-auto rounded-md border border-border">
+                    {loading ? (
+                      <p className="p-5 text-sm text-muted-foreground">Loading categories…</p>
+                    ) : categories.length === 0 ? (
+                      <div className="p-5 text-sm text-muted-foreground">
+                        No categories yet. Click Add category to create one.
+                      </div>
+                    ) : (
+                      <table className="w-full min-w-[520px] text-left text-sm">
+                        <thead className="border-b border-border bg-muted/30">
+                          <tr>
+                            <th className="px-4 py-3 font-medium">Category</th>
+                            <th className="px-4 py-3 font-medium">Slug</th>
+                            <th className="px-4 py-3 font-medium">Status</th>
+                            <th className="px-4 py-3 font-medium">Actions</th>
+                          </tr>
+                        </thead>
+                        <tbody>
+                          {categories.map((cat) => (
+                            <tr key={cat.id} className="border-b border-border last:border-0">
+                              <td className="px-4 py-4 font-medium">{cat.name}</td>
+                              <td className="px-4 py-4 text-muted-foreground">{cat.slug}</td>
+                              <td className="px-4 py-4 text-muted-foreground">
+                                {cat.active ? "Active" : "Inactive"}
+                              </td>
+                              <td className="px-4 py-4">
+                                <div className="flex flex-wrap gap-2">
+                                  <Button type="button" variant="outline" size="sm" onClick={() => startCatEdit(cat)}>
+                                    Edit
+                                  </Button>
+                                  <Button type="button" variant="outline" size="sm" onClick={() => deleteCategory(cat)}>
+                                    Delete
+                                  </Button>
+                                </div>
+                              </td>
+                            </tr>
+                          ))}
+                        </tbody>
+                      </table>
+                    )}
+                  </div>
+                </div>
+
+                {catFormOpen && (
+                  <form id="category-form" onSubmit={saveCategory} className="rounded-lg border border-border bg-card p-5 shadow-card sm:p-8">
+                    <div className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
+                      <div>
+                        <p className="text-xs font-medium uppercase tracking-[0.18em] text-muted-foreground">
+                          {catEditingId ? "Edit category" : "New category"}
+                        </p>
+                        <h2 className="mt-1 text-2xl font-semibold tracking-tight">
+                          {catEditingId ? "Update category" : "Add a category"}
+                        </h2>
+                      </div>
+                      {catEditingId && (
+                        <Button type="button" variant="ghost" onClick={closeCatForm}>
+                          Cancel edit
+                        </Button>
+                      )}
+                    </div>
+
+                    <div className="mt-6 grid gap-5 sm:grid-cols-2">
+                      <label className="text-sm font-medium">
+                        Category name *
+                        <input
+                          className="mt-2 flex h-11 w-full rounded-md border border-input bg-background px-3 text-sm font-normal outline-none focus:ring-2 focus:ring-ring"
+                          value={catForm.name}
+                          onChange={(e) => setCatForm({ ...catForm, name: e.target.value })}
+                          placeholder="e.g. Tableware"
+                          required
+                        />
+                      </label>
+
+                      <div className="text-sm font-medium sm:col-span-2">
+                        <p>Category image</p>
+                        <p className="mt-1 text-xs font-normal text-muted-foreground">
+                          JPG, PNG, WebP or AVIF up to 5 MB.
+                        </p>
+
+                        <div className="mt-3 flex flex-col gap-2 sm:flex-row sm:items-center">
+                          <input
+                            ref={catFileInputRef}
+                            type="file"
+                            accept={ALLOWED_IMAGE_TYPES.join(",")}
+                            onChange={(event) => handleCatImageUpload(event.target.files)}
+                            className="block w-full min-w-0 cursor-pointer rounded-md border border-input bg-background p-2 text-sm file:mr-3 file:rounded file:border-0 file:bg-secondary file:px-3 file:py-1.5 file:text-sm file:font-medium"
+                          />
+                          {catUploading && <span className="text-xs text-muted-foreground">Uploading…</span>}
+                        </div>
+
+                        {catPreviewUrl ? (
+                          <div className="mt-4 inline-flex flex-col overflow-hidden rounded-md border border-border bg-background">
+                            <div className="relative aspect-[4/3] w-48 bg-muted">
+                              <img
+                                src={catPreviewUrl}
+                                alt="Category image preview"
+                                className="h-full w-full object-cover"
+                              />
+                            </div>
+                            <div className="flex gap-1.5 p-2">
+                              <Button
+                                type="button"
+                                size="sm"
+                                variant="ghost"
+                                className="h-7 px-2 text-xs"
+                                onClick={removeCatImage}
+                              >
+                                Remove
                               </Button>
                             </div>
-                          </td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                )}
-              </div>
-            </div>
+                          </div>
+                        ) : (
+                          <p className="mt-4 rounded-md border border-dashed border-border px-4 py-6 text-center text-xs text-muted-foreground">
+                            No image yet. The category card will use a default placeholder.
+                          </p>
+                        )}
+                      </div>
+                    </div>
 
-            {showForm && (
-              <form id="product-form" onSubmit={saveProduct} className="rounded-lg border border-border bg-card p-5 shadow-card sm:p-8">
-                <div className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
-                  <div>
-                    <p className="text-xs font-medium uppercase tracking-[0.18em] text-muted-foreground">
-                      {editingId ? "Edit product" : "New product"}
-                    </p>
-                    <h2 className="mt-1 text-2xl font-semibold tracking-tight">
-                      {editingId ? "Update product" : "Add a product"}
-                    </h2>
-                  </div>
-                  {editingId && (
-                    <Button type="button" variant="ghost" onClick={closeForm}>
-                      Cancel edit
-                    </Button>
-                  )}
-                </div>
+                    <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:gap-6">
+                      <label className="flex items-center gap-2 text-sm">
+                        <input
+                          type="checkbox"
+                          checked={catForm.active}
+                          onChange={(e) => setCatForm({ ...catForm, active: e.target.checked })}
+                        />
+                        Active
+                      </label>
+                    </div>
 
-                <div className="mt-6 grid gap-5 sm:grid-cols-2">
-                  <label className="text-sm font-medium">
-                    Product name *
-                    <input
-                      className="mt-2 flex h-11 w-full rounded-md border border-input bg-background px-3 text-sm font-normal outline-none focus:ring-2 focus:ring-ring"
-                      value={form.name}
-                      onChange={(event) => setForm({ ...form, name: event.target.value })}
-                      placeholder="e.g. Stainless Steel Chafing Dish"
-                      required
-                    />
-                  </label>
-
-                  <label className="text-sm font-medium">
-                    Category
-                    <select
-                      className="mt-2 flex h-11 w-full rounded-md border border-input bg-background px-3 text-sm font-normal outline-none focus:ring-2 focus:ring-ring"
-                      value={form.category_id}
-                      onChange={(event) => setForm({ ...form, category_id: event.target.value })}
-                    >
-                      <option value="">Uncategorised</option>
-                      {categories.map((category) => (
-                        <option key={category.id} value={category.id}>
-                          {category.name}
-                        </option>
-                      ))}
-                    </select>
-                  </label>
-
-                  <label className="text-sm font-medium sm:col-span-2">
-                    Short description *
-                    <input
-                      className="mt-2 flex h-11 w-full rounded-md border border-input bg-background px-3 text-sm font-normal outline-none focus:ring-2 focus:ring-ring"
-                      value={form.short_description}
-                      onChange={(event) => setForm({ ...form, short_description: event.target.value })}
-                      placeholder="A concise description for catalogue cards"
-                      required
-                    />
-                  </label>
-
-                  <label className="text-sm font-medium sm:col-span-2">
-                    Detailed description
-                    <textarea
-                      className="mt-2 min-h-28 w-full rounded-md border border-input bg-background px-3 py-2 text-sm font-normal outline-none focus:ring-2 focus:ring-ring"
-                      value={form.detailed_description}
-                      onChange={(event) => setForm({ ...form, detailed_description: event.target.value })}
-                      placeholder="Optional product details"
-                    />
-                  </label>
-
-                  <label className="text-sm font-medium sm:col-span-2">
-                    Specifications
-                    <textarea
-                      className="mt-2 min-h-28 w-full rounded-md border border-input bg-background px-3 py-2 text-sm font-normal outline-none focus:ring-2 focus:ring-ring"
-                      value={form.specifications}
-                      onChange={(event) => setForm({ ...form, specifications: event.target.value })}
-                      placeholder="Optional sizes, materials, finishes, etc."
-                    />
-                  </label>
-
-                  <ProductImageManager
-                    values={form.images}
-                    folder={form.name ? makeSlug(form.name) : "new-product"}
-                    onChange={(next) => setForm({ ...form, images: next })}
-                    onUploadingChange={setUploading}
-                  />
-                </div>
-
-                <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:gap-6">
-                  <label className="flex items-center gap-2 text-sm">
-                    <input
-                      type="checkbox"
-                      checked={form.active}
-                      onChange={(event) => setForm({ ...form, active: event.target.checked })}
-                    />
-                    Active
-                  </label>
-                  <label className="flex items-center gap-2 text-sm">
-                    <input
-                      type="checkbox"
-                      checked={form.featured}
-                      onChange={(event) => setForm({ ...form, featured: event.target.checked })}
-                    />
-                    Featured
-                  </label>
-                </div>
-
-                <div className="mt-7 flex flex-col gap-3 sm:flex-row">
-                  <Button type="submit" disabled={saving || uploading} className="w-full sm:w-auto">
-                    {saving ? "Saving…" : editingId ? "Save changes" : "Add product"}
-                  </Button>
-                  <Button type="button" variant="outline" onClick={closeForm} className="w-full sm:w-auto">
-                    Cancel
-                  </Button>
-                </div>
-              </form>
+                    <div className="mt-7 flex flex-col gap-3 sm:flex-row">
+                      <Button type="submit" disabled={catSaving || catUploading} className="w-full sm:w-auto">
+                        {catSaving ? "Saving…" : catEditingId ? "Save changes" : "Add category"}
+                      </Button>
+                      <Button type="button" variant="outline" onClick={closeCatForm} className="w-full sm:w-auto">
+                        Cancel
+                      </Button>
+                    </div>
+                  </form>
             )}
+          </TabsContent>
+
+          <TabsContent value="testimonials" className="space-y-8 outline-none">
+            <TestimonialManager />
           </TabsContent>
         </Tabs>
       </main>
