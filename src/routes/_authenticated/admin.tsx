@@ -1,6 +1,7 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { ProductImageManager } from "@/components/admin/product-image-manager";
+import { SiteSettingsManager } from "@/components/admin/site-settings-manager";
 import { TestimonialManager } from "@/components/admin/testimonial-manager";
 import { PageHeader } from "@/components/site/page-header";
 import { Button } from "@/components/ui/button";
@@ -506,6 +507,7 @@ function AdminPage() {
             <TabsTrigger value="categories" className="min-w-[120px]">Categories</TabsTrigger>
             <TabsTrigger value="enquiries" className="min-w-[120px]">Enquiries</TabsTrigger>
             <TabsTrigger value="testimonials" className="min-w-[120px]">Testimonials</TabsTrigger>
+            <TabsTrigger value="settings" className="min-w-[120px]">Site Settings</TabsTrigger>
           </TabsList>
 
           <TabsContent value="enquiries" className="space-y-8 outline-none">
@@ -986,6 +988,10 @@ function AdminPage() {
 
           <TabsContent value="testimonials" className="space-y-8 outline-none">
             <TestimonialManager />
+          </TabsContent>
+
+          <TabsContent value="settings" className="space-y-8 outline-none">
+            <SiteSettingsManager />
           </TabsContent>
         </Tabs>
       </main>

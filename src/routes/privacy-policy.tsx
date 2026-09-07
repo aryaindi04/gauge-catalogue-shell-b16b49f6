@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { PageHeader } from "@/components/site/page-header";
-import { siteSettings } from "@/data/catalogue";
+import { useSiteSettings } from "@/lib/site-settings-context";
 
 export const Route = createFileRoute("/privacy-policy")({
   head: () => ({
@@ -49,6 +49,8 @@ const sections = [
 ];
 
 function PrivacyPolicyPage() {
+  const siteSettings = useSiteSettings();
+
   return (
     <>
       <PageHeader

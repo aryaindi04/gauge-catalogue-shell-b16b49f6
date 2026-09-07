@@ -1,8 +1,10 @@
 import { Link } from "@tanstack/react-router";
 import { Clock, Instagram, Mail, MapPin, MessageCircle, Phone } from "lucide-react";
-import { siteSettings, whatsappUrl } from "@/data/catalogue";
+import { useSiteSettings, useWhatsappUrl } from "@/lib/site-settings-context";
 
 export function SiteFooter() {
+  const siteSettings = useSiteSettings();
+  const whatsappUrl = useWhatsappUrl();
   const year = new Date().getFullYear();
 
   return (

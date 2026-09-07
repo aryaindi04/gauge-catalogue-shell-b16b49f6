@@ -2,7 +2,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { Clock, Instagram, Mail, MapPin, MessageCircle, Phone } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { PageHeader } from "@/components/site/page-header";
-import { siteSettings, whatsappUrl } from "@/data/catalogue";
+import { useSiteSettings, useWhatsappUrl } from "@/lib/site-settings-context";
 
 export const Route = createFileRoute("/contact")({
   head: () => ({
@@ -24,6 +24,9 @@ export const Route = createFileRoute("/contact")({
 });
 
 function ContactPage() {
+  const siteSettings = useSiteSettings();
+  const whatsappUrl = useWhatsappUrl();
+
   const details = [
     {
       icon: Phone,

@@ -14,7 +14,8 @@ import {
   type CarouselApi,
 } from "@/components/ui/carousel";
 import { fetchActiveCategories, fetchFeaturedProducts, fetchAllTestimonials } from "@/data/catalogue-db";
-import { activeReels, siteSettings } from "@/data/catalogue";
+import { activeReels } from "@/data/catalogue";
+import { useSiteSettings } from "@/lib/site-settings-context";
 import type { Category, Product, Testimonial } from "@/lib/types";
 
 export const Route = createFileRoute("/")({
@@ -151,6 +152,7 @@ function TestimonialCarousel({ testimonials }: { testimonials: Testimonial[] }) 
 
 
 function HomePage() {
+  const siteSettings = useSiteSettings();
   const { homepage, sections } = siteSettings;
   const [categories, setCategories] = useState<Category[]>([]);
   const [featured, setFeatured] = useState<Product[]>([]);

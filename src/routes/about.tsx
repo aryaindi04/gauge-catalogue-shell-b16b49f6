@@ -3,7 +3,7 @@ import { Button } from "@/components/ui/button";
 import { PageHeader } from "@/components/site/page-header";
 import { AboutGallery } from "@/components/site/about-gallery";
 import { activeAboutGallery } from "@/data/about-gallery";
-import { siteSettings } from "@/data/catalogue";
+import { useSiteSettings } from "@/lib/site-settings-context";
 
 export const Route = createFileRoute("/about")({
   head: () => ({
@@ -25,6 +25,8 @@ export const Route = createFileRoute("/about")({
 });
 
 function AboutPage() {
+  const siteSettings = useSiteSettings();
+
   return (
     <>
       <PageHeader

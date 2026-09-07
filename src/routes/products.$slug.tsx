@@ -8,7 +8,7 @@ import {
   fetchActiveProducts,
   fetchProductBySlug,
 } from "@/data/catalogue-db";
-import { whatsappUrl } from "@/data/catalogue";
+import { useWhatsappUrl } from "@/lib/site-settings-context";
 import { useResolvedImageUrls } from "@/lib/product-images";
 import type { Category, Product } from "@/lib/types";
 
@@ -107,6 +107,7 @@ function ProductImageGallery({ images, productName }: { images: string[]; produc
 
 function ProductDetailPage() {
   const { product, category, related, categoryMap } = Route.useLoaderData();
+  const whatsappUrl = useWhatsappUrl();
 
   return (
     <>

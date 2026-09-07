@@ -16,7 +16,7 @@ import {
 } from "@/components/ui/select";
 import { PageHeader } from "@/components/site/page-header";
 import { createEnquiry, fetchActiveProducts } from "@/data/catalogue-db";
-import { siteSettings, whatsappUrl } from "@/data/catalogue";
+import { useSiteSettings, useWhatsappUrl } from "@/lib/site-settings-context";
 import { useResolvedImageUrls } from "@/lib/product-images";
 import type { Product } from "@/lib/types";
 
@@ -67,6 +67,8 @@ function SelectedProductImage({ product }: { product: Product }) {
 }
 
 function QuotePage() {
+  const siteSettings = useSiteSettings();
+  const whatsappUrl = useWhatsappUrl();
   const { product: productSlug } = Route.useSearch();
   const [products, setProducts] = useState<Product[]>([]);
   const [selected, setSelected] = useState<Product | undefined>(undefined);

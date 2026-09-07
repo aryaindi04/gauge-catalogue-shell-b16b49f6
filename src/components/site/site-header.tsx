@@ -3,7 +3,7 @@ import { Menu } from "lucide-react";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
-import { siteSettings } from "@/data/catalogue";
+import { useSiteSettings } from "@/lib/site-settings-context";
 
 const navItems = [
   { to: "/", label: "Home" },
@@ -13,6 +13,8 @@ const navItems = [
 ] as const;
 
 function Wordmark() {
+  const siteSettings = useSiteSettings();
+
   return (
     <Link to="/" className="flex min-w-0 items-center gap-2.5" aria-label={siteSettings.companyName}>
       <span className="grid h-9 w-9 shrink-0 place-items-center rounded-md bg-primary font-display text-sm font-extrabold text-primary-foreground">
