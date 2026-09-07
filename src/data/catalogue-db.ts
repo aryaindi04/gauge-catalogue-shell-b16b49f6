@@ -188,8 +188,8 @@ export async function fetchSiteSettings(): Promise<SiteSettings | undefined> {
   if (error) throw error;
   if (!data) return undefined;
 
-  const homepage = data.homepage_copy as Record<string, unknown>;
-  const sections = data.section_visibility as Record<string, unknown>;
+  const homepage = (data.homepage_copy ?? {}) as Record<string, unknown>;
+  const sections = (data.section_visibility ?? {}) as Record<string, unknown>;
   const str = (value: unknown) => (typeof value === "string" ? value : "");
 
   return {
@@ -208,9 +208,9 @@ export async function fetchSiteSettings(): Promise<SiteSettings | undefined> {
       aboutSummary: str(homepage["aboutSummary"]),
     },
     sections: {
-      showFeaturedProducts: sections["showFeaturedProducts"] === true,
-      showCategories: sections["showCategories"] === true,
-      showTestimonials: sections["showTestimonials"] === true,
+      showFeaturedProducts: sections["showFeaturedProducts"] !== false,
+      showCategories: sections["showCategories"] !== false,
+      showTestimonials: sections["showTestimonials"] !== false,
     },
   };
 }
