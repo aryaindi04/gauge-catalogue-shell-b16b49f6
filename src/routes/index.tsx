@@ -124,8 +124,8 @@ function TestimonialCarousel({ testimonials }: { testimonials: Testimonial[] }) 
             </CarouselItem>
           ))}
         </CarouselContent>
-        <CarouselPrevious className="-left-10 lg:-left-12 hidden sm:inline-flex" />
-        <CarouselNext className="-right-10 lg:-right-12 hidden sm:inline-flex" />
+        <CarouselPrevious className="left-2 sm:-left-10 lg:-left-12 inline-flex" />
+        <CarouselNext className="right-2 sm:-right-10 lg:-right-12 inline-flex" />
       </Carousel>
 
       {/* Pagination dots */}
