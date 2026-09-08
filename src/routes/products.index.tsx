@@ -135,7 +135,7 @@ function ProductsPage() {
       />
 
       <div className="container-page py-10">
-        <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-center">
+        <div className="grid gap-4 lg:grid-cols-[1fr_2fr] lg:items-start">
           <label className="relative block min-w-0">
             <span className="sr-only">Search products</span>
             <Search
