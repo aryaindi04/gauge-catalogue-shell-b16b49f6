@@ -166,9 +166,9 @@ function QuotePage() {
         quantity: get("quantity"),
         requirement: get("message"),
       });
-      // The enquiry itself is already saved; the admin notification is
-      // best-effort and must never block or fail the visitor's submission.
-      void notify({ data: { enquiryId } }).catch(() => undefined);
+      // The admin notification email is now sent by the database automatically
+      // on insert, independently of this response.
+
       form.reset();
       setProductValue("general");
       setSelected(undefined);
