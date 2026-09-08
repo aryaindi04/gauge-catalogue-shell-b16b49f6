@@ -157,7 +157,7 @@ function QuotePage() {
     setErrorMessage(null);
 
     try {
-      const enquiryId = await createEnquiry({
+      await createEnquiry({
         customerName,
         businessName: get("businessName"),
         phone,
