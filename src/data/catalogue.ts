@@ -7,6 +7,10 @@ import catTableware from "@/assets/cat-tableware.jpg";
 import catBuffet from "@/assets/cat-buffet.jpg";
 import catLinen from "@/assets/cat-linen.jpg";
 import catAmenities from "@/assets/cat-amenities.jpg";
+import reel1 from "@/assets/reels/reel-1.jpg";
+import reel2 from "@/assets/reels/reel-2.jpg";
+import reel3 from "@/assets/reels/reel-3.jpg";
+import reel4 from "@/assets/reels/reel-4.jpg";
 import type {
   Category,
   InstagramReel,
@@ -191,28 +195,28 @@ export const testimonials: Testimonial[] = [
 export const instagramReels: InstagramReel[] = [
   {
     id: "r-1",
-    thumbnail: catTableware,
+    thumbnail: reel1,
     caption: "Placeholder reel — tableware range",
     url: "https://www.instagram.com/reel/DaiQn14hHTo/?stkn=MXRlbGFnNTRxeHIyNQ==",
     active: true,
   },
   {
     id: "r-2",
-    thumbnail: catBuffet,
+    thumbnail: reel2,
     caption: "Placeholder reel — buffet setup",
     url: "https://www.instagram.com/reel/Dbx3mbUy0QC/?stkn=MXJnOGwweWpxYW90Zw==",
     active: true,
   },
   {
     id: "r-3",
-    thumbnail: catLinen,
+    thumbnail: reel3,
     caption: "Placeholder reel — linen and towels",
     url: "https://www.instagram.com/reel/DZCA_5LBYUk/?stkn=MWs2Z25ndGR1eWc1ZA==",
     active: true,
   },
   {
     id: "r-4",
-    thumbnail: catAmenities,
+    thumbnail: reel4,
     caption: "Placeholder reel — guest amenities",
     url: "https://www.instagram.com/reel/DXYoaslD_ut/?stkn=ZjczNmptdTNieW02",
     active: true,
