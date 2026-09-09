@@ -13,7 +13,7 @@ import {
   CarouselNext,
   type CarouselApi,
 } from "@/components/ui/carousel";
-import { fetchActiveCategories, fetchFeaturedProducts, fetchAllTestimonials } from "@/data/catalogue-db";
+import { fetchActiveCategories, fetchActiveProducts, fetchAllTestimonials } from "@/data/catalogue-db";
 import { activeReels } from "@/data/catalogue";
 import { useSiteSettings } from "@/lib/site-settings-context";
 import type { Category, Product, Testimonial } from "@/lib/types";
@@ -155,7 +155,7 @@ function HomePage() {
   const siteSettings = useSiteSettings();
   const { homepage, sections } = siteSettings;
   const [categories, setCategories] = useState<Category[]>([]);
-  const [featured, setFeatured] = useState<Product[]>([]);
+  const [recentProducts, setRecentProducts] = useState<Product[]>([]);
   const [featuredTestimonials, setFeaturedTestimonials] = useState<Testimonial[]>([]);
   const reels = activeReels();
 
@@ -164,11 +164,11 @@ function HomePage() {
 
   useEffect(() => {
     let mounted = true;
-    Promise.all([fetchActiveCategories(), fetchFeaturedProducts(), fetchAllTestimonials()]).then(
-      ([cats, feats, tests]) => {
+    Promise.all([fetchActiveCategories(), fetchActiveProducts(), fetchAllTestimonials()]).then(
+      ([cats, prods, tests]) => {
         if (mounted) {
           setCategories(cats);
-          setFeatured(feats);
+          setRecentProducts(prods.slice(0, 4));
           setFeaturedTestimonials(tests);
         }
       },
@@ -288,19 +288,19 @@ function HomePage() {
         </section>
       ) : null}
 
-      {sections.showFeaturedProducts ? (
+      {sections.showFeaturedProducts && recentProducts.length > 0 ? (
         <section className="container-page py-14">
           <div className="grid grid-cols-[minmax(0,1fr)_auto] items-end gap-4">
             <div className="min-w-0">
-              <p className="eyebrow">Selected products</p>
-              <h2 className="mt-2 text-2xl font-extrabold sm:text-3xl">Featured hotelware</h2>
+              <p className="eyebrow">Our collection</p>
+              <h2 className="mt-2 text-2xl font-extrabold sm:text-3xl">Explore our products</h2>
             </div>
             <Link to="/products" className="shrink-0 text-sm font-semibold hover:underline">
-              View catalogue
+              View all
             </Link>
           </div>
           <div className="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
-            {featured.map((product) => (
+            {recentProducts.map((product) => (
               <ProductCard key={product.id} product={product} categoryName={categoryMap.get(product.categoryId)} />
             ))}
           </div>

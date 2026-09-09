@@ -60,10 +60,27 @@ function AuthPage() {
     setSubmitting(true);
     setError(null);
 
-    const { error: signInError } = await supabase.auth.signInWithPassword({ email, password });
+    const trimmedEmail = email.trim();
+    if (!trimmedEmail) {
+      setError("Email is required.");
+      setSubmitting(false);
+      return;
+    }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmedEmail)) {
+      setError("The email format is invalid.");
+      setSubmitting(false);
+      return;
+    }
+    if (!password) {
+      setError("Password is required.");
+      setSubmitting(false);
+      return;
+    }
+
+    const { error: signInError } = await supabase.auth.signInWithPassword({ email: trimmedEmail, password });
 
     if (signInError) {
-      setError(signInError.message);
+      setError("The email or password is incorrect.");
       setSubmitting(false);
       return;
     }
@@ -96,7 +113,6 @@ function AuthPage() {
                 name="email"
                 type="email"
                 autoComplete="email"
-                required
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
               />
@@ -108,7 +124,6 @@ function AuthPage() {
                 name="password"
                 type="password"
                 autoComplete="current-password"
-                required
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
               />

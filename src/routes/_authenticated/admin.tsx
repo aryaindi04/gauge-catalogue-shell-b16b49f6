@@ -13,6 +13,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { supabase } from "@/integrations/supabase/client";
+import { prototypeProducts } from "@/data/catalogue";
 import type { Tables } from "@/integrations/supabase/types";
 import {
   deleteProductImages,
@@ -228,6 +229,44 @@ function AdminPage() {
       }
     }
   }, [enquiryId, enquiriesLoading, enquiries, selectedEnquiry]);
+
+  async function handleSeed() {
+    if (!window.confirm("Seed prototype products to the live database? This will deactivate 'Test Product' and insert the 8 approved products.")) return;
+    setLoading(true);
+    
+    try {
+      // Deactivate Test Product
+      await supabase.from("products").update({ active: false }).eq("name", "Test Product");
+      
+      // Update Instagram URL
+      await supabase.from("site_settings").update({ instagram: "https://www.instagram.com/gauge16hotelwares?stkn=OTczM2E5ZWR6cjRo" }).neq("company_name", "impossible");
+
+      // Insert products
+      for (const p of prototypeProducts) {
+        const cat = categories.find(c => c.name.toLowerCase() === p.categoryName.toLowerCase());
+        if (!cat) continue;
+        
+        await supabase.from("products").upsert({
+          id: p.id,
+          slug: p.slug,
+          name: p.name,
+          category_id: cat.id,
+          short_description: p.shortDescription,
+          detailed_description: p.detailedDescription,
+          specifications: p.specifications,
+          images: p.images,
+          active: true,
+          featured: p.id === '9b1deb4d-3b7d-4bad-9bdd-2b0d7b3dcb6d' || p.id === '2b9d6bcd-bbfd-4b2d-9b5d-ab8dfbbd4bed' || p.id === '4b9d6bcd-bbfd-4b2d-9b5d-ab8dfbbd4bed' || p.id === '6b9d6bcd-bbfd-4b2d-9b5d-ab8dfbbd4bed',
+        });
+      }
+      
+      await loadData();
+      alert("Database seeded successfully!");
+    } catch (err: any) {
+      alert("Failed to seed: " + err.message);
+    }
+    setLoading(false);
+  }
 
   // ── Product CRUD helpers ──
 
@@ -647,9 +686,14 @@ function AdminPage() {
                       </p>
                     </div>
                     {!showForm && (
-                      <Button type="button" onClick={openNewProduct} className="w-full sm:w-auto">
-                        Add product
-                      </Button>
+                      <div className="flex flex-col gap-2 sm:flex-row w-full sm:w-auto">
+                        <Button type="button" variant="secondary" onClick={handleSeed} className="w-full sm:w-auto">
+                          Seed Database
+                        </Button>
+                        <Button type="button" onClick={openNewProduct} className="w-full sm:w-auto">
+                          Add product
+                        </Button>
+                      </div>
                     )}
                   </div>
 
@@ -672,7 +716,6 @@ function AdminPage() {
                           <tr>
                             <th className="px-4 py-3 font-medium">Product</th>
                             <th className="px-4 py-3 font-medium">Category</th>
-                            <th className="px-4 py-3 font-medium">Status</th>
                             <th className="px-4 py-3 font-medium">Actions</th>
                           </tr>
                         </thead>
@@ -682,10 +725,6 @@ function AdminPage() {
                               <td className="px-4 py-4 font-medium">{product.name}</td>
                               <td className="px-4 py-4 text-muted-foreground">
                                 {product.category_id ? categoryMap.get(product.category_id) ?? "—" : "Uncategorised"}
-                              </td>
-                              <td className="px-4 py-4 text-muted-foreground">
-                                {product.active ? "Active" : "Inactive"}
-                                {product.featured ? " · Featured" : ""}
                               </td>
                               <td className="px-4 py-4">
                                 <div className="flex flex-wrap gap-2">
@@ -790,24 +829,7 @@ function AdminPage() {
                       />
                     </div>
 
-                    <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:gap-6">
-                      <label className="flex items-center gap-2 text-sm">
-                        <input
-                          type="checkbox"
-                          checked={form.active}
-                          onChange={(event) => setForm({ ...form, active: event.target.checked })}
-                        />
-                        Active
-                      </label>
-                      <label className="flex items-center gap-2 text-sm">
-                        <input
-                          type="checkbox"
-                          checked={form.featured}
-                          onChange={(event) => setForm({ ...form, featured: event.target.checked })}
-                        />
-                        Featured
-                      </label>
-                    </div>
+
 
                     <div className="mt-7 flex flex-col gap-3 sm:flex-row">
                       <Button type="submit" disabled={saving || uploading} className="w-full sm:w-auto">
