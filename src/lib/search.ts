@@ -94,11 +94,23 @@ function scoreToken(queryToken: string, targetTokens: string[]): number {
     }
 
     // 4. Levenshtein typo tolerance
-    if (queryToken.length >= 4 && target.length >= 3) {
+    if (queryToken.length >= 3 && target.length >= 3) {
       const dist = levenshtein(queryToken, target);
-      const maxDist = queryToken.length >= 6 ? 2 : 1;
-      if (dist <= maxDist && dist > 0) {
-        best = Math.max(best, dist === 1 ? 40 : 20);
+      const maxDist = queryToken.length >= 4 ? 2 : 1;
+      if (dist <= maxDist) {
+        best = Math.max(best, dist === 0 ? 100 : dist === 1 ? 40 : 25);
+      }
+    }
+
+    // 5. Typo in compound words (sliding window)
+    // e.g. "where" (len 5) matching "ware" inside "hotelware"
+    if (queryToken.length >= 4 && target.length > 4) {
+      for (let i = 0; i <= target.length - 4; i++) {
+        const sub4 = target.slice(i, i + 4);
+        const sub5 = target.slice(i, i + 5);
+        if (levenshtein(queryToken, sub4) <= 2 || levenshtein(queryToken, sub5) <= 2) {
+          best = Math.max(best, 25);
+        }
       }
     }
   }
