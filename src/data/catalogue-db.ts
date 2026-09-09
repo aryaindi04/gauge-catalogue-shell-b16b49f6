@@ -1,7 +1,7 @@
-import catAmenities from "@/assets/cat-amenities.jpg";
-import catBuffet from "@/assets/cat-buffet.jpg";
-import catLinen from "@/assets/cat-linen.jpg";
-import catTableware from "@/assets/cat-tableware.jpg";
+import catHotelware from "@/assets/cat-hotelware.jpg";
+import catDinnerware from "@/assets/cat-dinnerware.jpg";
+import catServeware from "@/assets/cat-serveware.jpg";
+import catKitchenware from "@/assets/cat-kitchenware.jpg";
 import { supabase } from "@/integrations/supabase/client";
 import { isStoragePath, resolveImageUrls } from "@/lib/product-images";
 import type { Category, Product, SiteSettings, Testimonial } from "@/lib/types";
@@ -35,11 +35,14 @@ export async function fetchAllTestimonials(): Promise<Testimonial[]> {
  */
 
 const categoryImageBySlug: Record<string, string> = {
-  tableware: catTableware,
-  "buffet-service": catBuffet,
-  linen: catLinen,
-  "guest-amenities": catAmenities,
+  hotelware: catHotelware,
+  dinnerware: catDinnerware,
+  serveware: catServeware,
+  kitchenware: catKitchenware,
 };
+
+/** Desired display order for categories. */
+const CATEGORY_ORDER = ["hotelware", "dinnerware", "serveware", "kitchenware"];
 
 function categoryImage(slug: string): string {
   return categoryImageBySlug[slug] ?? "";
@@ -50,7 +53,7 @@ export async function fetchActiveCategories(): Promise<Category[]> {
     .from("categories")
     .select("id, slug, name, image_url, active")
     .eq("active", true)
-    .order("name");
+    .order("created_at");
 
   if (error) throw error;
 
@@ -69,7 +72,7 @@ export async function fetchActiveCategories(): Promise<Category[]> {
     });
   }
 
-  return rows.map((row) => ({
+  const mapped = rows.map((row) => ({
     id: row.id,
     slug: row.slug,
     name: row.name,
@@ -81,6 +84,15 @@ export async function fetchActiveCategories(): Promise<Category[]> {
         : categoryImage(row.slug),
     active: row.active,
   }));
+
+  // Stable display order: Hotelware → Dinnerware → Serveware → Kitchenware
+  mapped.sort((a, b) => {
+    const ai = CATEGORY_ORDER.indexOf(a.slug);
+    const bi = CATEGORY_ORDER.indexOf(b.slug);
+    return (ai === -1 ? 999 : ai) - (bi === -1 ? 999 : bi);
+  });
+
+  return mapped;
 }
 
 export async function fetchActiveProducts(): Promise<Product[]> {

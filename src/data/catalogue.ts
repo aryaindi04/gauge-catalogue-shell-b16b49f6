@@ -3,14 +3,22 @@
  * module can be replaced by database queries with no component changes.
  * All copy/images here are placeholders pending verified Gauge16 content.
  */
-import catTableware from "@/assets/cat-tableware.jpg";
-import catBuffet from "@/assets/cat-buffet.jpg";
-import catLinen from "@/assets/cat-linen.jpg";
-import catAmenities from "@/assets/cat-amenities.jpg";
+import catHotelware from "@/assets/cat-hotelware.jpg";
+import catDinnerware from "@/assets/cat-dinnerware.jpg";
+import catServeware from "@/assets/cat-serveware.jpg";
+import catKitchenware from "@/assets/cat-kitchenware.jpg";
 import reel1 from "@/assets/reels/reel-1.jpg";
 import reel2 from "@/assets/reels/reel-2.jpg";
 import reel3 from "@/assets/reels/reel-3.jpg";
 import reel4 from "@/assets/reels/reel-4.jpg";
+import prodBoneChinaTeaSet from "@/assets/products/bone-china-tea-set.jpg";
+import prodRoomServiceTray from "@/assets/products/room-service-tray.jpg";
+import prodDinnerPlateSet from "@/assets/products/dinner-plate-set.jpg";
+import prodSoupBowlCollection from "@/assets/products/soup-bowl-collection.jpg";
+import prodChafingDish from "@/assets/products/chafing-dish.jpg";
+import prodServingPlatter from "@/assets/products/serving-platter.jpg";
+import prodStockpot from "@/assets/products/stockpot.jpg";
+import prodChefsKnifeSet from "@/assets/products/chefs-knife-set.jpg";
 import type {
   Category,
   InstagramReel,
@@ -18,6 +26,7 @@ import type {
   SiteSettings,
   Testimonial,
 } from "@/lib/types";
+import { calculateRelevanceScore, SEARCH_THRESHOLD } from "@/lib/search";
 
 export const siteSettings: SiteSettings = {
   companyName: "Gauge16 Hotelwares",
@@ -45,106 +54,152 @@ export const siteSettings: SiteSettings = {
 
 export const categories: Category[] = [
   {
-    id: "cat-tableware",
-    slug: "tableware",
-    name: "Tableware & Crockery",
-    image: catTableware,
+    id: "cat-hotelware",
+    slug: "hotelware",
+    name: "Hotelware",
+    image: catHotelware,
     active: true,
   },
   {
-    id: "cat-buffet",
-    slug: "buffet-service",
-    name: "Buffet & Service Equipment",
-    image: catBuffet,
+    id: "cat-dinnerware",
+    slug: "dinnerware",
+    name: "Dinnerware",
+    image: catDinnerware,
     active: true,
   },
   {
-    id: "cat-linen",
-    slug: "linen",
-    name: "Linen & Towels",
-    image: catLinen,
+    id: "cat-serveware",
+    slug: "serveware",
+    name: "Serveware",
+    image: catServeware,
     active: true,
   },
   {
-    id: "cat-amenities",
-    slug: "guest-amenities",
-    name: "Guest Amenities",
-    image: catAmenities,
+    id: "cat-kitchenware",
+    slug: "kitchenware",
+    name: "Kitchenware",
+    image: catKitchenware,
     active: true,
   },
 ];
 
 export const products: Product[] = [
+  /* ── Hotelware ── */
   {
     id: "p-1",
-    slug: "hotel-dinner-plate-set",
-    name: "Hotel Dinner Plate — Porcelain",
-    categoryId: "cat-tableware",
+    slug: "bone-china-tea-set",
+    name: "Bone China Tea Set",
+    categoryId: "cat-hotelware",
     shortDescription:
-      "Reinforced white porcelain dinner plate for high-turnover banquet and restaurant service.",
+      "Premium bone china tea set with teapot, cups and saucers for luxury hotel room service and fine dining.",
     detailedDescription:
-      "A plain white porcelain dinner plate intended for daily commercial service. Rolled edge profile for chip resistance, glazed finish suitable for commercial dishwashers.",
-    images: [catTableware],
-    specifications: "Material: porcelain\nFinish: glazed white\nPack size: on request",
+      "An elegant bone china tea set designed for hotel in-room dining and restaurant table service. Includes a teapot, cups, saucers and a sugar bowl with a refined gold-rim finish. Chip-resistant and suitable for commercial dishwashers.",
+    images: [prodBoneChinaTeaSet],
+    specifications: "Material: bone china\nFinish: gold rim\nSet: teapot, 6 cups & saucers, sugar bowl\nDishwasher safe: yes",
     featured: true,
     active: true,
   },
   {
     id: "p-2",
-    slug: "rectangular-chafing-dish",
-    name: "Rectangular Chafing Dish",
-    categoryId: "cat-buffet",
+    slug: "stainless-steel-room-service-tray",
+    name: "Stainless Steel Room Service Tray",
+    categoryId: "cat-hotelware",
     shortDescription:
-      "Stainless steel chafing dish with hinged lid for buffet and banquet food holding.",
+      "Polished stainless steel room service tray with cloche cover for hotel guest-room food delivery.",
     detailedDescription:
-      "Stainless steel chafing dish with fuel holders and a removable food pan. Suited to breakfast buffets, banquet halls and outdoor catering setups.",
-    images: [catBuffet],
-    specifications: "Material: stainless steel\nCapacity: on request\nLid: hinged",
-    featured: true,
+      "A premium room service tray with a mirror-polished cloche cover. Designed for hotel room dining, this tray features ergonomic handles and a non-slip base. Available in multiple sizes to suit different service standards.",
+    images: [prodRoomServiceTray],
+    specifications: "Material: 18/10 stainless steel\nFinish: mirror polish\nCloche: included\nSizes: available on request",
+    featured: false,
     active: true,
   },
+
+  /* ── Dinnerware ── */
   {
     id: "p-3",
-    slug: "cotton-bath-towel",
-    name: "Cotton Bath Towel",
-    categoryId: "cat-linen",
-    shortDescription: "Absorbent cotton bath towel for guest rooms and spa areas.",
-    images: [catLinen],
-    specifications: "Material: cotton\nGSM: options on request\nColour: white",
+    slug: "porcelain-dinner-plate-set",
+    name: "Porcelain Dinner Plate Set",
+    categoryId: "cat-dinnerware",
+    shortDescription:
+      "Reinforced white porcelain dinner plates for high-turnover restaurant and banquet service.",
+    detailedDescription:
+      "Commercial-grade porcelain dinner plates with a rolled edge profile for chip resistance. The glazed white finish is suitable for commercial dishwashers and maintains its appearance over thousands of cycles. Available in 10″ and 12″ diameters.",
+    images: [prodDinnerPlateSet],
+    specifications: "Material: porcelain\nFinish: glazed white\nDiameters: 10″, 12″\nPack size: on request",
     featured: true,
     active: true,
   },
   {
     id: "p-4",
-    slug: "guest-amenity-kit",
-    name: "Guest Amenity Kit",
-    categoryId: "cat-amenities",
+    slug: "ceramic-soup-bowl-collection",
+    name: "Ceramic Soup Bowl Collection",
+    categoryId: "cat-dinnerware",
     shortDescription:
-      "Guest room amenity set including soap and bottled toiletries with neutral packaging.",
+      "Stackable ceramic soup bowls in multiple sizes for restaurant, buffet and banquet use.",
     detailedDescription:
-      "A basic guest amenity kit for rooms and suites. Packaging and fill sizes can be adjusted to your property standard.",
-    images: [catAmenities],
+      "A versatile collection of ceramic soup bowls designed for commercial hospitality settings. The stackable design saves storage space, while the heavy-duty construction withstands daily commercial use. Available in 12 oz and 16 oz capacities.",
+    images: [prodSoupBowlCollection],
+    specifications: "Material: ceramic\nFinish: glazed white\nCapacity: 12 oz, 16 oz\nStackable: yes",
+    featured: false,
+    active: true,
+  },
+
+  /* ── Serveware ── */
+  {
+    id: "p-5",
+    slug: "rectangular-chafing-dish",
+    name: "Rectangular Chafing Dish",
+    categoryId: "cat-serveware",
+    shortDescription:
+      "Stainless steel chafing dish with roll-top lid and fuel holders for buffet and banquet food holding.",
+    detailedDescription:
+      "A commercial-grade rectangular chafing dish with a roll-top lid for elegant buffet service. Features dual fuel holders, a removable water pan and food pan, and a sturdy folding frame. Ideal for breakfast buffets, banquet halls and outdoor catering setups.",
+    images: [prodChafingDish],
+    specifications: "Material: stainless steel\nCapacity: 9L / full-size GN pan\nLid: roll-top\nFuel holders: 2",
     featured: true,
     active: true,
   },
   {
-    id: "p-5",
-    slug: "stainless-cutlery-set",
-    name: "Stainless Steel Cutlery Set",
-    categoryId: "cat-tableware",
-    shortDescription: "Mirror-polished cutlery set for restaurant and banquet table settings.",
-    images: [catTableware],
-    specifications: "Material: stainless steel\nFinish: mirror polish",
+    id: "p-6",
+    slug: "stainless-steel-serving-platter",
+    name: "Stainless Steel Serving Platter",
+    categoryId: "cat-serveware",
+    shortDescription:
+      "Large oval serving platter in mirror-polished stainless steel for buffet displays and table service.",
+    detailedDescription:
+      "A premium oval serving platter in mirror-polished 18/10 stainless steel. The generous surface area suits main course presentations, appetiser displays and carving stations. The rolled rim provides strength and an elegant finish.",
+    images: [prodServingPlatter],
+    specifications: "Material: 18/10 stainless steel\nFinish: mirror polish\nShape: oval\nSizes: available on request",
     featured: false,
     active: true,
   },
+
+  /* ── Kitchenware ── */
   {
-    id: "p-6",
-    slug: "table-linen-set",
-    name: "Banquet Table Linen",
-    categoryId: "cat-linen",
-    shortDescription: "Table cloths and napkins in neutral tones for banquet and event service.",
-    images: [catLinen],
+    id: "p-7",
+    slug: "commercial-stainless-steel-stockpot",
+    name: "Commercial Stainless Steel Stockpot",
+    categoryId: "cat-kitchenware",
+    shortDescription:
+      "Heavy-duty stainless steel stockpot with encapsulated base for commercial kitchen use.",
+    detailedDescription:
+      "A professional-grade stockpot designed for high-volume commercial kitchens. The tri-ply encapsulated base ensures even heat distribution, while the riveted handles and tight-fitting lid make it suitable for soups, stocks and large-batch cooking.",
+    images: [prodStockpot],
+    specifications: "Material: 18/10 stainless steel\nBase: tri-ply encapsulated\nCapacity: 20L, 40L, 60L\nInduction compatible: yes",
+    featured: true,
+    active: true,
+  },
+  {
+    id: "p-8",
+    slug: "professional-chefs-knife-set",
+    name: "Professional Chef's Knife Set",
+    categoryId: "cat-kitchenware",
+    shortDescription:
+      "High-carbon stainless steel chef's knife set for professional kitchen preparation.",
+    detailedDescription:
+      "A comprehensive set of professional chef's knives forged from high-carbon stainless steel. Includes a chef's knife, santoku, bread knife, utility knife, paring knife and honing steel. Ergonomic handles provide comfort during extended use.",
+    images: [prodChefsKnifeSet],
+    specifications: "Material: high-carbon stainless steel\nHandle: ergonomic composite\nSet: 6 knives + honing steel\nBlock: optional",
     featured: false,
     active: true,
   },
@@ -189,35 +244,31 @@ export const testimonials: Testimonial[] = [
 ];
 
 /**
- * TEMPORARY placeholder Instagram Reels. Replace `url`, `thumbnail` and
- * `caption` with 3–4 actual Gauge16 Reels — this is the single source for them.
+ * Instagram Reels — real Gauge16 content with local cover thumbnails.
+ * Captions removed per design; ReelCard shows "Watch on Instagram" only.
  */
 export const instagramReels: InstagramReel[] = [
   {
     id: "r-1",
     thumbnail: reel1,
-    caption: "Placeholder reel — tableware range",
     url: "https://www.instagram.com/reel/DaiQn14hHTo/?stkn=MXRlbGFnNTRxeHIyNQ==",
     active: true,
   },
   {
     id: "r-2",
     thumbnail: reel2,
-    caption: "Placeholder reel — buffet setup",
     url: "https://www.instagram.com/reel/Dbx3mbUy0QC/?stkn=MXJnOGwweWpxYW90Zw==",
     active: true,
   },
   {
     id: "r-3",
     thumbnail: reel3,
-    caption: "Placeholder reel — linen and towels",
     url: "https://www.instagram.com/reel/DZCA_5LBYUk/?stkn=MWs2Z25ndGR1eWc1ZA==",
     active: true,
   },
   {
     id: "r-4",
     thumbnail: reel4,
-    caption: "Placeholder reel — guest amenities",
     url: "https://www.instagram.com/reel/DXYoaslD_ut/?stkn=ZjczNmptdTNieW02",
     active: true,
   },
@@ -239,17 +290,36 @@ export const getProductBySlug = (slug: string) =>
 export const getCategoryById = (id: string) => categories.find((c) => c.id === id);
 
 export function searchProducts(query: string, categorySlug?: string) {
-  const q = query.trim().toLowerCase();
-  return activeProducts().filter((p) => {
-    const category = getCategoryById(p.categoryId);
-    const matchesCategory = !categorySlug || category?.slug === categorySlug;
-    const matchesQuery =
-      !q ||
-      p.name.toLowerCase().includes(q) ||
-      p.shortDescription.toLowerCase().includes(q) ||
-      (category?.name.toLowerCase().includes(q) ?? false);
-    return matchesCategory && matchesQuery;
-  });
+  const q = query.trim();
+  const pool = activeProducts();
+
+  // Category filter (applied independently of search)
+  const filtered = categorySlug
+    ? pool.filter((p) => {
+        const cat = getCategoryById(p.categoryId);
+        return cat?.slug === categorySlug;
+      })
+    : pool;
+
+  // No search query — return everything matching the category
+  if (!q) return filtered;
+
+  // Score and rank
+  const scored = filtered
+    .map((p) => {
+      const cat = getCategoryById(p.categoryId);
+      const score = calculateRelevanceScore(q, [
+        { value: p.name, weight: 1.5 },
+        { value: cat?.name ?? "", weight: 1.2 },
+        { value: p.shortDescription, weight: 1.0 },
+        { value: p.detailedDescription ?? "", weight: 0.7 },
+      ]);
+      return { product: p, score };
+    })
+    .filter((entry) => entry.score >= SEARCH_THRESHOLD)
+    .sort((a, b) => b.score - a.score);
+
+  return scored.map((entry) => entry.product);
 }
 
 export const whatsappUrl = (message?: string) =>

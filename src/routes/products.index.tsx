@@ -7,6 +7,7 @@ import { ProductCard } from "@/components/site/product-card";
 import { supabase } from "@/integrations/supabase/client";
 import type { Tables } from "@/integrations/supabase/types";
 import type { Category, Product } from "@/lib/types";
+import { calculateRelevanceScore, SEARCH_THRESHOLD } from "@/lib/search";
 
 type ProductSearch = { q?: string | undefined; category?: string | undefined };
 type DbProduct = Tables<"products">;
@@ -109,21 +110,34 @@ function ProductsPage() {
 
   const results = useMemo(() => {
     const selectedCategory = categories.find((item) => item.slug === category);
-    const query = (q ?? "").trim().toLowerCase();
+    const query = (q ?? "").trim();
 
-    return dbProducts
+    const pool = dbProducts
       .map(mapProduct)
       .filter((product) => {
-        const productCategory = dbCategories.find((item) => item.id === product.categoryId);
         const matchesCategory = !selectedCategory || product.categoryId === selectedCategory.id;
-        const matchesQuery =
-          !query ||
-          product.name.toLowerCase().includes(query) ||
-          product.shortDescription.toLowerCase().includes(query) ||
-          (productCategory?.name.toLowerCase().includes(query) ?? false);
-
-        return matchesCategory && matchesQuery;
+        return matchesCategory;
       });
+
+    // No search query — return everything matching the category
+    if (!query) return pool;
+
+    // Score and rank by relevance
+    const scored = pool
+      .map((product) => {
+        const productCategory = dbCategories.find((item) => item.id === product.categoryId);
+        const score = calculateRelevanceScore(query, [
+          { value: product.name, weight: 1.5 },
+          { value: productCategory?.name ?? "", weight: 1.2 },
+          { value: product.shortDescription, weight: 1.0 },
+          { value: product.detailedDescription ?? "", weight: 0.7 },
+        ]);
+        return { product, score };
+      })
+      .filter((entry) => entry.score >= SEARCH_THRESHOLD)
+      .sort((a, b) => b.score - a.score);
+
+    return scored.map((entry) => entry.product);
   }, [category, q, dbCategories, dbProducts, categories]);
 
   return (
