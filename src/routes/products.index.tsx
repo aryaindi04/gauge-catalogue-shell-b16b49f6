@@ -93,8 +93,14 @@ function ProductsPage() {
         setDbProducts([]);
         setDbCategories([]);
       } else {
+        const order = ["hotelware", "dinnerware", "serveware", "kitchenware"];
+        const sortedCats = (categoryData ?? []).sort((a, b) => {
+          const ai = order.indexOf(a.slug);
+          const bi = order.indexOf(b.slug);
+          return (ai === -1 ? 999 : ai) - (bi === -1 ? 999 : bi);
+        });
         setDbProducts(productData ?? []);
-        setDbCategories(categoryData ?? []);
+        setDbCategories(sortedCats);
       }
 
       setLoading(false);

@@ -36,7 +36,7 @@ export const siteSettings: SiteSettings = {
   email: "sales@example.com",
   address: "Address to be confirmed, India",
   businessHours: "Mon – Sat, 10:00 – 19:00 IST",
-  instagram: "https://www.instagram.com/gauge16hotelwares/",
+  instagram: "https://www.instagram.com/gauge16hotelwares?stkn=OTczM2E5ZWR6cjRo",
   homepage: {
     heroEyebrow: "B2B hospitality supplies",
     heroTitle: "Hotelware supplied at hospitality scale",
