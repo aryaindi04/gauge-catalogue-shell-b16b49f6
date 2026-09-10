@@ -32,6 +32,17 @@ interface WebhookPayload {
   schema: string;
 }
 
+function escapeHtml(text: string): string {
+  return text
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#039;");
+}
+
+
+
 Deno.serve(async (req: Request): Promise<Response> => {
   // Supabase Database Webhooks always send POST
   if (req.method !== "POST") {
@@ -75,67 +86,31 @@ Deno.serve(async (req: Request): Promise<Response> => {
 
   const subject = `New enquiry from ${displayName}`;
 
+  const requirement = (row.requirement ?? "").trim();
+  const enquiryLine = requirement
+    ? requirement.replace(/\s+/g, " ").slice(0, 200) + (requirement.length > 200 ? "…" : "")
+    : row.product_id
+    ? `Product ID: ${row.product_id}`
+    : "General enquiry";
+
   const textBody = [
     `New enquiry received — ${submittedAt} IST`,
     ``,
-    `From: ${row.customer_name}${row.business_name ? ` (${row.business_name})` : ""}`,
+    `Customer name: ${row.customer_name}`,
+    `Phone: ${row.phone}`,
+    row.email ? `Email: ${row.email}` : null,
+    `Company: ${row.business_name?.trim() || "—"}`,
+    `Enquiry / Product: ${enquiryLine}`,
+    row.quantity ? `Quantity: ${row.quantity}` : null,
     ``,
     `View enquiry: ${viewUrl}`,
     ``,
     `--`,
     `Gauge16 Hotelwares notification`,
-  ].join("\n");
+  ].filter((line): line is string => line !== null).join("\n");
 
-  const htmlBody = `<!DOCTYPE html>
-<html lang="en">
-<head><meta charset="UTF-8" /><meta name="viewport" content="width=device-width,initial-scale=1" /></head>
-<body style="margin:0;padding:0;background:#f5f5f5;font-family:system-ui,sans-serif;">
-  <table width="100%" cellpadding="0" cellspacing="0" style="background:#f5f5f5;padding:32px 16px;">
-    <tr><td align="center">
-      <table width="600" cellpadding="0" cellspacing="0" style="background:#ffffff;border-radius:8px;overflow:hidden;max-width:600px;width:100%;">
-        <!-- Header -->
-        <tr>
-          <td style="background:#0f172a;padding:24px 32px;">
-            <p style="margin:0;font-size:13px;font-weight:600;letter-spacing:0.12em;text-transform:uppercase;color:#94a3b8;">Gauge16 Hotelwares</p>
-            <h1 style="margin:8px 0 0;font-size:20px;font-weight:700;color:#ffffff;">New enquiry received</h1>
-          </td>
-        </tr>
-        <!-- Body -->
-        <tr>
-          <td style="padding:32px;">
-            <p style="margin:0 0 24px;font-size:14px;color:#64748b;">${submittedAt} IST</p>
-            <table width="100%" cellpadding="0" cellspacing="0" style="border:1px solid #e2e8f0;border-radius:6px;overflow:hidden;">
-              <tr style="background:#f8fafc;">
-                <td style="padding:12px 16px;font-size:12px;font-weight:600;color:#94a3b8;text-transform:uppercase;letter-spacing:0.08em;width:90px;">From</td>
-                <td style="padding:12px 16px;font-size:14px;color:#0f172a;font-weight:600;">${row.customer_name}${row.business_name ? ` &mdash; ${row.business_name}` : ""}</td>
-              </tr>
-              <tr style="border-top:1px solid #e2e8f0;">
-                <td style="padding:12px 16px;font-size:12px;font-weight:600;color:#94a3b8;text-transform:uppercase;letter-spacing:0.08em;">Received</td>
-                <td style="padding:12px 16px;font-size:14px;color:#334155;">${submittedAt} IST</td>
-              </tr>
-            </table>
-            <div style="margin-top:28px;">
-              <a href="${viewUrl}"
-                 style="display:inline-block;background:#0f172a;color:#ffffff;text-decoration:none;font-size:14px;font-weight:600;padding:12px 24px;border-radius:6px;">
-                View enquiry &rarr;
-              </a>
-            </div>
-            <p style="margin:24px 0 0;font-size:12px;color:#94a3b8;">
-              Full contact details and enquiry message are in the admin panel.
-            </p>
-          </td>
-        </tr>
-        <!-- Footer -->
-        <tr>
-          <td style="background:#f8fafc;border-top:1px solid #e2e8f0;padding:16px 32px;">
-            <p style="margin:0;font-size:11px;color:#94a3b8;">Gauge16 Hotelwares LLP &bull; Automated notification</p>
-          </td>
-        </tr>
-      </table>
-    </td></tr>
-  </table>
-</body>
-</html>`;
+  const htmlBody = `<pre style="font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-size: 14px; line-height: 1.6; color: #111;">${escapeHtml(textBody)}</pre>`;
+
 
   // Send via Resend REST API
   const resendResponse = await fetch("https://api.resend.com/emails", {
