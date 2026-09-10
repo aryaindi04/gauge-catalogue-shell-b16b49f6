@@ -1,44 +1,86 @@
-# Security investigation (diagnosis only — no changes made)
+# Read-only code audit — Gauge16 (no changes made)
 
-No code, SQL, RLS, secret, auth, or configuration change was made in this turn. Nothing was auto-fixed.
+No files were edited, no commands changed state, no database/secret/deploy actions were taken.
 
-## Evidence gathered
+## OVERALL CODE HEALTH
 
-Current scan result (just run): **1 active warning** — "Signed-In Users Can Execute SECURITY DEFINER Function". The "Unauthenticated enquiry-notification function" item did **not** reappear in this scan (it is a non-persisted advisory from the app-level scanner), but the underlying configuration it describes is real and is documented below.
+Reasonable and mostly coherent. Public pages read from the live database; there is no runtime fallback to mock data on any public page. The main issues are *layered leftovers*: four different ways to put products into the database, two parallel product-loading implementations, and one orphaned server-side email function that is no longer called by anything. None of these run simultaneously, so they are not currently corrupting behaviour — but they are exactly the kind of duplication that produced the earlier confusion.
 
-Relevant implementation:
+## DUPLICATE / CONFLICTING CODE FOUND
 
-- `supabase/config.toml` — `[functions.notify-new-enquiry] verify_jwt = false`, so the function accepts unauthenticated HTTP calls.
-- `supabase/functions/notify-new-enquiry/index.ts` — validates the body is JSON, requires `enquiryId` to match a 36-char UUID shape, looks the row up with the managed secret key, rejects anything whose `submitted_at` is older than 10 minutes (or more than 60s in the future), then posts a fixed-recipient email to Resend. It returns only `{ sent: true }` / `{ sent: false, reason }` — no enquiry content is ever returned to the caller.
-- `src/lib/enquiries.functions.ts` → `notifyNewEnquiry` (TanStack server fn, no auth middleware) invokes the Edge Function; called from `src/routes/request-a-quote.tsx:170` as a best-effort background call after the anonymous insert.
-- Database functions (`pg_proc`): `public.has_role(uuid, app_role)` — `SECURITY DEFINER`, owner `postgres`, EXECUTE granted to `authenticated` and `service_role` only (**anon is not granted**). `public.set_updated_at` is `SECURITY INVOKER` (not flagged).
-- RLS policies: `enquiries` — INSERT `to anon, authenticated` (`with check true`), SELECT/UPDATE `to authenticated` gated by `has_role(auth.uid(),'admin')`; no anon read/update/delete. `site_settings` — public SELECT, admin ALL via `has_role`. `user_roles` — SELECT own rows only.
+1. **Two product/category loading implementations** — VERIFIED.
+   - `src/data/catalogue-db.ts` (`fetchActiveProducts`, `fetchActiveCategories`) — used by `src/routes/index.tsx` and `src/routes/products.$slug.tsx`. Orders products by `name`, adds a hardcoded category display order, and resolves storage-path images to signed URLs.
+   - `src/routes/products.index.tsx` — its own inline `supabase.from("products").select("*")` plus local `mapProduct`/`mapCategory`. Orders by `created_at desc`, duplicates the same category order array, and does **not** signed-URL-resolve category images (`image_url ?? ""`).
+   - Runtime impact: real but cosmetic — product ordering on the catalogue page differs from the homepage, and a category image stored as a storage path renders empty there. Same row set either way.
+2. **Two search implementations** — VERIFIED, one is dead. `searchProducts()` in `src/data/catalogue.ts` (scores the hardcoded prototype array) and the inline scoring block in `src/routes/products.index.tsx`. Identical field weights. `searchProducts` has **zero importers**; only the inline one runs. Harmless but misleading.
+3. **Duplicate testimonial fetchers** — EVIDENCE. `fetchAllTestimonials`, `fetchActiveTestimonials`, `fetchFeaturedTestimonials` all exist in `catalogue-db.ts`; only `fetchAllTestimonials` is imported (by the homepage). Note the homepage therefore shows testimonials **regardless of the active flag** — that is a behaviour question, not a duplication bug.
+4. **Duplicate category display-order constant** — EVIDENCE, harmless. `CATEGORY_ORDER` in `catalogue-db.ts` and the identical `order` array in `products.index.tsx`.
+5. **Duplicate hardcoded category images** — EVIDENCE. `categoryImageBySlug` in `catalogue-db.ts` maps slugs to bundled images and silently substitutes them when the DB has no image. Only applies on the homepage/detail path, not the catalogue page.
 
-## Warning 1 — "Unauthenticated enquiry-notification function"
+## EMAIL NOTIFICATION PATH
 
-- **Why flagged:** `verify_jwt = false` makes the function a public endpoint; the scanner flags any unauthenticated function that touches data or an external provider.
-- **Real vulnerability?** Not a data-exposure vulnerability. It is intentional by architecture (anonymous visitors submit the quote form and must be able to trigger the notification), and it leaks nothing: no enquiry fields are returned, the recipient is server-side configuration, and lookup requires the exact enquiry UUID.
-- **Residual risk (low, real):** anyone holding a *recent* enquiry UUID could re-trigger a duplicate admin email within the 10-minute window — an email-noise/abuse vector, not a data breach. UUID guessing is not feasible.
-- **First security boundary:** the Edge Function's HTTP entry point (`verify_jwt = false`), backed immediately by the UUID-shape check and the 10-minute freshness gate. The database boundary (anon has INSERT-only on `enquiries`) is behind it and intact.
-- **Necessary to fix for production?** No. Optional hardening only.
-- **Smallest safe fix (if desired):** require a shared secret header inside the function and send it from the TanStack server function (which runs server-side, so the value never reaches the browser). This needs one new secret — explicitly out of scope unless you ask. A no-new-secret alternative is a small per-enquiry rate limit (one notification per enquiry id) inside the function.
+Protected baseline respected — nothing inspected here was modified.
 
-## Warning 2 — "Signed-In Users Can Execute SECURITY DEFINER Function"
+- **Active path (single, VERIFIED):** insert into `public.enquiries` → trigger `notify_new_enquiry` → `private.notify_new_enquiry()` (`supabase/migrations/20260908045836_*.sql`) → `net.http_post` → Edge Function `supabase/functions/notify-new-enquiry/index.ts` → Resend.
+- **Orphaned duplicate (VERIFIED):** `src/lib/enquiries.functions.ts` — `notifyNewEnquiry`, a TanStack server function with its own Resend call, its own subject/HTML template, its own `ENQUIRY_NOTIFICATION_FROM`/`_TO` env names, and a 5-minute freshness gate. **No file imports it** (`useServerFn` appears nowhere in `src/`). It is fully dead code, but it is a second, divergent email template and a second config contract for the same job.
+- **Conflicting configuration assumptions (VERIFIED):** the live Edge Function reads `RESEND_API_KEY`, `NOTIFY_EMAIL`, `SITE_URL` and hardcodes the sender `onboarding@resend.dev` (line 13). The dead server function reads `RESEND_API_KEY`, `ENQUIRY_NOTIFICATION_FROM`, `ENQUIRY_NOTIFICATION_TO` and falls back to `site_settings.email`. Two different recipient/sender resolution rules for one feature.
+- **Two migrations define `private.notify_new_enquiry()`** (`20260908045712` then `20260908045836`) — the later one wins; the earlier is superseded history. Expected, not a conflict.
+- **Silent-failure points (VERIFIED):**
+  - the trigger function wraps its HTTP call in `exception when others then raise warning` — a failure never blocks or surfaces on the insert (this is what masked the earlier `extensions.net` bug);
+  - `net.http_post` is fire-and-forget: a non-2xx Edge response is only visible in `net._http_response`, never in the app;
+  - the Edge Function returns 500 on a Resend error but nothing reads that response;
+  - the public form (`src/routes/request-a-quote.tsx`) shows "Thank you" purely on insert success — by design now, but it means the visitor-facing signal says nothing about email.
+  - Also: hardcoding `onboarding@resend.dev` is exactly the class of issue that can be "accepted by Resend" yet not delivered. Reported as-is; no change made.
 
-- **Why flagged:** the linter reports every `SECURITY DEFINER` function in the exposed `public` schema that `authenticated` can EXECUTE. Here that is `public.has_role`.
-- **Real vulnerability?** No — advisory, and the grant is required. Every admin RLS policy on `enquiries` and `site_settings` calls `has_role(auth.uid(), 'admin')`; RLS evaluates it as the calling role, so revoking EXECUTE from `authenticated` would break all admin reads/writes. The function is safe by construction: `STABLE`, `search_path = public`, only returns a boolean, and cannot be used to grant a role. `anon` already has no EXECUTE.
-- **First security boundary:** the `user_roles` table + `has_role` gate that separates admin from ordinary signed-in users. It is currently correct (`user_roles` is readable only for your own rows; role is not stored on any profile table).
-- **Necessary to fix?** No. The correct disposition is to mark this finding as intentional/ignored in the scanner, not to change SQL.
-- **Smallest safe fix:** none. Any "fix" (revoking EXECUTE or switching to SECURITY INVOKER) would break admin access.
+## PRODUCT / DATA PATH
 
-## Verification plan (for whenever a change is actually approved)
+- **Four separate definitions of the same 8 products** — VERIFIED:
+  1. `src/data/catalogue.ts` → `products` array (prototype/demo, exported but unused by routes) and `prototypeProducts` (8 entries, fixed UUIDs);
+  2. `supabase/migrations/20260909130000_seed_products.sql` — inserts the 8 by category **name**;
+  3. `supabase/migrations/20260910000000_reseed_products.sql` — re-inserts the same 8 UUIDs by category **slug** ("since the previous migration may not have been applied");
+  4. the admin **Seed Database** button, `handleSeed()` in `src/routes/_authenticated/admin.tsx:233`, which upserts `prototypeProducts` and hardcodes which four are featured.
+  This is the most likely explanation of past 8-product oddities: the same fixed UUIDs written by three mechanisms with different category lookups and different featured flags, plus `UPDATE ... SET active = false WHERE name = 'Test Product'` repeated in each.
+- **No runtime mock fallback on public product pages** — VERIFIED. On error, `products.index.tsx` shows an error message and an empty list; it never falls back to `catalogue.ts`. Good.
+- `handleSeed` also writes a hardcoded Instagram URL into `site_settings` with `.neq("company_name", "impossible")` — an all-rows update disguised as a filter. EVIDENCE; only reachable via the admin button.
+- Image paths in the seeds point at `/assets/products/*.jpg`; all 8 files exist in `public/assets/products/`. VERIFIED.
+- **Only genuine mock fallback still live:** `src/lib/site-settings-context.tsx` falls back to `siteSettings` hardcoded in `catalogue.ts` on any error or empty row — so wrong phone/WhatsApp/address could display silently instead of failing visibly. EVIDENCE.
 
-1. Re-read `pg_policies` and `pg_proc` ACLs before and after — diff must contain only the intended line.
-2. Anonymous insert into `enquiries` must still return 201; anonymous SELECT must still be denied (42501).
-3. Signed-in admin must still list enquiries and update status/notes.
-4. Notification path: call the Edge Function once with a genuinely fresh enquiry id and confirm `{"sent": true}` plus a Resend acceptance line in the function logs. If a shared secret were added, also confirm a call *without* the header returns 401 and the real form submission still succeeds.
-5. Re-run the security scan and confirm no new findings.
+## DEAD / OBSOLETE CODE
 
-## Statement
+- `src/lib/enquiries.functions.ts` — entire file, no importers. VERIFIED.
+- `src/data/catalogue.ts`: `products`, `categories`, `activeProducts`, `activeCategories`, `featuredProducts`, `getProductBySlug`, `getCategoryById`, `searchProducts` — no route imports them. Only `activeReels`, `siteSettings` and `prototypeProducts` are still used. VERIFIED.
+- `catalogue-db.ts`: `fetchFeaturedProducts`, `fetchActiveTestimonials`, `fetchFeaturedTestimonials` — unused. VERIFIED.
+- Duplicated image assets in both `src/assets/` and `public/assets/` (hero, reels, category images). EVIDENCE; harmless except bundle size.
+- `src/assets/cat-tableware.jpg`, `cat-buffet.jpg`, `cat-linen.jpg`, `cat-amenities.jpg` appear to be from the earlier category naming. UNKNOWN whether still referenced anywhere.
+- `supabase/migrations/20260909130000_seed_products.sql` is superseded by the 2026-09-10 reseed. EVIDENCE.
 
-No changes were made. No migration was run, no file edited, no secret created, no automatic fix applied. The enquiry submission path, `notify-new-enquiry`, Resend configuration, and secrets are untouched.
+## RISKS / INCONSISTENCIES
+
+- HIGH (process, not runtime): three seeding mechanisms sharing fixed product UUIDs — any future re-run can overwrite admin-edited product copy, images or featured flags.
+- MEDIUM: two product-loading paths drifting (ordering, signed image URLs) — the catalogue page will keep diverging from the homepage as one is edited.
+- MEDIUM: notification failures are invisible from the app by design; the only evidence channel is `net._http_response`.
+- MEDIUM: `verify_jwt = false` on the Edge Function in `supabase/config.toml` — previously reviewed and accepted; noted for completeness only.
+- LOW: hardcoded sender/recipient/site-URL assumptions live in the Edge Function while a second, contradictory set lives in the dead server function.
+- LOW: homepage testimonials ignore the `active` flag; the admin toggle therefore has no effect on the homepage.
+- LOW: `catch (err: any)` and `alert()` in the admin seed/CRUD paths.
+
+## WHAT IS CLEAN / WORKING
+
+- One and only one live enquiry-insert path: `createEnquiry` in `catalogue-db.ts`, called from `request-a-quote.tsx`. No duplicate.
+- One live notification path end-to-end; the direct client call was correctly removed and left no residue in the route.
+- No public page falls back to mock product/category data.
+- Search scoring (`src/lib/search.ts`) is a single, dependency-free module used by exactly one caller.
+- Auth structure is clean: single guard at `src/routes/_authenticated/route.tsx`, single admin route, no duplicate auth hooks.
+- Admin components (`product-image-manager`, `site-settings-manager`, `testimonial-manager`) each have exactly one implementation.
+- Types are centralised in `src/lib/types.ts`; no competing shape definitions.
+
+## RECOMMENDED NEXT ACTIONS
+
+Recommendations only — nothing was changed. In rough priority order:
+
+1. Retire the seeding duplication: keep the database as the single source of truth, and remove `prototypeProducts`, the admin "Seed Database" button, and the two seed migrations from future use (products already exist).
+2. Delete `src/lib/enquiries.functions.ts` so there is one and only one email implementation.
+3. Make `products.index.tsx` use `fetchActiveProducts`/`fetchActiveCategories` from `catalogue-db.ts` instead of its own inline queries, so ordering and image resolution match the rest of the site.
+4. Remove the unused exports from `catalogue.ts` and `catalogue-db.ts`.
+5. Decide deliberately whether homepage testimonials should honour the `active` flag.
+6. Keep the notification path untouched; if you ever want visibility, add monitoring around `net._http_response` rather than changing the working flow.
