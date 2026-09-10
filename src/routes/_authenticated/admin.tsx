@@ -13,7 +13,6 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { supabase } from "@/integrations/supabase/client";
-import { prototypeProducts } from "@/data/catalogue";
 import type { Tables } from "@/integrations/supabase/types";
 import {
   deleteProductImages,
@@ -229,44 +228,6 @@ function AdminPage() {
       }
     }
   }, [enquiryId, enquiriesLoading, enquiries, selectedEnquiry]);
-
-  async function handleSeed() {
-    if (!window.confirm("Seed prototype products to the live database? This will deactivate 'Test Product' and insert the 8 approved products.")) return;
-    setLoading(true);
-    
-    try {
-      // Deactivate Test Product
-      await supabase.from("products").update({ active: false }).eq("name", "Test Product");
-      
-      // Update Instagram URL
-      await supabase.from("site_settings").update({ instagram: "https://www.instagram.com/gauge16hotelwares?stkn=OTczM2E5ZWR6cjRo" }).neq("company_name", "impossible");
-
-      // Insert products
-      for (const p of prototypeProducts) {
-        const cat = categories.find(c => c.name.toLowerCase() === p.categoryName.toLowerCase());
-        if (!cat) continue;
-        
-        await supabase.from("products").upsert({
-          id: p.id,
-          slug: p.slug,
-          name: p.name,
-          category_id: cat.id,
-          short_description: p.shortDescription,
-          detailed_description: p.detailedDescription,
-          specifications: p.specifications,
-          images: p.images,
-          active: true,
-          featured: p.id === '9b1deb4d-3b7d-4bad-9bdd-2b0d7b3dcb6d' || p.id === '2b9d6bcd-bbfd-4b2d-9b5d-ab8dfbbd4bed' || p.id === '4b9d6bcd-bbfd-4b2d-9b5d-ab8dfbbd4bed' || p.id === '6b9d6bcd-bbfd-4b2d-9b5d-ab8dfbbd4bed',
-        });
-      }
-      
-      await loadData();
-      alert("Database seeded successfully!");
-    } catch (err: any) {
-      alert("Failed to seed: " + err.message);
-    }
-    setLoading(false);
-  }
 
   // ── Product CRUD helpers ──
 
@@ -484,6 +445,14 @@ function AdminPage() {
   async function deleteCategory(category: Category) {
     if (!window.confirm(`Delete category "${category.name}"? This cannot be undone.`)) return;
 
+    const inUseCount = products.filter((p) => p.category_id === category.id).length;
+    if (inUseCount > 0) {
+      setCatMessage(
+        `Cannot delete "${category.name}" because it is assigned to ${inUseCount} product(s). Please reassign or delete them first.`
+      );
+      return;
+    }
+
     const { error } = await supabase.from("categories").delete().eq("id", category.id);
     if (error) {
       setCatMessage(error.message);
@@ -687,9 +656,6 @@ function AdminPage() {
                     </div>
                     {!showForm && (
                       <div className="flex flex-col gap-2 sm:flex-row w-full sm:w-auto">
-                        <Button type="button" variant="secondary" onClick={handleSeed} className="w-full sm:w-auto">
-                          Seed Database
-                        </Button>
                         <Button type="button" onClick={openNewProduct} className="w-full sm:w-auto">
                           Add product
                         </Button>
