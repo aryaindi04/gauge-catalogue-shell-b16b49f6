@@ -95,7 +95,6 @@ export function TestimonialManager() {
       testimonial: form.testimonial.trim(),
       rating: form.rating,
       featured: true,
-      active: true,
       updated_at: new Date().toISOString(),
     };
 

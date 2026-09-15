@@ -13,7 +13,7 @@ import type { Category, Product, SiteSettings, Testimonial } from "@/lib/types";
 export async function fetchAllTestimonials(): Promise<Testimonial[]> {
   const { data, error } = await supabase
     .from("testimonials")
-    .select("id, customer_name, business_name, testimonial, rating, featured, active")
+    .select("id, customer_name, business_name, testimonial, rating, featured")
     .order("created_at", { ascending: false });
 
   if (error) throw error;
@@ -25,7 +25,6 @@ export async function fetchAllTestimonials(): Promise<Testimonial[]> {
     testimonial: row.testimonial,
     ...(row.rating != null ? { rating: row.rating } : {}),
     featured: row.featured,
-    active: row.active,
   }));
 }
 
@@ -148,47 +147,6 @@ export async function fetchProductBySlug(slug: string): Promise<Product | undefi
   };
 }
 
-export async function fetchActiveTestimonials(): Promise<Testimonial[]> {
-  const { data, error } = await supabase
-    .from("testimonials")
-    .select("id, customer_name, business_name, testimonial, rating, featured, active")
-    .eq("active", true)
-    .order("featured", { ascending: false })
-    .order("created_at", { ascending: false });
-
-  if (error) throw error;
-
-  return (data ?? []).map((row) => ({
-    id: row.id,
-    customerName: row.customer_name,
-    ...(row.business_name ? { businessName: row.business_name } : {}),
-    testimonial: row.testimonial,
-    ...(row.rating != null ? { rating: row.rating } : {}),
-    featured: row.featured,
-    active: row.active,
-  }));
-}
-
-export async function fetchFeaturedTestimonials(): Promise<Testimonial[]> {
-  const { data, error } = await supabase
-    .from("testimonials")
-    .select("id, customer_name, business_name, testimonial, rating, featured, active")
-    .eq("active", true)
-    .eq("featured", true)
-    .order("created_at", { ascending: false });
-
-  if (error) throw error;
-
-  return (data ?? []).map((row) => ({
-    id: row.id,
-    customerName: row.customer_name,
-    ...(row.business_name ? { businessName: row.business_name } : {}),
-    testimonial: row.testimonial,
-    ...(row.rating != null ? { rating: row.rating } : {}),
-    featured: row.featured,
-    active: row.active,
-  }));
-}
 
 export async function fetchSiteSettings(): Promise<SiteSettings | undefined> {
   const { data, error } = await supabase

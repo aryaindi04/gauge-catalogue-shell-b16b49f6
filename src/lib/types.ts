@@ -34,7 +34,6 @@ export interface Testimonial {
   testimonial: string;
   rating?: number;
   featured: boolean;
-  active: boolean;
 }
 
 /** A curated Instagram Reel/video card shown on the homepage. */

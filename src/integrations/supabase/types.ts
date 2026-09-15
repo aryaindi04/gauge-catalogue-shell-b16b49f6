@@ -200,7 +200,6 @@ export type Database = {
       }
       testimonials: {
         Row: {
-          active: boolean
           business_name: string | null
           created_at: string
           customer_name: string
@@ -211,7 +210,6 @@ export type Database = {
           updated_at: string
         }
         Insert: {
-          active?: boolean
           business_name?: string | null
           created_at?: string
           customer_name: string
@@ -222,7 +220,6 @@ export type Database = {
           updated_at?: string
         }
         Update: {
-          active?: boolean
           business_name?: string | null
           created_at?: string
           customer_name?: string
