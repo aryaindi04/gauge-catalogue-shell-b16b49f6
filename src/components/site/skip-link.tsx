@@ -9,7 +9,7 @@ export function SkipLink() {
   return (
     <a
       href="#main-content"
-      className="fixed left-4 top-4 z-[70] -translate-y-[150%] rounded-md border border-border bg-background px-4 py-2 text-sm font-semibold text-foreground shadow-lg transition-transform focus:translate-y-0 focus-visible:translate-y-0 focus:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+      className="fixed left-4 top-0 z-50 -translate-y-full rounded-md border border-border bg-background px-4 py-2 text-sm font-semibold text-foreground shadow-lg transition-all focus:top-4 focus:translate-y-0 focus:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-background"
     >
       Skip to main content
     </a>
