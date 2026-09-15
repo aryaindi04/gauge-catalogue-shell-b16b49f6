@@ -13,6 +13,7 @@ import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 import { SiteHeader } from "@/components/site/site-header";
 import { SiteFooter } from "@/components/site/site-footer";
+import { SkipLink } from "@/components/site/skip-link";
 import { Toaster } from "@/components/ui/sonner";
 import { SiteSettingsProvider } from "@/lib/site-settings-context";
 import { GlobalErrorBoundary } from "@/components/global-error-boundary";
@@ -133,9 +134,10 @@ function RootComponent() {
       <SiteSettingsProvider>
         <GlobalErrorBoundary>
           <RouteProgress />
+          <SkipLink />
           <div className="flex min-h-screen flex-col">
             <SiteHeader />
-            <main className="flex-1">
+            <main id="main-content" tabIndex={-1} className="flex-1 outline-none">
               {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
               <Outlet />
             </main>
