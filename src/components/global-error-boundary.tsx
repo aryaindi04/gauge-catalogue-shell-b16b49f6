@@ -8,7 +8,7 @@ interface Props {
 
 interface State {
   hasError: boolean;
-  error?: Error;
+  error: Error | undefined;
 }
 
 /**
@@ -19,21 +19,21 @@ interface State {
 export class GlobalErrorBoundary extends Component<Props, State> {
   constructor(props: Props) {
     super(props);
-    this.state = { hasError: false };
+    this.state = { hasError: false, error: undefined };
   }
 
   static getDerivedStateFromError(error: Error): State {
     return { hasError: true, error };
   }
 
-  componentDidCatch(error: Error, info: ErrorInfo) {
+  override componentDidCatch(error: Error, info: ErrorInfo) {
     reportLovableError(error, {
       boundary: "global_error_boundary",
       componentStack: info.componentStack,
     });
   }
 
-  render() {
+  override render() {
     if (this.state.hasError) {
       return <ErrorFallback error={this.state.error} />;
     }
@@ -41,16 +41,7 @@ export class GlobalErrorBoundary extends Component<Props, State> {
   }
 }
 
-function ErrorFallback({ error }: { error?: Error }) {
-  const handleReload = () => {
-    window.location.reload();
-  };
-
-  const handleTryAgain = () => {
-    // Clear the boundary state first so React can attempt to re-render.
-    window.location.reload();
-  };
-
+function ErrorFallback({ error }: { error: Error | undefined }) {
   return (
     <div className="flex min-h-screen flex-col items-center justify-center bg-background px-5 py-12 text-center">
       <div className="container-page max-w-xl rounded-xl border border-border bg-card p-8 shadow-card sm:p-10">
@@ -69,7 +60,7 @@ function ErrorFallback({ error }: { error?: Error }) {
         )}
         <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
           <button
-            onClick={handleReload}
+            onClick={() => window.location.reload()}
             className="inline-flex items-center justify-center rounded-md bg-primary px-5 py-2.5 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary/90"
           >
             Reload page
