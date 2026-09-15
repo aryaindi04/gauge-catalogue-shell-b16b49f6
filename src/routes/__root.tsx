@@ -16,6 +16,7 @@ import { SiteFooter } from "@/components/site/site-footer";
 import { Toaster } from "@/components/ui/sonner";
 import { SiteSettingsProvider } from "@/lib/site-settings-context";
 import { GlobalErrorBoundary } from "@/components/global-error-boundary";
+import { RouteProgress } from "@/components/site/route-progress";
 
 
 function NotFoundComponent() {
@@ -131,6 +132,7 @@ function RootComponent() {
     <QueryClientProvider client={queryClient}>
       <SiteSettingsProvider>
         <GlobalErrorBoundary>
+          <RouteProgress />
           <div className="flex min-h-screen flex-col">
             <SiteHeader />
             <main className="flex-1">
