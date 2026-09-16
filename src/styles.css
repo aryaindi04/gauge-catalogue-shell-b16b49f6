@@ -53,35 +53,35 @@
 
 :root {
   --radius: 0.5rem;
-  --background: oklch(0.99 0.004 90);
-  --foreground: oklch(0.24 0.025 240);
-  --surface: oklch(0.965 0.008 85);
-  --surface-foreground: oklch(0.24 0.025 240);
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.24 0.025 240);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.24 0.025 240);
-  --primary: oklch(0.32 0.055 236);
-  --primary-foreground: oklch(0.98 0.005 90);
-  --secondary: oklch(0.945 0.009 240);
-  --secondary-foreground: oklch(0.3 0.04 238);
-  --muted: oklch(0.955 0.006 240);
-  --muted-foreground: oklch(0.5 0.02 240);
-  --accent: oklch(0.68 0.104 74);
-  --accent-foreground: oklch(0.22 0.03 240);
+  --background: #fff8e0;
+  --foreground: #000814;
+  --surface: #fbf1d2;
+  --surface-foreground: #000814;
+  --card: #fffdf3;
+  --card-foreground: #000814;
+  --popover: #fffdf3;
+  --popover-foreground: #000814;
+  --primary: #000814;
+  --primary-foreground: #fff8e0;
+  --secondary: #f6ecca;
+  --secondary-foreground: #000814;
+  --muted: #f6ecca;
+  --muted-foreground: #5a5647;
+  --accent: #ffc300;
+  --accent-foreground: #000814;
   --destructive: oklch(0.55 0.2 27);
-  --destructive-foreground: oklch(0.98 0.005 90);
-  --border: oklch(0.9 0.01 240);
-  --input: oklch(0.9 0.01 240);
-  --ring: oklch(0.32 0.055 236);
-  --sidebar: oklch(0.98 0.005 90);
-  --sidebar-foreground: oklch(0.24 0.025 240);
-  --sidebar-primary: oklch(0.32 0.055 236);
-  --sidebar-primary-foreground: oklch(0.98 0.005 90);
-  --sidebar-accent: oklch(0.955 0.006 240);
-  --sidebar-accent-foreground: oklch(0.3 0.04 238);
-  --sidebar-border: oklch(0.9 0.01 240);
-  --sidebar-ring: oklch(0.32 0.055 236);
+  --destructive-foreground: #fff8e0;
+  --border: #e7dcb6;
+  --input: #e7dcb6;
+  --ring: #000814;
+  --sidebar: #fff8e0;
+  --sidebar-foreground: #000814;
+  --sidebar-primary: #000814;
+  --sidebar-primary-foreground: #fff8e0;
+  --sidebar-accent: #f6ecca;
+  --sidebar-accent-foreground: #000814;
+  --sidebar-border: #e7dcb6;
+  --sidebar-ring: #000814;
 }
 
 .dark {
