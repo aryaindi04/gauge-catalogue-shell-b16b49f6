@@ -4,7 +4,6 @@ import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { useSiteSettings } from "@/lib/site-settings-context";
-import logoAsset from "@/assets/gauge16-logo.png.asset.json";
 
 const navItems = [
   { to: "/", label: "Home" },
@@ -19,7 +18,7 @@ function Wordmark() {
   return (
     <Link to="/" className="flex min-w-0 items-center" aria-label={siteSettings.companyName}>
       <img
-        src={logoAsset.url}
+        src="/gauge16-logo.png"
         alt={siteSettings.companyName}
         className="h-9 w-auto max-w-[190px] object-contain sm:h-10 sm:max-w-[230px]"
       />

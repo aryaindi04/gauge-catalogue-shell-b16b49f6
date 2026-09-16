@@ -53,32 +53,32 @@
 
 :root {
   --radius: 0.5rem;
-  --background: #fff8e0;
+  --background: #ffffff;
   --foreground: #000814;
   --surface: #000814;
-  --surface-foreground: #fff8e0;
-  --card: #fff8e0;
+  --surface-foreground: #ffffff;
+  --card: #ffffff;
   --card-foreground: #000814;
-  --popover: #fff8e0;
+  --popover: #ffffff;
   --popover-foreground: #000814;
   --primary: #ffc300;
   --primary-foreground: #000814;
-  --secondary: #fff8e0;
+  --secondary: #ffffff;
   --secondary-foreground: #000814;
-  --muted: #fff8e0;
+  --muted: #ffffff;
   --muted-foreground: #000814;
   --accent: #ffc300;
   --accent-foreground: #000814;
   --destructive: #000814;
-  --destructive-foreground: #fff8e0;
+  --destructive-foreground: #ffffff;
   --border: #00081426;
   --input: #00081426;
   --ring: #ffc300;
-  --sidebar: #fff8e0;
+  --sidebar: #ffffff;
   --sidebar-foreground: #000814;
   --sidebar-primary: #ffc300;
   --sidebar-primary-foreground: #000814;
-  --sidebar-accent: #fff8e0;
+  --sidebar-accent: #ffffff;
   --sidebar-accent-foreground: #000814;
   --sidebar-border: #00081426;
   --sidebar-ring: #ffc300;
@@ -86,33 +86,33 @@
 
 .dark {
   --background: #000814;
-  --foreground: #fff8e0;
+  --foreground: #ffffff;
   --surface: #000814;
-  --surface-foreground: #fff8e0;
-  --card: #fff8e0;
+  --surface-foreground: #ffffff;
+  --card: #ffffff;
   --card-foreground: #000814;
-  --popover: #fff8e0;
+  --popover: #ffffff;
   --popover-foreground: #000814;
   --primary: #ffc300;
   --primary-foreground: #000814;
-  --secondary: #fff8e0;
+  --secondary: #ffffff;
   --secondary-foreground: #000814;
   --muted: #000814;
-  --muted-foreground: #fff8e0;
+  --muted-foreground: #ffffff;
   --accent: #ffc300;
   --accent-foreground: #000814;
   --destructive: #ffc300;
   --destructive-foreground: #000814;
-  --border: #fff8e026;
-  --input: #fff8e026;
+  --border: #ffffff26;
+  --input: #ffffff26;
   --ring: #ffc300;
   --sidebar: #000814;
-  --sidebar-foreground: #fff8e0;
+  --sidebar-foreground: #ffffff;
   --sidebar-primary: #ffc300;
   --sidebar-primary-foreground: #000814;
   --sidebar-accent: #000814;
-  --sidebar-accent-foreground: #fff8e0;
-  --sidebar-border: #fff8e026;
+  --sidebar-accent-foreground: #ffffff;
+  --sidebar-border: #ffffff26;
   --sidebar-ring: #ffc300;
 }
 
@@ -128,21 +128,8 @@
     -webkit-font-smoothing: antialiased;
   }
 
-  .bg-surface {
-    color: var(--color-surface-foreground);
-  }
-
   .bg-card {
     color: var(--color-card-foreground);
-  }
-
-  .bg-surface .text-muted-foreground,
-  .bg-surface .eyebrow {
-    color: var(--color-surface-foreground);
-  }
-
-  .bg-surface .bg-card .text-muted-foreground {
-    color: var(--color-muted-foreground);
   }
 
   h1,
@@ -152,6 +139,33 @@
     font-family: var(--font-display);
     letter-spacing: -0.015em;
   }
+}
+
+/*
+ * Surface-context overrides.
+ * These MUST live outside @layer so they beat Tailwind utility-layer classes
+ * such as `text-muted-foreground` and `hover:text-foreground` that would
+ * otherwise resolve to navy (#000814) — invisible on the navy bg-surface.
+ */
+.bg-surface {
+  color: var(--color-surface-foreground);
+}
+
+.bg-surface .text-muted-foreground,
+.bg-surface .eyebrow {
+  color: var(--color-surface-foreground);
+}
+
+.bg-surface .hover\:text-foreground:hover {
+  color: var(--color-surface-foreground);
+}
+
+.bg-surface .bg-card .text-muted-foreground {
+  color: var(--color-muted-foreground);
+}
+
+.bg-surface .bg-card .hover\:text-foreground:hover {
+  color: var(--color-foreground);
 }
 
 /* Layout container used across all public pages. */
