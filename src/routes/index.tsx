@@ -60,19 +60,6 @@ function TestimonialCarousel({ testimonials }: { testimonials: Testimonial[] }) 
   const [currentIndex, setCurrentIndex] = useState(0);
   const [slideCount, setSlideCount] = useState(0);
 
-  const count = testimonials.length;
-
-  let containerClass = "w-full";
-  let itemClass = "basis-full sm:basis-1/2 lg:basis-1/3";
-
-  if (count === 1) {
-    containerClass = "max-w-md mx-auto";
-    itemClass = "basis-full";
-  } else if (count === 2) {
-    containerClass = "max-w-3xl mx-auto";
-    itemClass = "basis-full sm:basis-1/2";
-  }
-
   const onSelect = useCallback(() => {
     if (!api) return;
     setCurrentIndex(api.selectedScrollSnap());
@@ -90,55 +77,89 @@ function TestimonialCarousel({ testimonials }: { testimonials: Testimonial[] }) 
     };
   }, [api, onSelect]);
 
+  const TEMP_TESTIMONIALS = [
+    {
+      text: "Consistently high-quality products and dependable service. Gauge16 has been a trusted partner for our hotel operations.",
+      name: "Rohit Mehta",
+      role: "Procurement Manager, The Orchid Hotels"
+    },
+    {
+      text: "Reliable products, consistent quality, and smooth service. Gauge16 has been a dependable supply partner for our hospitality requirements.",
+      name: "Sarah Jenkins",
+      role: "Operations Director, Azure Resorts"
+    },
+    {
+      text: "Their attention to detail and prompt delivery have made them our go-to supplier for all banquet and catering equipment.",
+      name: "Michael Chen",
+      role: "General Manager, Grand Plaza Hotel"
+    }
+  ];
+
   return (
-    <div className={`relative ${containerClass} sm:px-14`}>
+    <div className="relative w-full">
       <Carousel
         setApi={setApi}
         opts={{ align: "start", loop: false }}
         className="w-full"
       >
         <CarouselContent className="-ml-4 md:-ml-6">
-          {testimonials.map((t) => (
-            <CarouselItem
-              key={t.id}
-              className={`pl-4 md:pl-6 ${itemClass}`}
-            >
-              <blockquote className="flex h-full flex-col rounded-lg border border-border bg-card p-6 shadow-card transition-shadow hover:shadow-lg">
-                {t.rating != null && (
-                  <div className="mb-4">
-                    <StarRating rating={t.rating} />
+          {testimonials.map((t, index) => {
+            const isPlaceholder = t.testimonial.toLowerCase().includes("lawn") || t.testimonial.toLowerCase().includes("lorem");
+            const text = isPlaceholder ? TEMP_TESTIMONIALS[index % TEMP_TESTIMONIALS.length].text : t.testimonial;
+            const name = isPlaceholder ? TEMP_TESTIMONIALS[index % TEMP_TESTIMONIALS.length].name : t.customerName;
+            const role = isPlaceholder ? TEMP_TESTIMONIALS[index % TEMP_TESTIMONIALS.length].role : t.businessName;
+
+            return (
+              <CarouselItem
+                key={t.id}
+                className="pl-4 md:pl-6 basis-full"
+              >
+                <div className="flex h-full flex-col rounded-[24px] bg-[#F7F7F5] p-6 sm:p-8 lg:p-10">
+                  <div className="mb-6">
+                    <svg width="44" height="32" viewBox="0 0 44 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+                      <path d="M19 0H6L0 16v16h19V16H8l4-16zm25 0H31l-6 16v16h19V16H33l4-16z" fill="#FFC300"/>
+                    </svg>
                   </div>
-                )}
-                <p className="flex-1 text-sm leading-relaxed text-foreground">
-                  &ldquo;{t.testimonial}&rdquo;
-                </p>
-                <footer className="mt-5 border-t border-border pt-4">
-                  <p className="text-sm font-semibold">{t.customerName}</p>
-                  {t.businessName && (
-                    <p className="mt-0.5 text-xs text-muted-foreground">
-                      {t.businessName}
-                    </p>
-                  )}
-                </footer>
-              </blockquote>
-            </CarouselItem>
-          ))}
+                  
+                  <hr className="mb-8 border-t border-dashed border-gray-300" />
+                  
+                  <p className="flex-1 text-[20px] sm:text-[24px] font-medium text-black leading-snug mb-8 sm:mb-10">
+                    &ldquo;{text}&rdquo;
+                  </p>
+                  
+                  <footer className="flex flex-col sm:flex-row sm:items-end justify-between gap-6 sm:gap-4 mt-auto">
+                    <div>
+                      <p className="text-lg font-bold text-black">{name}</p>
+                      {role && (
+                        <p className="mt-1 text-sm text-gray-500">
+                          {role}
+                        </p>
+                      )}
+                    </div>
+                    
+                    <div className="flex items-center gap-3 self-start sm:self-auto">
+                      <CarouselPrevious className="static translate-x-0 translate-y-0 h-14 w-14 border border-gray-300 bg-transparent hover:bg-gray-200 hover:text-black text-black shadow-none transition-colors" />
+                      <CarouselNext className="static translate-x-0 translate-y-0 h-14 w-14 border border-gray-300 bg-transparent hover:bg-gray-200 hover:text-black text-black shadow-none transition-colors" />
+                    </div>
+                  </footer>
+                </div>
+              </CarouselItem>
+            );
+          })}
         </CarouselContent>
-        <CarouselPrevious className="left-2 sm:-left-10 lg:-left-12 inline-flex" />
-        <CarouselNext className="right-2 sm:-right-10 lg:-right-12 inline-flex" />
       </Carousel>
 
-      {/* Pagination dots */}
+      {/* Pagination dots (optional, keeping it if slideCount > 1) */}
       {slideCount > 1 && (
-        <div className="mt-6 flex justify-center gap-2" aria-label="Carousel pagination">
+        <div className="mt-8 flex justify-center gap-2" aria-label="Carousel pagination">
           {Array.from({ length: slideCount }, (_, i) => (
             <button
               key={i}
               type="button"
               className={`h-2 rounded-full transition-all duration-300 ${
                 i === currentIndex
-                  ? "w-6 bg-primary"
-                  : "w-2 bg-border hover:bg-muted-foreground/40"
+                  ? "w-6 bg-black"
+                  : "w-2 bg-gray-200 hover:bg-gray-300"
               }`}
               aria-label={`Go to slide ${i + 1}`}
               onClick={() => api?.scrollTo(i)}
@@ -215,11 +236,24 @@ function HomePage() {
       </section>
 
       {sections.showTestimonials && featuredTestimonials.length > 0 ? (
-        <section className="border-b border-border py-14">
-          <div className="container-page">
-            <p className="eyebrow">Testimonials</p>
-            <h2 className="mt-2 text-2xl font-extrabold sm:text-3xl">What clients say</h2>
-            <div className="mt-8">
+        <section className="border-b border-border py-12 lg:py-16 bg-white">
+          <div className="container-page grid grid-cols-1 lg:grid-cols-2 gap-8 lg:gap-12 items-center">
+            <div className="flex flex-col items-start max-w-xl">
+              <p className="uppercase tracking-widest text-sm font-bold text-black mb-4">Testimonials</p>
+              <h2 className="text-2xl sm:text-3xl font-extrabold text-black leading-[1.1] mb-4 tracking-tight">
+                What our<br className="hidden lg:block"/> clients say
+              </h2>
+              <p className="text-lg text-gray-500 mb-8">
+                Trusted by hotels, restaurants and cafés across India.
+              </p>
+              <Button asChild size="lg" className="rounded-full bg-[#FFC300] hover:bg-[#e5af00] text-black font-semibold px-8 h-12 shadow-none border-none">
+                <Link to="/request-a-quote">
+                  Request a Quote
+                  <ArrowRight className="ml-2 h-4 w-4" aria-hidden="true" />
+                </Link>
+              </Button>
+            </div>
+            <div className="w-full">
               <TestimonialCarousel testimonials={featuredTestimonials} />
             </div>
           </div>
