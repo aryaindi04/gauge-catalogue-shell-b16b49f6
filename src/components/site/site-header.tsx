@@ -16,18 +16,12 @@ function Wordmark() {
   const siteSettings = useSiteSettings();
 
   return (
-    <Link to="/" className="flex min-w-0 items-center gap-2.5" aria-label={siteSettings.companyName}>
-      <span className="grid h-9 w-9 shrink-0 place-items-center rounded-md bg-primary font-display text-sm font-extrabold text-primary-foreground">
-        G16
-      </span>
-      <span className="min-w-0">
-        <span className="block truncate font-display text-base font-extrabold leading-tight">
-          Gauge16
-        </span>
-        <span className="block truncate text-[0.7rem] uppercase tracking-[0.16em] text-muted-foreground">
-          Hotelwares
-        </span>
-      </span>
+    <Link to="/" className="flex min-w-0 items-center" aria-label={siteSettings.companyName}>
+      <img
+        src={logoAsset.url}
+        alt={siteSettings.companyName}
+        className="h-9 w-auto max-w-[190px] object-contain sm:h-10 sm:max-w-[230px]"
+      />
     </Link>
   );
 }
