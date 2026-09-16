@@ -132,9 +132,17 @@
     color: var(--color-surface-foreground);
   }
 
+  .bg-card {
+    color: var(--color-card-foreground);
+  }
+
   .bg-surface .text-muted-foreground,
   .bg-surface .eyebrow {
     color: var(--color-surface-foreground);
+  }
+
+  .bg-surface .bg-card .text-muted-foreground {
+    color: var(--color-muted-foreground);
   }
 
   h1,
