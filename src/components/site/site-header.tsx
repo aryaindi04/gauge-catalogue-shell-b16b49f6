@@ -4,6 +4,7 @@ import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { useSiteSettings } from "@/lib/site-settings-context";
+import logoAsset from "@/assets/gauge16-logo.png.asset.json";
 
 const navItems = [
   { to: "/", label: "Home" },
