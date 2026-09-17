@@ -76,25 +76,6 @@ function TestimonialCarousel({ testimonials }: { testimonials: Testimonial[] }) 
       api.off("reInit", onSelect);
     };
   }, [api, onSelect]);
-
-  const TEMP_TESTIMONIALS = [
-    {
-      text: "Consistently high-quality products and dependable service. Gauge16 has been a trusted partner for our hotel operations.",
-      name: "Rohit Mehta",
-      role: "Procurement Manager, The Orchid Hotels"
-    },
-    {
-      text: "Reliable products, consistent quality, and smooth service. Gauge16 has been a dependable supply partner for our hospitality requirements.",
-      name: "Sarah Jenkins",
-      role: "Operations Director, Azure Resorts"
-    },
-    {
-      text: "Their attention to detail and prompt delivery have made them our go-to supplier for all banquet and catering equipment.",
-      name: "Michael Chen",
-      role: "General Manager, Grand Plaza Hotel"
-    }
-  ];
-
   return (
     <div className="relative w-full">
       <Carousel
@@ -103,11 +84,10 @@ function TestimonialCarousel({ testimonials }: { testimonials: Testimonial[] }) 
         className="w-full"
       >
         <CarouselContent className="-ml-4 md:-ml-6">
-          {testimonials.map((t, index) => {
-            const isPlaceholder = t.testimonial.toLowerCase().includes("lawn") || t.testimonial.toLowerCase().includes("lorem");
-            const text = isPlaceholder ? TEMP_TESTIMONIALS[index % TEMP_TESTIMONIALS.length].text : t.testimonial;
-            const name = isPlaceholder ? TEMP_TESTIMONIALS[index % TEMP_TESTIMONIALS.length].name : t.customerName;
-            const role = isPlaceholder ? TEMP_TESTIMONIALS[index % TEMP_TESTIMONIALS.length].role : t.businessName;
+          {testimonials.map((t) => {
+            const text = t.testimonial;
+            const name = t.customerName;
+            const role = t.businessName;
 
             return (
               <CarouselItem
@@ -346,7 +326,7 @@ function HomePage() {
               {homepage.heroSubtitle}
             </p>
             <div className="flex flex-wrap justify-start gap-[14px]">
-              <Button asChild className="h-auto rounded-[10px] px-[26px] py-[15px]">
+              <Button asChild className="h-auto rounded-[10px] px-[26px] py-[15px] hover:bg-[#000814] hover:text-white transition-all duration-300">
                 <Link to="/products">
                   Browse products
                   <ArrowRight className="ml-2 h-4 w-4" aria-hidden="true" />
