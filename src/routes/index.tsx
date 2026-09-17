@@ -127,8 +127,8 @@ function TestimonialCarousel({ testimonials }: { testimonials: Testimonial[] }) 
                     &ldquo;{text}&rdquo;
                   </p>
                   
-                  <footer className="mt-auto flex flex-col sm:flex-row sm:items-end justify-between gap-5 sm:gap-4">
-                    <div>
+                  <footer className="mt-auto flex flex-row items-center sm:items-end justify-between gap-4">
+                    <div className="min-w-0 pr-2">
                       <p className="text-base font-bold text-black">{name}</p>
                       {role && (
                         <p className="mt-1 text-xs text-gray-500">
@@ -137,7 +137,7 @@ function TestimonialCarousel({ testimonials }: { testimonials: Testimonial[] }) 
                       )}
                     </div>
                     
-                    <div className="flex shrink-0 items-center gap-2 self-start sm:self-auto">
+                    <div className="flex shrink-0 items-center gap-2">
                       <CarouselPrevious className="static translate-x-0 translate-y-0 h-11 w-11 border border-gray-300 bg-transparent hover:bg-gray-200 hover:text-black text-black shadow-none transition-colors" />
                       <CarouselNext className="static translate-x-0 translate-y-0 h-11 w-11 border border-gray-300 bg-transparent hover:bg-gray-200 hover:text-black text-black shadow-none transition-colors" />
                     </div>
