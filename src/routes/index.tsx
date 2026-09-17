@@ -229,8 +229,8 @@ function HeroCategoryCarousel({ categories }: { categories: Category[] }) {
   if (categories.length === 0) return null;
 
   return (
-    <div className="w-full mt-16 lg:mt-24 overflow-hidden mb-12">
-      <div className="relative w-full h-[320px] md:h-[420px] lg:h-[520px] mx-auto max-w-[1400px]" style={{ perspective: "1200px" }}>
+    <div className="w-full mt-10 lg:mt-0 overflow-hidden lg:pb-0">
+      <div className="relative w-full h-[280px] md:h-[380px] lg:h-[420px] mx-auto max-w-[1400px]" style={{ perspective: "1200px" }}>
         
         {/* Navigation Arrows */}
         <div className="absolute top-1/2 -translate-y-1/2 left-1/2 -translate-x-1/2 w-full max-w-[280px] md:max-w-[380px] lg:max-w-[520px] flex justify-between z-[60] pointer-events-none px-2">
@@ -252,7 +252,7 @@ function HeroCategoryCarousel({ categories }: { categories: Category[] }) {
             return (
               <div
                 key={`${category.id}-${index}`}
-                className={`absolute top-1/2 -translate-y-1/2 left-1/2 w-[240px] md:w-[320px] lg:w-[400px] h-[300px] md:h-[380px] lg:h-[480px] will-change-transform ${!isActive ? 'cursor-pointer' : ''}`}
+                className={`absolute top-1/2 -translate-y-1/2 left-1/2 w-[220px] md:w-[280px] lg:w-[320px] h-[264px] md:h-[336px] lg:h-[384px] will-change-transform ${!isActive ? 'cursor-pointer' : ''}`}
                 style={{
                   ...getCardStyle(index),
                   transformOrigin: "center center",
@@ -267,20 +267,20 @@ function HeroCategoryCarousel({ categories }: { categories: Category[] }) {
                 <div className={`w-full h-full rounded-[16px] lg:rounded-[24px] bg-white overflow-hidden transition-all duration-700 flex flex-col ${isActive ? 'shadow-[0_20px_50px_-12px_rgba(0,0,0,0.15)] ring-1 ring-black/5' : 'shadow-lg opacity-80'}`}>
                   {isActive ? (
                     <Link to="/products" search={{ category: category.slug }} className="block w-full h-full relative group">
-                      <div className="absolute inset-x-1.5 lg:inset-x-2.5 top-1.5 lg:top-2.5 bottom-[75px] lg:bottom-[100px] rounded-[12px] lg:rounded-[16px] overflow-hidden bg-[#f9f9f9]">
+                      <div className="absolute inset-x-1.5 lg:inset-x-2.5 top-1.5 lg:top-2.5 bottom-[64px] lg:bottom-[80px] rounded-[12px] lg:rounded-[16px] overflow-hidden bg-[#f9f9f9]">
                         <img src={category.image} alt={category.name} className="w-full h-full object-contain mix-blend-multiply transition-transform duration-700 group-hover:scale-105 p-6" />
                       </div>
-                      <div className="absolute bottom-0 inset-x-0 h-[75px] lg:h-[100px] px-4 flex flex-col justify-center items-center text-center">
+                      <div className="absolute bottom-0 inset-x-0 h-[64px] lg:h-[80px] px-4 flex flex-col justify-center items-center text-center">
                         <h3 className="text-base lg:text-xl font-extrabold text-[#000814] truncate w-full">{category.name}</h3>
                         <p className="text-[11px] lg:text-sm text-[#000814]/40 font-bold mt-0.5 lg:mt-1 uppercase tracking-widest">Explore</p>
                       </div>
                     </Link>
                   ) : (
                     <div className="block w-full h-full relative">
-                      <div className="absolute inset-x-1.5 lg:inset-x-2.5 top-1.5 lg:top-2.5 bottom-[75px] lg:bottom-[100px] rounded-[12px] lg:rounded-[16px] overflow-hidden bg-[#f9f9f9]">
+                      <div className="absolute inset-x-1.5 lg:inset-x-2.5 top-1.5 lg:top-2.5 bottom-[64px] lg:bottom-[80px] rounded-[12px] lg:rounded-[16px] overflow-hidden bg-[#f9f9f9]">
                         <img src={category.image} alt={category.name} className="w-full h-full object-contain mix-blend-multiply p-6" />
                       </div>
-                      <div className="absolute bottom-0 inset-x-0 h-[75px] lg:h-[100px] px-4 flex flex-col justify-center items-center text-center">
+                      <div className="absolute bottom-0 inset-x-0 h-[64px] lg:h-[80px] px-4 flex flex-col justify-center items-center text-center">
                         <h3 className="text-base lg:text-xl font-extrabold text-[#000814] truncate w-full">{category.name}</h3>
                         <p className="text-[11px] lg:text-sm text-[#000814]/40 font-bold mt-0.5 lg:mt-1 uppercase tracking-widest">Explore</p>
                       </div>
@@ -326,13 +326,16 @@ function HomePage() {
 
   return (
     <>
-      <section className="border-b border-border bg-[#FFF8E0] overflow-hidden">
-        <div className="mx-auto flex w-full max-w-[1600px] flex-col items-start px-6 py-14 md:px-[56px] md:pb-[70px] md:pt-[84px]">
-          <div className="max-w-[640px] text-left">
+      <section 
+        className="border-b border-border overflow-hidden"
+        style={{ background: 'linear-gradient(105deg, #ffffff 20%, #fff2b3 60%, #ffe680 100%)' }}
+      >
+        <div className="mx-auto flex w-full max-w-[1600px] flex-col lg:flex-row items-center lg:items-center justify-between px-6 pt-8 pb-14 md:px-[56px] md:pb-[70px] md:pt-[40px] gap-8 lg:gap-12">
+          <div className="w-full lg:w-[45%] max-w-[640px] text-left flex flex-col justify-center z-10 shrink-0">
             <p className="eyebrow">{homepage.heroEyebrow}</p>
             <h1 
               className="mt-4 font-extrabold text-[#000814]" 
-              style={{ fontSize: "clamp(36px, 5.6vw, 64px)", lineHeight: 1.04, letterSpacing: "-0.02em" }}
+              style={{ fontSize: "clamp(36px, 5vw, 52px)", lineHeight: 1.04, letterSpacing: "-0.02em" }}
             >
               {homepage.heroTitle}
             </h1>
@@ -353,7 +356,9 @@ function HomePage() {
           </div>
 
           {categories.length > 0 && (
-            <HeroCategoryCarousel categories={categories} />
+            <div className="w-full lg:w-[55%] relative flex justify-center lg:justify-end">
+              <HeroCategoryCarousel categories={categories} />
+            </div>
           )}
         </div>
       </section>
