@@ -114,32 +114,32 @@ function TestimonialCarousel({ testimonials }: { testimonials: Testimonial[] }) 
                 key={t.id}
                 className="pl-4 md:pl-6 basis-full"
               >
-                <div className="flex h-full flex-col rounded-[24px] bg-[#F7F7F5] p-6 sm:p-8 lg:p-10">
-                  <div className="mb-6">
-                    <svg width="44" height="32" viewBox="0 0 44 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <div className="mx-auto flex h-full w-full max-w-[440px] flex-col rounded-[20px] bg-[#F7F7F5] p-6 sm:p-8">
+                  <div className="mb-5">
+                    <svg width="36" height="26" viewBox="0 0 44 32" fill="none" xmlns="http://www.w3.org/2000/svg">
                       <path d="M19 0H6L0 16v16h19V16H8l4-16zm25 0H31l-6 16v16h19V16H33l4-16z" fill="#FFC300"/>
                     </svg>
                   </div>
                   
-                  <hr className="mb-8 border-t border-dashed border-gray-300" />
+                  <hr className="mb-6 border-t border-dashed border-gray-300" />
                   
-                  <p className="flex-1 text-[20px] sm:text-[24px] font-medium text-black leading-snug mb-8 sm:mb-10">
+                  <p className="flex-1 text-[17px] sm:text-[19px] font-medium text-black leading-relaxed mb-8">
                     &ldquo;{text}&rdquo;
                   </p>
                   
-                  <footer className="flex flex-col sm:flex-row sm:items-end justify-between gap-6 sm:gap-4 mt-auto">
+                  <footer className="mt-auto flex flex-col sm:flex-row sm:items-end justify-between gap-5 sm:gap-4">
                     <div>
-                      <p className="text-lg font-bold text-black">{name}</p>
+                      <p className="text-base font-bold text-black">{name}</p>
                       {role && (
-                        <p className="mt-1 text-sm text-gray-500">
+                        <p className="mt-1 text-xs text-gray-500">
                           {role}
                         </p>
                       )}
                     </div>
                     
-                    <div className="flex items-center gap-3 self-start sm:self-auto">
-                      <CarouselPrevious className="static translate-x-0 translate-y-0 h-14 w-14 border border-gray-300 bg-transparent hover:bg-gray-200 hover:text-black text-black shadow-none transition-colors" />
-                      <CarouselNext className="static translate-x-0 translate-y-0 h-14 w-14 border border-gray-300 bg-transparent hover:bg-gray-200 hover:text-black text-black shadow-none transition-colors" />
+                    <div className="flex shrink-0 items-center gap-2 self-start sm:self-auto">
+                      <CarouselPrevious className="static translate-x-0 translate-y-0 h-11 w-11 border border-gray-300 bg-transparent hover:bg-gray-200 hover:text-black text-black shadow-none transition-colors" />
+                      <CarouselNext className="static translate-x-0 translate-y-0 h-11 w-11 border border-gray-300 bg-transparent hover:bg-gray-200 hover:text-black text-black shadow-none transition-colors" />
                     </div>
                   </footer>
                 </div>
