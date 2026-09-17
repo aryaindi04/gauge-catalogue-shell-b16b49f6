@@ -229,7 +229,10 @@ function HeroCategoryCarousel({ categories }: { categories: Category[] }) {
   if (categories.length === 0) return null;
 
   return (
-    <div className="w-full mt-10 lg:mt-0 overflow-hidden lg:pb-0">
+    <div 
+      className="w-full mt-10 lg:mt-0 lg:pb-0" 
+      style={{ maskImage: "linear-gradient(to right, transparent 0%, black 10%, black 90%, transparent 100%)", WebkitMaskImage: "linear-gradient(to right, transparent 0%, black 10%, black 90%, transparent 100%)" }}
+    >
       <div className="relative w-full h-[280px] md:h-[380px] lg:h-[420px] mx-auto max-w-[1400px]" style={{ perspective: "1200px" }}>
         
         {/* Navigation Arrows */}
