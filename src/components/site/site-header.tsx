@@ -30,36 +30,36 @@ export function SiteHeader() {
   const [open, setOpen] = useState(false);
 
   return (
-    <header className="sticky top-0 z-50 border-b border-border bg-background/95 backdrop-blur">
-      <div className="container-page grid h-16 grid-cols-[minmax(0,1fr)_auto] items-center gap-4">
+    <header className="sticky top-0 z-50 border-b border-border bg-white">
+      <div className="mx-auto flex max-w-[1600px] items-center justify-between px-4 py-4 md:px-[40px] md:py-[18px]">
         <Wordmark />
 
-        <div className="flex items-center gap-1">
-          <nav aria-label="Main" className="hidden items-center gap-1 lg:flex">
-            {navItems.map((item) => (
-              <Link
-                key={item.to}
-                to={item.to}
-                activeOptions={{ exact: item.to === "/" }}
-                className="rounded-md px-3 py-2 text-sm font-medium text-foreground/80 transition-colors hover:bg-secondary hover:text-foreground data-[status=active]:text-foreground"
-                activeProps={{ className: "font-semibold" }}
-              >
-                {item.label}
-              </Link>
-            ))}
-          </nav>
+        <nav aria-label="Main" className="hidden md:flex items-center gap-1 bg-[#f2f1ec] rounded-full p-[5px] absolute left-1/2 -translate-x-1/2">
+          {navItems.map((item) => (
+            <Link
+              key={item.to}
+              to={item.to}
+              activeOptions={{ exact: item.to === "/" }}
+              className="rounded-full px-[18px] py-[9px] text-[14px] font-semibold text-black transition-colors"
+              activeProps={{ className: "bg-[#000814] text-white" }}
+              inactiveProps={{ className: "hover:bg-black/5" }}
+            >
+              {item.label}
+            </Link>
+          ))}
+        </nav>
 
+        <div className="flex items-center gap-2 md:gap-4">
           <Button
             asChild
-            size="sm"
-            className="ml-2 hidden bg-primary font-semibold text-primary-foreground hover:bg-primary/90 sm:inline-flex"
+            className="inline-flex bg-[#FFC300] font-semibold text-black hover:bg-[#e5af00] rounded-full px-4 md:px-[26px] h-auto py-2 md:py-[12px] shadow-none border-none text-[13px] md:text-[14px]"
           >
             <Link to="/request-a-quote">Request a Quote</Link>
           </Button>
 
           <Sheet open={open} onOpenChange={setOpen}>
             <SheetTrigger asChild>
-              <Button variant="outline" size="icon" className="lg:hidden" aria-label="Open menu">
+              <Button variant="outline" size="icon" className="md:hidden" aria-label="Open menu">
                 <Menu className="h-5 w-5" aria-hidden="true" />
               </Button>
             </SheetTrigger>

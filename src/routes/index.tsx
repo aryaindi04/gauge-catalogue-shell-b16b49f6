@@ -1,6 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useCallback, useEffect, useState } from "react";
-import { ArrowRight, Star } from "lucide-react";
+import { useCallback, useEffect, useState, useMemo } from "react";
+import { ArrowRight, Star, ChevronLeft, ChevronRight } from "lucide-react";
 import heroImage from "@/assets/hero-hotelware.jpg";
 import { ProductCard } from "@/components/site/product-card";
 import { ReelCard } from "@/components/site/reel-card";
@@ -172,6 +172,131 @@ function TestimonialCarousel({ testimonials }: { testimonials: Testimonial[] }) 
 }
 
 
+function HeroCategoryCarousel({ categories }: { categories: Category[] }) {
+  const [activeIndex, setActiveIndex] = useState(0);
+
+  const displayCategories = useMemo(() => {
+    if (categories.length === 0) return [];
+    let arr = [...categories];
+    // Ensure enough duplicated items for a seamless infinite loop
+    while (arr.length < 15) {
+      arr = [...arr, ...categories];
+    }
+    return arr;
+  }, [categories]);
+
+  useEffect(() => {
+    if (displayCategories.length === 0) return;
+    const timer = setInterval(() => {
+      setActiveIndex((prev) => prev + 1);
+    }, 3200); // Slightly slower, premium pace
+    return () => clearInterval(timer);
+  }, [displayCategories.length]);
+
+  const N = displayCategories.length;
+
+  const getCardStyle = (index: number) => {
+    if (N === 0) return {};
+    let distance = (index - activeIndex) % N;
+    if (distance < -Math.floor(N / 2)) distance += N;
+    if (distance > Math.floor(N / 2)) distance -= N;
+    
+    const absDistance = Math.abs(distance);
+    const isActive = distance === 0;
+    const sign = Math.sign(distance);
+    
+    // Elegant, separated 3-card layout (scaled down)
+    const translateX = isActive ? 0 : sign * (95 + (absDistance - 1) * 80); 
+    const scale = isActive ? 1 : absDistance === 1 ? 0.75 : 0.5;
+    const rotateY = isActive ? 0 : sign * 10; // Slight outward tilt
+    
+    // Only center and immediate side cards prominent
+    const opacity = absDistance === 0 ? 1 : absDistance === 1 ? 0.6 : absDistance === 2 ? 0.1 : 0;
+    const display = absDistance > 2 ? "none" : "block";
+
+    return {
+      transform: `translateX(calc(-50% + ${translateX}%)) scale(${scale}) rotateY(${rotateY}deg)`,
+      opacity,
+      display,
+      zIndex: 50 - absDistance,
+      transition: "all 0.8s cubic-bezier(0.25, 0.8, 0.25, 1)",
+    };
+  };
+
+  const nextSlide = () => setActiveIndex(prev => prev + 1);
+  const prevSlide = () => setActiveIndex(prev => prev - 1);
+
+  if (categories.length === 0) return null;
+
+  return (
+    <div className="w-full mt-16 lg:mt-24 overflow-hidden mb-12">
+      <div className="relative w-full h-[320px] md:h-[420px] lg:h-[520px] mx-auto max-w-[1400px]" style={{ perspective: "1200px" }}>
+        
+        {/* Navigation Arrows */}
+        <div className="absolute top-1/2 -translate-y-1/2 left-1/2 -translate-x-1/2 w-full max-w-[280px] md:max-w-[380px] lg:max-w-[520px] flex justify-between z-[60] pointer-events-none px-2">
+          <button onClick={prevSlide} className="pointer-events-auto w-10 h-10 md:w-12 md:h-12 rounded-full bg-white shadow-lg flex items-center justify-center text-black hover:bg-gray-50 transition-colors border border-gray-100 -ml-4 md:-ml-8" aria-label="Previous category">
+            <ChevronLeft className="w-5 h-5 md:w-6 md:h-6" />
+          </button>
+          <button onClick={nextSlide} className="pointer-events-auto w-10 h-10 md:w-12 md:h-12 rounded-full bg-white shadow-lg flex items-center justify-center text-black hover:bg-gray-50 transition-colors border border-gray-100 -mr-4 md:-mr-8" aria-label="Next category">
+            <ChevronRight className="w-5 h-5 md:w-6 md:h-6" />
+          </button>
+        </div>
+
+        <div className="absolute inset-0 flex justify-center items-center" style={{ transformStyle: "preserve-3d" }}>
+          {displayCategories.map((category, index) => {
+            let distance = (index - activeIndex) % N;
+            if (distance < -Math.floor(N / 2)) distance += N;
+            if (distance > Math.floor(N / 2)) distance -= N;
+            const isActive = distance === 0;
+
+            return (
+              <div
+                key={`${category.id}-${index}`}
+                className={`absolute top-1/2 -translate-y-1/2 left-1/2 w-[240px] md:w-[320px] lg:w-[400px] h-[300px] md:h-[380px] lg:h-[480px] will-change-transform ${!isActive ? 'cursor-pointer' : ''}`}
+                style={{
+                  ...getCardStyle(index),
+                  transformOrigin: "center center",
+                }}
+                onClick={() => {
+                  if (!isActive) {
+                    setActiveIndex(prev => prev + distance);
+                  }
+                }}
+              >
+                {/* The Card */}
+                <div className={`w-full h-full rounded-[16px] lg:rounded-[24px] bg-white overflow-hidden transition-all duration-700 flex flex-col ${isActive ? 'shadow-[0_20px_50px_-12px_rgba(0,0,0,0.15)] ring-1 ring-black/5' : 'shadow-lg opacity-80'}`}>
+                  {isActive ? (
+                    <Link to="/products" search={{ category: category.slug }} className="block w-full h-full relative group">
+                      <div className="absolute inset-x-1.5 lg:inset-x-2.5 top-1.5 lg:top-2.5 bottom-[75px] lg:bottom-[100px] rounded-[12px] lg:rounded-[16px] overflow-hidden bg-[#f9f9f9]">
+                        <img src={category.image} alt={category.name} className="w-full h-full object-contain mix-blend-multiply transition-transform duration-700 group-hover:scale-105 p-6" />
+                      </div>
+                      <div className="absolute bottom-0 inset-x-0 h-[75px] lg:h-[100px] px-4 flex flex-col justify-center items-center text-center">
+                        <h3 className="text-base lg:text-xl font-extrabold text-[#000814] truncate w-full">{category.name}</h3>
+                        <p className="text-[11px] lg:text-sm text-[#000814]/40 font-bold mt-0.5 lg:mt-1 uppercase tracking-widest">Explore</p>
+                      </div>
+                    </Link>
+                  ) : (
+                    <div className="block w-full h-full relative">
+                      <div className="absolute inset-x-1.5 lg:inset-x-2.5 top-1.5 lg:top-2.5 bottom-[75px] lg:bottom-[100px] rounded-[12px] lg:rounded-[16px] overflow-hidden bg-[#f9f9f9]">
+                        <img src={category.image} alt={category.name} className="w-full h-full object-contain mix-blend-multiply p-6" />
+                      </div>
+                      <div className="absolute bottom-0 inset-x-0 h-[75px] lg:h-[100px] px-4 flex flex-col justify-center items-center text-center">
+                        <h3 className="text-base lg:text-xl font-extrabold text-[#000814] truncate w-full">{category.name}</h3>
+                        <p className="text-[11px] lg:text-sm text-[#000814]/40 font-bold mt-0.5 lg:mt-1 uppercase tracking-widest">Explore</p>
+                      </div>
+                    </div>
+                  )}
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+
 function HomePage() {
   const siteSettings = useSiteSettings();
   const { homepage, sections } = siteSettings;
@@ -201,37 +326,35 @@ function HomePage() {
 
   return (
     <>
-      <section className="border-b border-border bg-surface">
-        <div className="container-page grid items-center gap-10 py-14 lg:grid-cols-2 lg:py-20">
-          <div className="min-w-0">
+      <section className="border-b border-border bg-[#FFF8E0] overflow-hidden">
+        <div className="mx-auto flex w-full max-w-[1600px] flex-col items-start px-6 py-14 md:px-[56px] md:pb-[70px] md:pt-[84px]">
+          <div className="max-w-[640px] text-left">
             <p className="eyebrow">{homepage.heroEyebrow}</p>
-            <h1 className="mt-4 text-3xl font-extrabold leading-tight sm:text-4xl lg:text-5xl">
+            <h1 
+              className="mt-4 font-extrabold text-[#000814]" 
+              style={{ fontSize: "clamp(36px, 5.6vw, 64px)", lineHeight: 1.04, letterSpacing: "-0.02em" }}
+            >
               {homepage.heroTitle}
             </h1>
-            <p className="mt-5 max-w-xl text-base leading-relaxed text-muted-foreground">
+            <p className="mb-8 mt-5 max-w-[480px] text-[17px] text-muted-foreground">
               {homepage.heroSubtitle}
             </p>
-            <div className="mt-8 flex flex-wrap gap-3">
-              <Button asChild size="lg">
+            <div className="flex flex-wrap justify-start gap-[14px]">
+              <Button asChild className="h-auto rounded-[10px] px-[26px] py-[15px]">
                 <Link to="/products">
                   Browse products
                   <ArrowRight className="ml-2 h-4 w-4" aria-hidden="true" />
                 </Link>
               </Button>
-              <Button asChild variant="outline" size="lg">
+              <Button asChild variant="outline" className="h-auto rounded-[10px] px-[26px] py-[15px]">
                 <Link to="/request-a-quote">Request a quote</Link>
               </Button>
             </div>
           </div>
-          <div className="overflow-hidden rounded-lg border border-border shadow-card">
-            <img
-              src={heroImage}
-              alt="Hotel banquet table set with porcelain plates, cutlery and glassware"
-              width={1600}
-              height={1008}
-              className="h-full w-full object-cover"
-            />
-          </div>
+
+          {categories.length > 0 && (
+            <HeroCategoryCarousel categories={categories} />
+          )}
         </div>
       </section>
 
@@ -279,48 +402,7 @@ function HomePage() {
         </div>
       </section>
 
-      {sections.showCategories ? (
-        <section className="border-b border-border py-14">
-          <div className="container-page">
-            <div className="grid grid-cols-[minmax(0,1fr)_auto] items-end gap-4">
-              <div className="min-w-0">
-                <p className="eyebrow">Categories</p>
-                <h2 className="mt-2 text-2xl font-extrabold sm:text-3xl">Browse by category</h2>
-              </div>
-              <Link
-                to="/products"
-                className="shrink-0 text-sm font-semibold hover:underline"
-              >
-                All products
-              </Link>
-            </div>
-            <div className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-              {categories.map((category) => (
-                <Link
-                  key={category.id}
-                  to="/products"
-                  search={{ category: category.slug }}
-                  className="group overflow-hidden rounded-lg border border-border bg-card shadow-card transition-colors hover:border-accent"
-                >
-                  <div className="aspect-[4/3] overflow-hidden bg-muted">
-                    <img
-                      src={category.image}
-                      alt={category.name}
-                      loading="lazy"
-                      width={1024}
-                      height={768}
-                      className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
-                    />
-                  </div>
-                  <div className="p-4">
-                    <h3 className="text-sm font-bold">{category.name}</h3>
-                  </div>
-                </Link>
-              ))}
-            </div>
-          </div>
-        </section>
-      ) : null}
+
 
       {sections.showFeaturedProducts && recentProducts.length > 0 ? (
         <section className="container-page py-14">
