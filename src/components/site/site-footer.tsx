@@ -9,8 +9,8 @@ export function SiteFooter() {
 
   return (
     <footer className="mt-20 border-t border-border bg-surface text-surface-foreground">
-      <div className="container-page grid gap-10 py-14 sm:grid-cols-2 lg:grid-cols-4">
-        <div>
+      <div className="container-page grid gap-x-8 gap-y-10 sm:gap-10 py-14 grid-cols-2 lg:grid-cols-4">
+        <div className="col-span-2 lg:col-span-1">
           <p className="font-display text-lg font-extrabold">{siteSettings.companyName}</p>
           <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
             {siteSettings.homepage.aboutSummary}
@@ -78,7 +78,7 @@ export function SiteFooter() {
           </ul>
         </div>
 
-        <div>
+        <div className="col-span-2 lg:col-span-1">
           <h2 className="text-sm font-semibold">Visit</h2>
           <ul className="mt-4 space-y-3 text-sm text-muted-foreground">
             <li className="flex gap-2">

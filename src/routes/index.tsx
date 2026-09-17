@@ -313,7 +313,7 @@ function HomePage() {
         className="border-b border-border overflow-hidden"
         style={{ background: 'linear-gradient(105deg, #ffffff 20%, #fff2b3 60%, #ffe680 100%)' }}
       >
-        <div className="mx-auto flex w-full max-w-[1600px] flex-col lg:flex-row items-center lg:items-center justify-between px-6 pt-8 pb-14 md:px-[56px] md:pb-[70px] md:pt-[40px] gap-8 lg:gap-12">
+        <div className="mx-auto flex w-full max-w-[1600px] flex-col lg:flex-row items-center md:items-start lg:items-center justify-between px-6 pt-8 pb-14 md:px-[40px] lg:px-[56px] md:pb-[70px] md:pt-[40px] gap-8 lg:gap-12">
           <div className="w-full lg:w-[45%] max-w-[640px] text-left flex flex-col justify-center z-10 shrink-0">
             <p className="eyebrow">{homepage.heroEyebrow}</p>
             <h1 
@@ -325,14 +325,14 @@ function HomePage() {
             <p className="mb-8 mt-5 max-w-[480px] text-[17px] text-muted-foreground">
               {homepage.heroSubtitle}
             </p>
-            <div className="flex flex-wrap justify-start gap-[14px]">
-              <Button asChild className="h-auto rounded-[10px] px-[26px] py-[15px] hover:bg-[#000814] hover:text-white transition-all duration-300">
+            <div className="flex flex-wrap justify-start gap-3 md:gap-[14px]">
+              <Button asChild className="h-auto rounded-[10px] px-5 py-3 md:px-[26px] md:py-[15px] text-sm md:text-base hover:bg-[#000814] hover:text-white transition-all duration-300">
                 <Link to="/products">
                   Browse products
                   <ArrowRight className="ml-2 h-4 w-4" aria-hidden="true" />
                 </Link>
               </Button>
-              <Button asChild variant="outline" className="h-auto rounded-[10px] px-[26px] py-[15px]">
+              <Button asChild variant="outline" className="h-auto rounded-[10px] px-5 py-3 md:px-[26px] md:py-[15px] text-sm md:text-base">
                 <Link to="/request-a-quote">Request a quote</Link>
               </Button>
             </div>
