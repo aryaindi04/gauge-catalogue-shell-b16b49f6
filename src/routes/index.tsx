@@ -363,7 +363,7 @@ function HomePage() {
           <div className="container-page grid grid-cols-1 lg:grid-cols-2 gap-8 lg:gap-12 items-center">
             <div className="flex flex-col items-start max-w-xl">
               <p className="uppercase tracking-widest text-sm font-bold text-black mb-4">Testimonials</p>
-              <h2 className="text-2xl sm:text-3xl font-extrabold text-black leading-[1.1] mb-4 tracking-tight">
+              <h2 className="text-2xl sm:text-4xl md:text-[40px] font-extrabold text-black leading-[1.1] mb-4 tracking-tight">
                 What our<br className="hidden lg:block"/> clients say
               </h2>
               <p className="text-lg text-gray-500 mb-8">
@@ -386,7 +386,7 @@ function HomePage() {
       <section className="border-b border-border bg-surface py-14">
         <div className="container-page max-w-3xl">
           <p className="eyebrow">About Gauge16</p>
-          <h2 className="mt-2 text-2xl font-extrabold sm:text-3xl">
+          <h2 className="mt-2 text-2xl font-extrabold sm:text-4xl md:text-[40px]">
             A supply partner for hospitality operations
           </h2>
           <p className="mt-4 text-sm leading-relaxed text-muted-foreground">
@@ -409,7 +409,7 @@ function HomePage() {
           <div className="grid grid-cols-[minmax(0,1fr)_auto] items-end gap-4">
             <div className="min-w-0">
               <p className="eyebrow">Our collection</p>
-              <h2 className="mt-2 text-2xl font-extrabold sm:text-3xl">Explore our products</h2>
+              <h2 className="mt-2 text-2xl font-extrabold sm:text-4xl md:text-[40px]">Explore our products</h2>
             </div>
             <Link to="/products" className="shrink-0 text-sm font-semibold hover:underline">
               View all
@@ -429,7 +429,7 @@ function HomePage() {
             <div className="grid grid-cols-[minmax(0,1fr)_auto] items-end gap-4">
               <div className="min-w-0">
                 <p className="eyebrow">Instagram</p>
-                <h2 className="mt-2 text-2xl font-extrabold sm:text-3xl">Latest Reels</h2>
+                <h2 className="mt-2 text-2xl font-extrabold sm:text-4xl md:text-[40px]">Latest Reels</h2>
               </div>
               {siteSettings.instagram ? (
                 <a
@@ -453,7 +453,7 @@ function HomePage() {
 
       <section className="container-page py-16">
         <div className="rounded-lg border border-border bg-primary px-6 py-12 text-center text-primary-foreground sm:px-12">
-          <h2 className="text-2xl font-extrabold sm:text-3xl">Tell us what your property needs</h2>
+          <h2 className="text-2xl font-extrabold sm:text-4xl md:text-[40px]">Tell us what your property needs</h2>
           <p className="mx-auto mt-3 max-w-xl text-sm leading-relaxed opacity-90">
             Send your requirement with quantities and we'll come back with available options and a
             quotation.
