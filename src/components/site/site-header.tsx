@@ -18,9 +18,9 @@ function Wordmark() {
   return (
     <Link to="/" className="flex min-w-0 items-center" aria-label={siteSettings.companyName}>
       <img
-        src="/gauge16-logo.png"
+        src="/gauge16-logo-cropped.png"
         alt={siteSettings.companyName}
-        className="h-9 w-auto max-w-[190px] object-contain sm:h-10 sm:max-w-[230px]"
+        className="h-8 w-auto max-w-[180px] object-contain sm:h-[46px] sm:max-w-[260px]"
       />
     </Link>
   );
