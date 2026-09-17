@@ -1,28 +1,18 @@
-# Implementation Tasks: Simplify enquiry notification email
+# Tablet Responsiveness Fix
 
-## Active path (preserved)
-Database INSERT → trigger `private.notify_new_enquiry()` → `net.http_post` → Edge Function `notify-new-enquiry` → Resend → configured recipient.
+## Scope
+Adjust only the existing tablet presentation from 768px through 1023px. Mobile and desktop remain unchanged.
 
-## Tasks
-- [x] Inspect current `supabase/functions/notify-new-enquiry/index.ts` email body.
-- [x] Replace designed HTML card with simple/plain notification containing customer name, phone, company, enquiry/product, quantity, and view link.
-- [x] Keep one notification per INSERT, immediate delivery, Resend API shape, error handling, recipient, sender, and secrets unchanged.
-- [x] Deploy updated Edge Function.
-- [x] Verify deployment succeeded and only the intended files changed.
+## Changes
+- Header: use tablet-specific logo dimensions, tighter navigation spacing, and a compact quote button so all three areas stay balanced.
+- Hero: constrain tablet spacing and carousel sizing so the existing stacked presentation fits without clipping or horizontal overflow.
+- Testimonials: constrain the carousel and card width to the available tablet column.
+- Footer: use a tablet-only four-column arrangement with a wider company summary and aligned Explore, Contact, and Visit groups.
 
-## Files changed
-1. `supabase/functions/notify-new-enquiry/index.ts`
-   - Added a tiny `escapeHtml` helper.
-   - Replaced the designed HTML email card/button with a simple, plain-text-style body.
-   - The text body now lists: customer name, phone, email (if provided), company/business name, enquiry/product detail, quantity (if provided), received time, and the admin view link.
-   - HTML body is now only a `<pre>` wrapper around the escaped plain text, with no branding template.
-   - Resend API call, from/to/subject, error handling, and trigger-driven invocation remain unchanged.
+## Verification
+- Check the homepage at 768×1024, including horizontal overflow, header alignment, hero, full testimonial card, and footer.
+- Confirm representative mobile and 1024px desktop views retain their current behavior.
+- Run the normal project checks.
 
-2. `src/lib/search.ts` (unrelated typecheck fix surfaced after the edit)
-   - Added non-null assertions (`!`) to Levenshtein array accesses and return value so the project typechecks cleanly.
-   - No runtime behavior change.
-
-## Notes
-- `src/lib/enquiries.functions.ts` was left untouched as requested.
-- The form, `createEnquiry`, database trigger/migration, Resend configuration, and secrets were not modified.
-- Deployment of `notify-new-enquiry` completed successfully.
+## Technical details
+Use only responsive utility changes in the existing header, homepage, and footer files. Tablet overrides will start at `md` and desktop values will be explicitly restored at `lg`.
