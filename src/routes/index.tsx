@@ -213,10 +213,10 @@ function HeroCategoryCarousel({ categories }: { categories: Category[] }) {
       className="w-full mt-10 lg:mt-0 lg:pb-0" 
       style={{ maskImage: "linear-gradient(to right, transparent 0%, black 10%, black 90%, transparent 100%)", WebkitMaskImage: "linear-gradient(to right, transparent 0%, black 10%, black 90%, transparent 100%)" }}
     >
-      <div className="relative w-full h-[280px] md:h-[380px] lg:h-[420px] mx-auto max-w-[1400px]" style={{ perspective: "1200px" }}>
+      <div className="relative w-full h-[280px] md:h-[320px] lg:h-[420px] mx-auto max-w-[1400px]" style={{ perspective: "1200px" }}>
         
         {/* Navigation Arrows */}
-        <div className="absolute top-1/2 -translate-y-1/2 left-1/2 -translate-x-1/2 w-full max-w-[280px] md:max-w-[380px] lg:max-w-[520px] flex justify-between z-[60] pointer-events-none px-2">
+        <div className="absolute top-1/2 -translate-y-1/2 left-1/2 -translate-x-1/2 w-full max-w-[280px] md:max-w-[320px] lg:max-w-[520px] flex justify-between z-[60] pointer-events-none px-2">
           <button onClick={prevSlide} className="pointer-events-auto w-10 h-10 md:w-12 md:h-12 rounded-full bg-white shadow-lg flex items-center justify-center text-black hover:bg-gray-50 transition-colors border border-gray-100 -ml-4 md:-ml-8" aria-label="Previous category">
             <ChevronLeft className="w-5 h-5 md:w-6 md:h-6" />
           </button>
@@ -235,7 +235,7 @@ function HeroCategoryCarousel({ categories }: { categories: Category[] }) {
             return (
               <div
                 key={`${category.id}-${index}`}
-                className={`absolute top-1/2 -translate-y-1/2 left-1/2 w-[220px] md:w-[280px] lg:w-[320px] h-[264px] md:h-[336px] lg:h-[384px] will-change-transform ${!isActive ? 'cursor-pointer' : ''}`}
+                className={`absolute top-1/2 -translate-y-1/2 left-1/2 w-[220px] md:w-[240px] lg:w-[320px] h-[264px] md:h-[288px] lg:h-[384px] will-change-transform ${!isActive ? 'cursor-pointer' : ''}`}
                 style={{
                   ...getCardStyle(index),
                   transformOrigin: "center center",
@@ -313,7 +313,7 @@ function HomePage() {
         className="border-b border-border overflow-hidden"
         style={{ background: 'linear-gradient(105deg, #ffffff 20%, #fff2b3 60%, #ffe680 100%)' }}
       >
-        <div className="mx-auto flex w-full max-w-[1600px] flex-col lg:flex-row items-center md:items-start lg:items-center justify-between px-6 pt-8 pb-14 md:px-[40px] lg:px-[56px] md:pb-[70px] md:pt-[40px] gap-8 lg:gap-12">
+        <div className="mx-auto flex w-full max-w-[1600px] flex-col lg:flex-row items-center justify-between px-6 pt-8 pb-14 md:px-[32px] lg:px-[56px] md:pb-[50px] md:pt-[30px] lg:pb-[70px] lg:pt-[40px] gap-8 lg:gap-12">
           <div className="w-full lg:w-[45%] max-w-[640px] text-left flex flex-col justify-center z-10 shrink-0">
             <p className="eyebrow">{homepage.heroEyebrow}</p>
             <h1 
