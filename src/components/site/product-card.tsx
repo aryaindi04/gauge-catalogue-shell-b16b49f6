@@ -18,7 +18,7 @@ export function ProductCard({
   const image = resolved[0] || fallbackImage;
 
   return (
-    <article className="group flex h-full flex-col overflow-hidden rounded-lg border border-border bg-card shadow-card transition-colors hover:border-accent">
+    <article className="group flex h-full flex-col overflow-hidden rounded-lg border border-border bg-card shadow-card transition-all duration-300 ease-out hover:-translate-y-1 hover:shadow-lg hover:border-accent">
       <Link
         to="/products/$slug"
         params={{ slug: product.slug }}
@@ -50,7 +50,11 @@ export function ProductCard({
           {product.shortDescription}
         </p>
         <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2 pt-1 text-sm font-semibold">
-          <Link to="/products/$slug" params={{ slug: product.slug }} className="text-foreground hover:underline">
+          <Link
+            to="/products/$slug"
+            params={{ slug: product.slug }}
+            className="text-foreground hover:underline"
+          >
             View details
           </Link>
           <Link

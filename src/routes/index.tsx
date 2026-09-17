@@ -13,10 +13,15 @@ import {
   CarouselNext,
   type CarouselApi,
 } from "@/components/ui/carousel";
-import { fetchActiveCategories, fetchActiveProducts, fetchAllTestimonials } from "@/data/catalogue-db";
+import {
+  fetchActiveCategories,
+  fetchActiveProducts,
+  fetchAllTestimonials,
+} from "@/data/catalogue-db";
 import { activeReels } from "@/data/catalogue";
 import { useSiteSettings } from "@/lib/site-settings-context";
 import type { Category, Product, Testimonial } from "@/lib/types";
+import { Reveal } from "@/components/ui/reveal";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -38,7 +43,6 @@ export const Route = createFileRoute("/")({
   component: HomePage,
 });
 
-
 function StarRating({ rating }: { rating?: number }) {
   const stars = Math.max(0, Math.min(5, Math.round(rating ?? 0)));
   return (
@@ -53,7 +57,6 @@ function StarRating({ rating }: { rating?: number }) {
     </div>
   );
 }
-
 
 function TestimonialCarousel({ testimonials }: { testimonials: Testimonial[] }) {
   const [api, setApi] = useState<CarouselApi>();
@@ -78,11 +81,7 @@ function TestimonialCarousel({ testimonials }: { testimonials: Testimonial[] }) 
   }, [api, onSelect]);
   return (
     <div className="relative w-full">
-      <Carousel
-        setApi={setApi}
-        opts={{ align: "start", loop: false }}
-        className="w-full"
-      >
+      <Carousel setApi={setApi} opts={{ align: "start", loop: false }} className="w-full">
         <CarouselContent className="-ml-4 md:-ml-6">
           {testimonials.map((t) => {
             const text = t.testimonial;
@@ -90,33 +89,35 @@ function TestimonialCarousel({ testimonials }: { testimonials: Testimonial[] }) 
             const role = t.businessName;
 
             return (
-              <CarouselItem
-                key={t.id}
-                className="pl-4 md:pl-6 basis-full"
-              >
+              <CarouselItem key={t.id} className="pl-4 md:pl-6 basis-full">
                 <div className="mx-auto flex h-full w-full max-w-[440px] flex-col rounded-[20px] bg-[#F7F7F5] p-6 sm:p-8">
                   <div className="mb-5">
-                    <svg width="36" height="26" viewBox="0 0 44 32" fill="none" xmlns="http://www.w3.org/2000/svg">
-                      <path d="M19 0H6L0 16v16h19V16H8l4-16zm25 0H31l-6 16v16h19V16H33l4-16z" fill="#FFC300"/>
+                    <svg
+                      width="36"
+                      height="26"
+                      viewBox="0 0 44 32"
+                      fill="none"
+                      xmlns="http://www.w3.org/2000/svg"
+                    >
+                      <path
+                        d="M19 0H6L0 16v16h19V16H8l4-16zm25 0H31l-6 16v16h19V16H33l4-16z"
+                        fill="#FFC300"
+                      />
                     </svg>
                   </div>
-                  
+
                   <hr className="mb-6 border-t border-dashed border-gray-300" />
-                  
+
                   <p className="flex-1 text-[17px] sm:text-[19px] font-medium text-black leading-relaxed mb-8">
                     &ldquo;{text}&rdquo;
                   </p>
-                  
+
                   <footer className="mt-auto flex flex-row items-center sm:items-end justify-between gap-4">
                     <div className="min-w-0 pr-2">
                       <p className="text-base font-bold text-black">{name}</p>
-                      {role && (
-                        <p className="mt-1 text-xs text-gray-500">
-                          {role}
-                        </p>
-                      )}
+                      {role && <p className="mt-1 text-xs text-gray-500">{role}</p>}
                     </div>
-                    
+
                     <div className="flex shrink-0 items-center gap-2">
                       <CarouselPrevious className="static translate-x-0 translate-y-0 h-11 w-11 border border-gray-300 bg-transparent hover:bg-gray-200 hover:text-black text-black shadow-none transition-colors" />
                       <CarouselNext className="static translate-x-0 translate-y-0 h-11 w-11 border border-gray-300 bg-transparent hover:bg-gray-200 hover:text-black text-black shadow-none transition-colors" />
@@ -137,9 +138,7 @@ function TestimonialCarousel({ testimonials }: { testimonials: Testimonial[] }) 
               key={i}
               type="button"
               className={`h-2 rounded-full transition-all duration-300 ${
-                i === currentIndex
-                  ? "w-6 bg-black"
-                  : "w-2 bg-gray-200 hover:bg-gray-300"
+                i === currentIndex ? "w-6 bg-black" : "w-2 bg-gray-200 hover:bg-gray-300"
               }`}
               aria-label={`Go to slide ${i + 1}`}
               onClick={() => api?.scrollTo(i)}
@@ -150,7 +149,6 @@ function TestimonialCarousel({ testimonials }: { testimonials: Testimonial[] }) 
     </div>
   );
 }
-
 
 function HeroCategoryCarousel({ categories }: { categories: Category[] }) {
   const [activeIndex, setActiveIndex] = useState(0);
@@ -180,16 +178,16 @@ function HeroCategoryCarousel({ categories }: { categories: Category[] }) {
     let distance = (index - activeIndex) % N;
     if (distance < -Math.floor(N / 2)) distance += N;
     if (distance > Math.floor(N / 2)) distance -= N;
-    
+
     const absDistance = Math.abs(distance);
     const isActive = distance === 0;
     const sign = Math.sign(distance);
-    
+
     // Elegant, separated 3-card layout (scaled down)
-    const translateX = isActive ? 0 : sign * (95 + (absDistance - 1) * 80); 
+    const translateX = isActive ? 0 : sign * (95 + (absDistance - 1) * 80);
     const scale = isActive ? 1 : absDistance === 1 ? 0.75 : 0.5;
     const rotateY = isActive ? 0 : sign * 10; // Slight outward tilt
-    
+
     // Only center and immediate side cards prominent
     const opacity = absDistance === 0 ? 1 : absDistance === 1 ? 0.6 : absDistance === 2 ? 0.1 : 0;
     const display = absDistance > 2 ? "none" : "block";
@@ -203,29 +201,47 @@ function HeroCategoryCarousel({ categories }: { categories: Category[] }) {
     };
   };
 
-  const nextSlide = () => setActiveIndex(prev => prev + 1);
-  const prevSlide = () => setActiveIndex(prev => prev - 1);
+  const nextSlide = () => setActiveIndex((prev) => prev + 1);
+  const prevSlide = () => setActiveIndex((prev) => prev - 1);
 
   if (categories.length === 0) return null;
 
   return (
-    <div 
-      className="w-full mt-10 lg:mt-0 lg:pb-0" 
-      style={{ maskImage: "linear-gradient(to right, transparent 0%, black 10%, black 90%, transparent 100%)", WebkitMaskImage: "linear-gradient(to right, transparent 0%, black 10%, black 90%, transparent 100%)" }}
+    <div
+      className="w-full mt-10 lg:mt-0 lg:pb-0"
+      style={{
+        maskImage:
+          "linear-gradient(to right, transparent 0%, black 10%, black 90%, transparent 100%)",
+        WebkitMaskImage:
+          "linear-gradient(to right, transparent 0%, black 10%, black 90%, transparent 100%)",
+      }}
     >
-      <div className="relative w-full h-[280px] md:h-[320px] lg:h-[420px] mx-auto max-w-[1400px]" style={{ perspective: "1200px" }}>
-        
+      <div
+        className="relative w-full h-[280px] md:h-[320px] lg:h-[420px] mx-auto max-w-[1400px]"
+        style={{ perspective: "1200px" }}
+      >
         {/* Navigation Arrows */}
         <div className="absolute top-1/2 -translate-y-1/2 left-1/2 -translate-x-1/2 w-full max-w-[280px] md:max-w-[320px] lg:max-w-[520px] flex justify-between z-[60] pointer-events-none px-2">
-          <button onClick={prevSlide} className="pointer-events-auto w-10 h-10 md:w-12 md:h-12 rounded-full bg-white shadow-lg flex items-center justify-center text-black hover:bg-gray-50 transition-colors border border-gray-100 -ml-4 md:-ml-8" aria-label="Previous category">
+          <button
+            onClick={prevSlide}
+            className="pointer-events-auto w-10 h-10 md:w-12 md:h-12 rounded-full bg-white shadow-lg flex items-center justify-center text-black hover:bg-gray-50 transition-colors border border-gray-100 -ml-4 md:-ml-8"
+            aria-label="Previous category"
+          >
             <ChevronLeft className="w-5 h-5 md:w-6 md:h-6" />
           </button>
-          <button onClick={nextSlide} className="pointer-events-auto w-10 h-10 md:w-12 md:h-12 rounded-full bg-white shadow-lg flex items-center justify-center text-black hover:bg-gray-50 transition-colors border border-gray-100 -mr-4 md:-mr-8" aria-label="Next category">
+          <button
+            onClick={nextSlide}
+            className="pointer-events-auto w-10 h-10 md:w-12 md:h-12 rounded-full bg-white shadow-lg flex items-center justify-center text-black hover:bg-gray-50 transition-colors border border-gray-100 -mr-4 md:-mr-8"
+            aria-label="Next category"
+          >
             <ChevronRight className="w-5 h-5 md:w-6 md:h-6" />
           </button>
         </div>
 
-        <div className="absolute inset-0 flex justify-center items-center" style={{ transformStyle: "preserve-3d" }}>
+        <div
+          className="absolute inset-0 flex justify-center items-center"
+          style={{ transformStyle: "preserve-3d" }}
+        >
           {displayCategories.map((category, index) => {
             let distance = (index - activeIndex) % N;
             if (distance < -Math.floor(N / 2)) distance += N;
@@ -235,37 +251,59 @@ function HeroCategoryCarousel({ categories }: { categories: Category[] }) {
             return (
               <div
                 key={`${category.id}-${index}`}
-                className={`absolute top-1/2 -translate-y-1/2 left-1/2 w-[220px] md:w-[240px] lg:w-[320px] h-[264px] md:h-[288px] lg:h-[384px] will-change-transform ${!isActive ? 'cursor-pointer' : ''}`}
+                className={`absolute top-1/2 -translate-y-1/2 left-1/2 w-[220px] md:w-[240px] lg:w-[320px] h-[264px] md:h-[288px] lg:h-[384px] will-change-transform ${!isActive ? "cursor-pointer" : ""}`}
                 style={{
                   ...getCardStyle(index),
                   transformOrigin: "center center",
                 }}
                 onClick={() => {
                   if (!isActive) {
-                    setActiveIndex(prev => prev + distance);
+                    setActiveIndex((prev) => prev + distance);
                   }
                 }}
               >
                 {/* The Card */}
-                <div className={`w-full h-full rounded-[16px] lg:rounded-[24px] bg-white overflow-hidden transition-all duration-700 flex flex-col ${isActive ? 'shadow-[0_20px_50px_-12px_rgba(0,0,0,0.15)] ring-1 ring-black/5' : 'shadow-lg opacity-80'}`}>
+                <div
+                  className={`w-full h-full rounded-[16px] lg:rounded-[24px] bg-white overflow-hidden transition-all duration-700 flex flex-col ${isActive ? "shadow-[0_20px_50px_-12px_rgba(0,0,0,0.15)] ring-1 ring-black/5" : "shadow-lg opacity-80"}`}
+                >
                   {isActive ? (
-                    <Link to="/products" search={{ category: category.slug }} className="block w-full h-full relative group">
+                    <Link
+                      to="/products"
+                      search={{ category: category.slug }}
+                      className="block w-full h-full relative group"
+                    >
                       <div className="absolute inset-x-1.5 lg:inset-x-2.5 top-1.5 lg:top-2.5 bottom-[64px] lg:bottom-[80px] rounded-[12px] lg:rounded-[16px] overflow-hidden bg-[#f9f9f9]">
-                        <img src={category.image} alt={category.name} className="w-full h-full object-contain mix-blend-multiply transition-transform duration-700 group-hover:scale-105 p-6" />
+                        <img
+                          src={category.image}
+                          alt={category.name}
+                          className="w-full h-full object-contain mix-blend-multiply transition-transform duration-700 group-hover:scale-105 p-6"
+                        />
                       </div>
                       <div className="absolute bottom-0 inset-x-0 h-[64px] lg:h-[80px] px-4 flex flex-col justify-center items-center text-center">
-                        <h3 className="text-base lg:text-xl font-extrabold text-[#000814] truncate w-full">{category.name}</h3>
-                        <p className="text-[11px] lg:text-sm text-[#000814]/40 font-bold mt-0.5 lg:mt-1 uppercase tracking-widest">Explore</p>
+                        <h3 className="text-base lg:text-xl font-extrabold text-[#000814] truncate w-full">
+                          {category.name}
+                        </h3>
+                        <p className="text-[11px] lg:text-sm text-[#000814]/40 font-bold mt-0.5 lg:mt-1 uppercase tracking-widest">
+                          Explore
+                        </p>
                       </div>
                     </Link>
                   ) : (
                     <div className="block w-full h-full relative">
                       <div className="absolute inset-x-1.5 lg:inset-x-2.5 top-1.5 lg:top-2.5 bottom-[64px] lg:bottom-[80px] rounded-[12px] lg:rounded-[16px] overflow-hidden bg-[#f9f9f9]">
-                        <img src={category.image} alt={category.name} className="w-full h-full object-contain mix-blend-multiply p-6" />
+                        <img
+                          src={category.image}
+                          alt={category.name}
+                          className="w-full h-full object-contain mix-blend-multiply p-6"
+                        />
                       </div>
                       <div className="absolute bottom-0 inset-x-0 h-[64px] lg:h-[80px] px-4 flex flex-col justify-center items-center text-center">
-                        <h3 className="text-base lg:text-xl font-extrabold text-[#000814] truncate w-full">{category.name}</h3>
-                        <p className="text-[11px] lg:text-sm text-[#000814]/40 font-bold mt-0.5 lg:mt-1 uppercase tracking-widest">Explore</p>
+                        <h3 className="text-base lg:text-xl font-extrabold text-[#000814] truncate w-full">
+                          {category.name}
+                        </h3>
+                        <p className="text-[11px] lg:text-sm text-[#000814]/40 font-bold mt-0.5 lg:mt-1 uppercase tracking-widest">
+                          Explore
+                        </p>
                       </div>
                     </div>
                   )}
@@ -278,7 +316,6 @@ function HeroCategoryCarousel({ categories }: { categories: Category[] }) {
     </div>
   );
 }
-
 
 function HomePage() {
   const siteSettings = useSiteSettings();
@@ -309,39 +346,63 @@ function HomePage() {
 
   return (
     <>
-      <section 
+      <section
         className="border-b border-border overflow-hidden"
-        style={{ background: 'linear-gradient(105deg, #ffffff 20%, #fff2b3 60%, #ffe680 100%)' }}
+        style={{ background: "linear-gradient(105deg, #ffffff 20%, #fff2b3 60%, #ffe680 100%)" }}
       >
         <div className="mx-auto flex w-full max-w-[1600px] flex-col lg:flex-row items-center justify-between px-6 pt-8 pb-14 md:px-[32px] lg:px-[56px] md:pb-[50px] md:pt-[30px] lg:pb-[70px] lg:pt-[40px] gap-8 lg:gap-12">
           <div className="w-full lg:w-[45%] max-w-[640px] text-left flex flex-col justify-center z-10 shrink-0">
-            <p className="eyebrow">{homepage.heroEyebrow}</p>
-            <h1 
-              className="mt-4 font-extrabold text-[#000814]" 
-              style={{ fontSize: "clamp(36px, 5vw, 52px)", lineHeight: 1.04, letterSpacing: "-0.02em" }}
-            >
-              {homepage.heroTitle}
-            </h1>
-            <p className="mb-8 mt-5 max-w-[480px] text-[17px] text-muted-foreground">
-              {homepage.heroSubtitle}
-            </p>
-            <div className="flex flex-wrap justify-start gap-3 md:gap-[14px]">
-              <Button asChild className="h-auto rounded-[10px] px-5 py-3 md:px-[26px] md:py-[15px] text-sm md:text-base hover:bg-[#000814] hover:text-white transition-all duration-300">
-                <Link to="/products">
-                  Browse products
-                  <ArrowRight className="ml-2 h-4 w-4" aria-hidden="true" />
-                </Link>
-              </Button>
-              <Button asChild variant="outline" className="h-auto rounded-[10px] px-5 py-3 md:px-[26px] md:py-[15px] text-sm md:text-base">
-                <Link to="/request-a-quote">Request a quote</Link>
-              </Button>
-            </div>
+            <Reveal direction="up">
+              <p className="eyebrow">{homepage.heroEyebrow}</p>
+            </Reveal>
+            <Reveal direction="up" delay={0.1}>
+              <h1
+                className="mt-4 font-extrabold text-[#000814]"
+                style={{
+                  fontSize: "clamp(36px, 5vw, 52px)",
+                  lineHeight: 1.04,
+                  letterSpacing: "-0.02em",
+                }}
+              >
+                {homepage.heroTitle}
+              </h1>
+            </Reveal>
+            <Reveal direction="up" delay={0.2}>
+              <p className="mb-8 mt-5 max-w-[480px] text-[17px] text-muted-foreground">
+                {homepage.heroSubtitle}
+              </p>
+            </Reveal>
+            <Reveal direction="up" delay={0.3}>
+              <div className="flex flex-wrap justify-start gap-3 md:gap-[14px]">
+                <Button
+                  asChild
+                  className="h-auto rounded-[10px] px-5 py-3 md:px-[26px] md:py-[15px] text-sm md:text-base hover:bg-[#000814] hover:text-white transition-all duration-300"
+                >
+                  <Link to="/products">
+                    Browse products
+                    <ArrowRight
+                      className="ml-2 h-4 w-4 group-hover:translate-x-1"
+                      aria-hidden="true"
+                    />
+                  </Link>
+                </Button>
+                <Button
+                  asChild
+                  variant="outline"
+                  className="h-auto rounded-[10px] px-5 py-3 md:px-[26px] md:py-[15px] text-sm md:text-base"
+                >
+                  <Link to="/request-a-quote">Request a quote</Link>
+                </Button>
+              </div>
+            </Reveal>
           </div>
 
           {categories.length > 0 && (
-            <div className="w-full lg:w-[55%] relative flex justify-center lg:justify-end">
-              <HeroCategoryCarousel categories={categories} />
-            </div>
+            <Reveal direction="up" delay={0.4} className="w-full lg:w-[55%] relative">
+              <div className="flex justify-center lg:justify-end w-full">
+                <HeroCategoryCarousel categories={categories} />
+              </div>
+            </Reveal>
           )}
         </div>
       </section>
@@ -350,62 +411,91 @@ function HomePage() {
         <section className="border-b border-border py-12 lg:py-16 bg-white">
           <div className="container-page grid grid-cols-1 lg:grid-cols-2 gap-8 lg:gap-12 items-center">
             <div className="flex flex-col items-start max-w-xl">
-              <p className="uppercase tracking-widest text-sm font-bold text-black mb-4">Testimonials</p>
-              <h2 className="text-2xl sm:text-4xl md:text-[40px] font-extrabold text-black leading-[1.1] mb-4 tracking-tight">
-                What our<br className="hidden lg:block"/> clients say
-              </h2>
-              <p className="text-lg text-gray-500 mb-8">
-                Trusted by hotels, restaurants and cafés across India.
-              </p>
-              <Button asChild size="lg" className="rounded-full bg-[#FFC300] hover:bg-[#e5af00] text-black font-semibold px-8 h-12 shadow-none border-none">
-                <Link to="/request-a-quote">
-                  Request a Quote
-                  <ArrowRight className="ml-2 h-4 w-4" aria-hidden="true" />
-                </Link>
-              </Button>
+              <Reveal direction="up">
+                <p className="uppercase tracking-widest text-sm font-bold text-black mb-4">
+                  Testimonials
+                </p>
+              </Reveal>
+              <Reveal direction="up" delay={0.1}>
+                <h2 className="text-2xl sm:text-4xl md:text-[40px] font-extrabold text-black leading-[1.1] mb-4 tracking-tight">
+                  What our
+                  <br className="hidden lg:block" /> clients say
+                </h2>
+              </Reveal>
+              <Reveal direction="up" delay={0.2}>
+                <p className="text-lg text-gray-500 mb-8">
+                  Trusted by hotels, restaurants and cafés across India.
+                </p>
+              </Reveal>
+              <Reveal direction="up" delay={0.3}>
+                <Button
+                  asChild
+                  size="lg"
+                  className="rounded-full bg-[#FFC300] hover:bg-[#e5af00] text-black font-semibold px-8 h-12 shadow-none border-none group"
+                >
+                  <Link to="/request-a-quote">
+                    Request a Quote
+                    <ArrowRight
+                      className="ml-2 h-4 w-4 group-hover:translate-x-1"
+                      aria-hidden="true"
+                    />
+                  </Link>
+                </Button>
+              </Reveal>
             </div>
-            <div className="w-full">
+            <Reveal direction="up" delay={0.4} className="w-full">
               <TestimonialCarousel testimonials={featuredTestimonials} />
-            </div>
+            </Reveal>
           </div>
         </section>
       ) : null}
 
       <section className="border-b border-border bg-surface py-14">
         <div className="container-page max-w-3xl">
-          <p className="eyebrow">About Gauge16</p>
-          <h2 className="mt-2 text-2xl font-extrabold sm:text-4xl md:text-[40px]">
-            A supply partner for hospitality operations
-          </h2>
-          <p className="mt-4 text-sm leading-relaxed text-muted-foreground">
-            {homepage.aboutSummary}
-          </p>
-          <p className="mt-4 text-sm leading-relaxed text-muted-foreground">
-            We supply tableware and crockery, buffet and service equipment, linen and towels, and
-            guest amenities to hotels, resorts, restaurants, banquet venues and catering businesses.
-          </p>
-          <Button asChild variant="outline" className="mt-7">
-            <Link to="/about">Learn More About Gauge16</Link>
-          </Button>
+          <Reveal direction="up">
+            <p className="eyebrow">About Gauge16</p>
+            <h2 className="mt-2 text-2xl font-extrabold sm:text-4xl md:text-[40px]">
+              A supply partner for hospitality operations
+            </h2>
+          </Reveal>
+          <Reveal direction="up" delay={0.1}>
+            <p className="mt-4 text-sm leading-relaxed text-muted-foreground">
+              {homepage.aboutSummary}
+            </p>
+            <p className="mt-4 text-sm leading-relaxed text-muted-foreground">
+              We supply tableware and crockery, buffet and service equipment, linen and towels, and
+              guest amenities to hotels, resorts, restaurants, banquet venues and catering
+              businesses.
+            </p>
+          </Reveal>
+          <Reveal direction="up" delay={0.2}>
+            <Button asChild variant="outline" className="mt-7">
+              <Link to="/about">Learn More About Gauge16</Link>
+            </Button>
+          </Reveal>
         </div>
       </section>
 
-
-
       {sections.showFeaturedProducts && recentProducts.length > 0 ? (
         <section className="container-page py-14">
-          <div className="grid grid-cols-[minmax(0,1fr)_auto] items-end gap-4">
-            <div className="min-w-0">
-              <p className="eyebrow">Our collection</p>
-              <h2 className="mt-2 text-2xl font-extrabold sm:text-4xl md:text-[40px]">Explore our products</h2>
+          <Reveal direction="up">
+            <div className="grid grid-cols-[minmax(0,1fr)_auto] items-end gap-4">
+              <div className="min-w-0">
+                <p className="eyebrow">Our collection</p>
+                <h2 className="mt-2 text-2xl font-extrabold sm:text-4xl md:text-[40px]">
+                  Explore our products
+                </h2>
+              </div>
+              <Link to="/products" className="shrink-0 text-sm font-semibold hover:underline">
+                View all
+              </Link>
             </div>
-            <Link to="/products" className="shrink-0 text-sm font-semibold hover:underline">
-              View all
-            </Link>
-          </div>
+          </Reveal>
           <div className="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
-            {recentProducts.map((product) => (
-              <ProductCard key={product.id} product={product} categoryName={categoryMap.get(product.categoryId)} />
+            {recentProducts.map((product, index) => (
+              <Reveal key={product.id} direction="up" delay={0.1 + index * 0.1}>
+                <ProductCard product={product} categoryName={categoryMap.get(product.categoryId)} />
+              </Reveal>
             ))}
           </div>
         </section>
@@ -414,25 +504,31 @@ function HomePage() {
       {reels.length > 0 ? (
         <section className="border-y border-border bg-surface py-14">
           <div className="container-page">
-            <div className="grid grid-cols-[minmax(0,1fr)_auto] items-end gap-4">
-              <div className="min-w-0">
-                <p className="eyebrow">Instagram</p>
-                <h2 className="mt-2 text-2xl font-extrabold sm:text-4xl md:text-[40px]">Latest Reels</h2>
+            <Reveal direction="up">
+              <div className="grid grid-cols-[minmax(0,1fr)_auto] items-end gap-4">
+                <div className="min-w-0">
+                  <p className="eyebrow">Instagram</p>
+                  <h2 className="mt-2 text-2xl font-extrabold sm:text-4xl md:text-[40px]">
+                    Latest Reels
+                  </h2>
+                </div>
+                {siteSettings.instagram ? (
+                  <a
+                    href={siteSettings.instagram}
+                    target="_blank"
+                    rel="noreferrer noopener"
+                    className="shrink-0 text-sm font-semibold hover:underline"
+                  >
+                    Follow us
+                  </a>
+                ) : null}
               </div>
-              {siteSettings.instagram ? (
-                <a
-                  href={siteSettings.instagram}
-                  target="_blank"
-                  rel="noreferrer noopener"
-                  className="shrink-0 text-sm font-semibold hover:underline"
-                >
-                  Follow us
-                </a>
-              ) : null}
-            </div>
+            </Reveal>
             <div className="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
-              {reels.map((reel) => (
-                <ReelCard key={reel.id} reel={reel} />
+              {reels.map((reel, index) => (
+                <Reveal key={reel.id} direction="up" delay={0.1 + index * 0.1}>
+                  <ReelCard reel={reel} />
+                </Reveal>
               ))}
             </div>
           </div>
@@ -441,24 +537,32 @@ function HomePage() {
 
       <section className="container-page py-16">
         <div className="rounded-lg border border-border bg-primary px-6 py-12 text-center text-primary-foreground sm:px-12">
-          <h2 className="text-2xl font-extrabold sm:text-4xl md:text-[40px]">Tell us what your property needs</h2>
-          <p className="mx-auto mt-3 max-w-xl text-sm leading-relaxed opacity-90">
-            Send your requirement with quantities and we'll come back with available options and a
-            quotation.
-          </p>
-          <div className="mt-7 flex flex-wrap justify-center gap-3">
-            <Button asChild size="lg" variant="secondary">
-              <Link to="/request-a-quote">Request a quote</Link>
-            </Button>
-            <Button
-              asChild
-              size="lg"
-              variant="outline"
-              className="border-primary-foreground/50 bg-transparent text-primary-foreground hover:bg-primary-foreground hover:text-primary"
-            >
-              <Link to="/contact">Contact us</Link>
-            </Button>
-          </div>
+          <Reveal direction="up">
+            <h2 className="text-2xl font-extrabold sm:text-4xl md:text-[40px]">
+              Tell us what your property needs
+            </h2>
+          </Reveal>
+          <Reveal direction="up" delay={0.1}>
+            <p className="mx-auto mt-3 max-w-xl text-sm leading-relaxed opacity-90">
+              Send your requirement with quantities and we'll come back with available options and a
+              quotation.
+            </p>
+          </Reveal>
+          <Reveal direction="up" delay={0.2}>
+            <div className="mt-7 flex flex-wrap justify-center gap-3">
+              <Button asChild size="lg" variant="secondary">
+                <Link to="/request-a-quote">Request a quote</Link>
+              </Button>
+              <Button
+                asChild
+                size="lg"
+                variant="outline"
+                className="border-primary-foreground/50 bg-transparent text-primary-foreground hover:bg-primary-foreground hover:text-primary"
+              >
+                <Link to="/contact">Contact us</Link>
+              </Button>
+            </div>
+          </Reveal>
         </div>
       </section>
     </>

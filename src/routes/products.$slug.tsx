@@ -11,6 +11,7 @@ import {
 import { useWhatsappUrl } from "@/lib/site-settings-context";
 import { useResolvedImageUrls } from "@/lib/product-images";
 import type { Category, Product } from "@/lib/types";
+import { Reveal } from "@/components/ui/reveal";
 
 export const Route = createFileRoute("/products/$slug")({
   loader: async ({ params }) => {
@@ -32,7 +33,10 @@ export const Route = createFileRoute("/products/$slug")({
   head: ({ loaderData }) => {
     if (!loaderData) {
       return {
-        meta: [{ title: "Product not found — Gauge16 Hotelwares" }, { name: "robots", content: "noindex" }],
+        meta: [
+          { title: "Product not found — Gauge16 Hotelwares" },
+          { name: "robots", content: "noindex" },
+        ],
       };
     }
     const { product } = loaderData;
@@ -121,78 +125,92 @@ function ProductDetailPage() {
       </div>
 
       <div className="container-page grid gap-10 py-12 lg:grid-cols-2">
-        <ProductImageGallery images={product.images} productName={product.name} />
+        <Reveal direction="up">
+          <ProductImageGallery images={product.images} productName={product.name} />
+        </Reveal>
 
         <div className="min-w-0">
-          {category ? (
-            <Link
-              to="/products"
-              search={{ category: category.slug }}
-              className="eyebrow hover:underline"
-            >
-              {category.name}
-            </Link>
-          ) : null}
-          <h1 className="mt-3 text-3xl font-extrabold sm:text-4xl">{product.name}</h1>
-          <p className="mt-4 text-base leading-relaxed text-muted-foreground">
-            {product.shortDescription}
-          </p>
+          <Reveal direction="up" delay={0.1}>
+            {category ? (
+              <Link
+                to="/products"
+                search={{ category: category.slug }}
+                className="eyebrow hover:underline"
+              >
+                {category.name}
+              </Link>
+            ) : null}
+            <h1 className="mt-3 text-3xl font-extrabold sm:text-4xl">{product.name}</h1>
+            <p className="mt-4 text-base leading-relaxed text-muted-foreground">
+              {product.shortDescription}
+            </p>
+          </Reveal>
 
           {product.detailedDescription ? (
-            <div className="mt-8">
-              <h2 className="text-base font-bold">Description</h2>
-              <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
-                {product.detailedDescription}
-              </p>
-            </div>
+            <Reveal direction="up" delay={0.2}>
+              <div className="mt-8">
+                <h2 className="text-base font-bold">Description</h2>
+                <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
+                  {product.detailedDescription}
+                </p>
+              </div>
+            </Reveal>
           ) : null}
 
           {product.specifications ? (
-            <div className="mt-8">
-              <h2 className="text-base font-bold">Details &amp; specifications</h2>
-              <ul className="mt-2 space-y-1.5 text-sm text-muted-foreground">
-                {product.specifications
-                  .split("\n")
-                  .filter(Boolean)
-                  .map((line) => (
-                    <li key={line} className="border-b border-border pb-1.5">
-                      {line}
-                    </li>
-                  ))}
-              </ul>
-            </div>
+            <Reveal direction="up" delay={0.3}>
+              <div className="mt-8">
+                <h2 className="text-base font-bold">Details &amp; specifications</h2>
+                <ul className="mt-2 space-y-1.5 text-sm text-muted-foreground">
+                  {product.specifications
+                    .split("\n")
+                    .filter(Boolean)
+                    .map((line) => (
+                      <li key={line} className="border-b border-border pb-1.5">
+                        {line}
+                      </li>
+                    ))}
+                </ul>
+              </div>
+            </Reveal>
           ) : null}
 
-          <div className="mt-9 flex flex-wrap gap-3">
-            <Button asChild size="lg">
-              <Link to="/request-a-quote" search={{ product: product.slug }}>
-                Request a quote
-              </Link>
-            </Button>
-            <Button asChild size="lg" variant="outline">
-              <a
-                href={whatsappUrl(`Hello Gauge16, I'd like details on ${product.name}.`)}
-                target="_blank"
-                rel="noreferrer noopener"
-              >
-                <MessageCircle className="mr-2 h-4 w-4" aria-hidden="true" />
-                WhatsApp enquiry
-              </a>
-            </Button>
-          </div>
-          <p className="mt-4 text-xs text-muted-foreground">
-            Pricing is shared by quotation based on quantity and specification.
-          </p>
+          <Reveal direction="up" delay={0.4}>
+            <div className="mt-9 flex flex-wrap gap-3">
+              <Button asChild size="lg">
+                <Link to="/request-a-quote" search={{ product: product.slug }}>
+                  Request a quote
+                </Link>
+              </Button>
+              <Button asChild size="lg" variant="outline">
+                <a
+                  href={whatsappUrl(`Hello Gauge16, I'd like details on ${product.name}.`)}
+                  target="_blank"
+                  rel="noreferrer noopener"
+                >
+                  <MessageCircle className="mr-2 h-4 w-4" aria-hidden="true" />
+                  WhatsApp enquiry
+                </a>
+              </Button>
+            </div>
+            <p className="mt-4 text-xs text-muted-foreground">
+              Pricing is shared by quotation based on quantity and specification.
+            </p>
+          </Reveal>
         </div>
       </div>
 
       {related.length > 0 ? (
         <section className="border-t border-border bg-surface py-14">
           <div className="container-page">
-            <h2 className="text-2xl font-extrabold">Related products</h2>
+            <Reveal direction="up">
+              <h2 className="text-2xl font-extrabold">Related products</h2>
+            </Reveal>
             <div className="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-              {related.map((p) => (
-                <ProductCard key={p.id} product={p} categoryName={categoryMap.get(p.categoryId)} />
+              {related.map((p, index) => (
+                <Reveal key={p.id} direction="up" delay={0.1 + index * 0.1}>
+                  <ProductCard product={p} categoryName={categoryMap.get(p.categoryId)} />
+                </Reveal>
               ))}
             </div>
           </div>
@@ -235,6 +253,3 @@ function ProductDetailError() {
     </div>
   );
 }
-
-
-

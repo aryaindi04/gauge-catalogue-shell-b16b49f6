@@ -3,6 +3,7 @@ import { Clock, Instagram, Mail, MapPin, MessageCircle, Phone } from "lucide-rea
 import { Button } from "@/components/ui/button";
 import { PageHeader } from "@/components/site/page-header";
 import { useSiteSettings, useWhatsappUrl } from "@/lib/site-settings-context";
+import { Reveal } from "@/components/ui/reveal";
 
 export const Route = createFileRoute("/contact")({
   head: () => ({
@@ -67,39 +68,47 @@ function ContactPage() {
 
       <div className="container-page py-12">
         <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-          {details.map(({ icon: Icon, label, value, href, external }) => (
-            <div key={label} className="rounded-lg border border-border bg-card p-6 shadow-card">
-              <Icon className="h-5 w-5 text-accent" aria-hidden="true" />
-              <h2 className="mt-4 text-sm font-semibold text-muted-foreground">{label}</h2>
-              {href ? (
-                <a
-                  href={href}
-                  {...(external ? { target: "_blank", rel: "noreferrer noopener" } : {})}
-                  className="mt-1 block break-words text-base font-bold hover:underline"
-                >
-                  {value}
-                </a>
-              ) : (
-                <p className="mt-1 break-words text-base font-bold">{value}</p>
-              )}
-            </div>
+          {details.map(({ icon: Icon, label, value, href, external }, index) => (
+            <Reveal key={label} direction="up" delay={0.1 + index * 0.1}>
+              <div className="rounded-lg border border-border bg-card p-6 shadow-card">
+                <Icon className="h-5 w-5 text-accent" aria-hidden="true" />
+                <h2 className="mt-4 text-sm font-semibold text-muted-foreground">{label}</h2>
+                {href ? (
+                  <a
+                    href={href}
+                    {...(external ? { target: "_blank", rel: "noreferrer noopener" } : {})}
+                    className="mt-1 block break-words text-base font-bold hover:underline"
+                  >
+                    {value}
+                  </a>
+                ) : (
+                  <p className="mt-1 break-words text-base font-bold">{value}</p>
+                )}
+              </div>
+            </Reveal>
           ))}
         </div>
 
         <div className="mt-10 rounded-lg border border-border bg-surface p-8 text-center">
-          <h2 className="text-xl font-extrabold">Have a specific requirement?</h2>
-          <p className="mx-auto mt-3 max-w-lg text-sm leading-relaxed text-muted-foreground">
-            Use the quote form to send product details and quantities so we can respond with
-            accurate options.
-          </p>
-          <Button asChild size="lg" className="mt-6">
-            <Link to="/request-a-quote">Request a quote</Link>
-          </Button>
+          <Reveal direction="up">
+            <h2 className="text-xl font-extrabold">Have a specific requirement?</h2>
+          </Reveal>
+          <Reveal direction="up" delay={0.1}>
+            <p className="mx-auto mt-3 max-w-lg text-sm leading-relaxed text-muted-foreground">
+              Use the quote form to send product details and quantities so we can respond with
+              accurate options.
+            </p>
+          </Reveal>
+          <Reveal direction="up" delay={0.2}>
+            <Button asChild size="lg" className="mt-6">
+              <Link to="/request-a-quote">Request a quote</Link>
+            </Button>
+          </Reveal>
         </div>
 
         <p className="mt-8 text-xs text-muted-foreground">
-          Contact details shown are placeholders for the prototype and will be replaced with verified
-          Gauge16 information.
+          Contact details shown are placeholders for the prototype and will be replaced with
+          verified Gauge16 information.
         </p>
       </div>
     </>

@@ -8,6 +8,7 @@ import { supabase } from "@/integrations/supabase/client";
 import type { Tables } from "@/integrations/supabase/types";
 import type { Category, Product } from "@/lib/types";
 import { calculateRelevanceScore, SEARCH_THRESHOLD } from "@/lib/search";
+import { Reveal } from "@/components/ui/reveal";
 
 type ProductSearch = { q?: string | undefined; category?: string | undefined };
 type DbProduct = Tables<"products">;
@@ -80,11 +81,17 @@ function ProductsPage() {
       setLoading(true);
       setLoadError(null);
 
-      const [{ data: productData, error: productError }, { data: categoryData, error: categoryError }] =
-        await Promise.all([
-          supabase.from("products").select("*").eq("active", true).order("created_at", { ascending: false }),
-          supabase.from("categories").select("*").eq("active", true).order("name"),
-        ]);
+      const [
+        { data: productData, error: productError },
+        { data: categoryData, error: categoryError },
+      ] = await Promise.all([
+        supabase
+          .from("products")
+          .select("*")
+          .eq("active", true)
+          .order("created_at", { ascending: false }),
+        supabase.from("categories").select("*").eq("active", true).order("name"),
+      ]);
 
       if (!mounted) return;
 
@@ -118,12 +125,10 @@ function ProductsPage() {
     const selectedCategory = categories.find((item) => item.slug === category);
     const query = (q ?? "").trim();
 
-    const pool = dbProducts
-      .map(mapProduct)
-      .filter((product) => {
-        const matchesCategory = !selectedCategory || product.categoryId === selectedCategory.id;
-        return matchesCategory;
-      });
+    const pool = dbProducts.map(mapProduct).filter((product) => {
+      const matchesCategory = !selectedCategory || product.categoryId === selectedCategory.id;
+      return matchesCategory;
+    });
 
     // No search query — return everything matching the category
     if (!query) return pool;
@@ -155,59 +160,63 @@ function ProductsPage() {
       />
 
       <div className="container-page py-10">
-        <div className="grid gap-4 lg:grid-cols-[1fr_2fr] lg:items-start">
-          <label className="relative block min-w-0">
-            <span className="sr-only">Search products</span>
-            <Search
-              className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground"
-              aria-hidden="true"
-            />
-            <Input
-              type="search"
-              value={q ?? ""}
-              placeholder="Search products, e.g. plates, chafing dish, towels"
-              className="pl-9"
-              onChange={(e) =>
-                navigate({
-                  to: ".",
-                  search: (prev) => ({ ...prev, q: e.target.value || undefined }),
-                  replace: true,
-                })
-              }
-            />
-          </label>
+        <Reveal direction="up">
+          <div className="grid gap-4 lg:grid-cols-[1fr_2fr] lg:items-start">
+            <label className="relative block min-w-0">
+              <span className="sr-only">Search products</span>
+              <Search
+                className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground"
+                aria-hidden="true"
+              />
+              <Input
+                type="search"
+                value={q ?? ""}
+                placeholder="Search products, e.g. plates, chafing dish, towels"
+                className="pl-9"
+                onChange={(e) =>
+                  navigate({
+                    to: ".",
+                    search: (prev) => ({ ...prev, q: e.target.value || undefined }),
+                    replace: true,
+                  })
+                }
+              />
+            </label>
 
-          <nav aria-label="Categories" className="flex flex-wrap gap-2">
-            <Link
-              to="/products"
-              search={(prev) => ({ ...prev, category: undefined })}
-              className={`rounded-full border px-3 py-1.5 text-sm font-medium transition-colors ${
-                category
-                  ? "border-border text-muted-foreground hover:text-foreground"
-                  : "border-primary bg-primary text-primary-foreground"
-              }`}
-            >
-              All
-            </Link>
-            {categories.map((c) => (
+            <nav aria-label="Categories" className="flex flex-wrap gap-2">
               <Link
-                key={c.id}
                 to="/products"
-                search={(prev) => ({ ...prev, category: c.slug })}
+                search={(prev) => ({ ...prev, category: undefined })}
                 className={`rounded-full border px-3 py-1.5 text-sm font-medium transition-colors ${
-                  category === c.slug
-                    ? "border-primary bg-primary text-primary-foreground"
-                    : "border-border text-muted-foreground hover:text-foreground"
+                  category
+                    ? "border-border text-muted-foreground hover:text-foreground"
+                    : "border-primary bg-primary text-primary-foreground"
                 }`}
               >
-                {c.name}
+                All
               </Link>
-            ))}
-          </nav>
-        </div>
+              {categories.map((c) => (
+                <Link
+                  key={c.id}
+                  to="/products"
+                  search={(prev) => ({ ...prev, category: c.slug })}
+                  className={`rounded-full border px-3 py-1.5 text-sm font-medium transition-colors ${
+                    category === c.slug
+                      ? "border-primary bg-primary text-primary-foreground"
+                      : "border-border text-muted-foreground hover:text-foreground"
+                  }`}
+                >
+                  {c.name}
+                </Link>
+              ))}
+            </nav>
+          </div>
+        </Reveal>
 
         <p className="mt-6 text-sm text-muted-foreground" aria-live="polite">
-          {loading ? "Loading products…" : `${results.length} ${results.length === 1 ? "product" : "products"}`}
+          {loading
+            ? "Loading products…"
+            : `${results.length} ${results.length === 1 ? "product" : "products"}`}
         </p>
 
         {loadError ? (
@@ -221,15 +230,16 @@ function ProductsPage() {
           </div>
         ) : results.length > 0 ? (
           <div className="mt-6 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-            {results.map((product) => {
+            {results.map((product, index) => {
               const productCategory = dbCategories.find((item) => item.id === product.categoryId);
               return (
-                <ProductCard
-                  key={product.id}
-                  product={product}
-                  categoryName={productCategory?.name}
-                  fallbackImage={productCategory?.image_url ?? undefined}
-                />
+                <Reveal key={product.id} direction="up" delay={0.1 + (index % 6) * 0.1}>
+                  <ProductCard
+                    product={product}
+                    categoryName={productCategory?.name}
+                    fallbackImage={productCategory?.image_url ?? undefined}
+                  />
+                </Reveal>
               );
             })}
           </div>
