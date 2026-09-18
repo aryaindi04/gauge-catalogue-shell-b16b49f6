@@ -35,7 +35,7 @@ export function Reveal({
         }}
         initial="hidden"
         whileInView="visible"
-        viewport={{ once: false, margin: "-50px" }}
+        viewport={{ once: true, margin: "-50px" }}
         transition={{ duration: 0.5, delay: delay, ease: [0.25, 1, 0.5, 1] }}
       >
         {children}

@@ -152,6 +152,7 @@ function TestimonialCarousel({ testimonials }: { testimonials: Testimonial[] }) 
 
 function HeroCategoryCarousel({ categories }: { categories: Category[] }) {
   const [activeIndex, setActiveIndex] = useState(0);
+  const [isHovered, setIsHovered] = useState(false);
 
   const displayCategories = useMemo(() => {
     if (categories.length === 0) return [];
@@ -164,12 +165,12 @@ function HeroCategoryCarousel({ categories }: { categories: Category[] }) {
   }, [categories]);
 
   useEffect(() => {
-    if (displayCategories.length === 0) return;
+    if (displayCategories.length === 0 || isHovered) return;
     const timer = setInterval(() => {
       setActiveIndex((prev) => prev + 1);
     }, 3200); // Slightly slower, premium pace
     return () => clearInterval(timer);
-  }, [displayCategories.length]);
+  }, [displayCategories.length, isHovered]);
 
   const N = displayCategories.length;
 
@@ -219,6 +220,8 @@ function HeroCategoryCarousel({ categories }: { categories: Category[] }) {
       <div
         className="relative w-full h-[280px] md:h-[320px] lg:h-[420px] mx-auto max-w-[1400px]"
         style={{ perspective: "1200px" }}
+        onMouseEnter={() => setIsHovered(true)}
+        onMouseLeave={() => setIsHovered(false)}
       >
         {/* Navigation Arrows */}
         <div className="absolute top-1/2 -translate-y-1/2 left-1/2 -translate-x-1/2 w-full max-w-[280px] md:max-w-[320px] lg:max-w-[520px] flex justify-between z-[60] pointer-events-none px-2">
@@ -272,38 +275,40 @@ function HeroCategoryCarousel({ categories }: { categories: Category[] }) {
                       search={{ category: category.slug }}
                       className="block w-full h-full relative group"
                     >
-                      <div className="absolute inset-x-1.5 lg:inset-x-2.5 top-1.5 lg:top-2.5 bottom-[64px] lg:bottom-[80px] rounded-[12px] lg:rounded-[16px] overflow-hidden bg-[#f9f9f9]">
+                      <div className="absolute inset-x-0 top-0 bottom-[72px] lg:bottom-[88px] overflow-hidden bg-[#f9f9f9]">
                         <img
                           src={category.image}
                           alt={category.name}
-                          className="w-full h-full object-contain mix-blend-multiply transition-transform duration-700 group-hover:scale-105 p-6"
+                          className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
                         />
+                        <div className="absolute bottom-0 left-0 right-0 h-[25%] bg-gradient-to-t from-white to-transparent pointer-events-none" />
                       </div>
-                      <div className="absolute bottom-0 inset-x-0 h-[64px] lg:h-[80px] px-4 flex flex-col justify-center items-center text-center">
-                        <h3 className="text-base lg:text-xl font-extrabold text-[#000814] truncate w-full">
+                      <div className="absolute bottom-0 inset-x-0 h-[72px] lg:h-[88px] px-4 lg:px-5 flex flex-row justify-between items-center bg-white">
+                        <h3 className="text-[18px] lg:text-[22px] font-extrabold text-[#000814] truncate pr-3">
                           {category.name}
                         </h3>
-                        <p className="text-[11px] lg:text-sm text-[#000814]/40 font-bold mt-0.5 lg:mt-1 uppercase tracking-widest">
-                          Explore
-                        </p>
+                        <div className="group/btn shrink-0 px-4 py-2 lg:py-2.5 rounded-full bg-[#000814] text-white flex items-center gap-1.5 text-[12px] lg:text-[14px] font-bold shadow-md transition-all duration-200 ease-out hover:bg-[#FFC300] hover:text-[#000814] hover:-translate-y-0.5 hover:shadow-lg">
+                          Explore <ArrowRight className="w-3.5 h-3.5 lg:w-4 lg:h-4 transition-transform duration-200 ease-out group-hover/btn:translate-x-1" />
+                        </div>
                       </div>
                     </Link>
                   ) : (
-                    <div className="block w-full h-full relative">
-                      <div className="absolute inset-x-1.5 lg:inset-x-2.5 top-1.5 lg:top-2.5 bottom-[64px] lg:bottom-[80px] rounded-[12px] lg:rounded-[16px] overflow-hidden bg-[#f9f9f9]">
+                    <div className="block w-full h-full relative group">
+                      <div className="absolute inset-x-0 top-0 bottom-[72px] lg:bottom-[88px] overflow-hidden bg-[#f9f9f9]">
                         <img
                           src={category.image}
                           alt={category.name}
-                          className="w-full h-full object-contain mix-blend-multiply p-6"
+                          className="w-full h-full object-cover"
                         />
+                        <div className="absolute bottom-0 left-0 right-0 h-[25%] bg-gradient-to-t from-white to-transparent pointer-events-none" />
                       </div>
-                      <div className="absolute bottom-0 inset-x-0 h-[64px] lg:h-[80px] px-4 flex flex-col justify-center items-center text-center">
-                        <h3 className="text-base lg:text-xl font-extrabold text-[#000814] truncate w-full">
+                      <div className="absolute bottom-0 inset-x-0 h-[72px] lg:h-[88px] px-4 lg:px-5 flex flex-row justify-between items-center bg-white">
+                        <h3 className="text-[18px] lg:text-[22px] font-extrabold text-[#000814] truncate pr-3">
                           {category.name}
                         </h3>
-                        <p className="text-[11px] lg:text-sm text-[#000814]/40 font-bold mt-0.5 lg:mt-1 uppercase tracking-widest">
-                          Explore
-                        </p>
+                        <div className="group/btn shrink-0 px-4 py-2 lg:py-2.5 rounded-full bg-[#000814] text-white flex items-center gap-1.5 text-[12px] lg:text-[14px] font-bold shadow-md transition-all duration-200 ease-out hover:bg-[#FFC300] hover:text-[#000814] hover:-translate-y-0.5 hover:shadow-lg">
+                          Explore <ArrowRight className="w-3.5 h-3.5 lg:w-4 lg:h-4 transition-transform duration-200 ease-out group-hover/btn:translate-x-1" />
+                        </div>
                       </div>
                     </div>
                   )}
