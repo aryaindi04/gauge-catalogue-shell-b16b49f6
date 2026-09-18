@@ -60,7 +60,7 @@ export function ProductCard({
           <Link
             to="/request-a-quote"
             search={{ product: product.slug }}
-            className="text-muted-foreground hover:text-foreground"
+            className="text-foreground hover:underline"
           >
             Request quote
           </Link>

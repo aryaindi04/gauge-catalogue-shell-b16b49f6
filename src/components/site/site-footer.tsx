@@ -94,7 +94,14 @@ export function SiteFooter() {
             <ul className="mt-4 space-y-3 text-sm text-muted-foreground">
               <li className="flex gap-2">
                 <MapPin className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
-                <span>{siteSettings.address}</span>
+                <a
+                  href="https://maps.app.goo.gl/4bR4LJzRwDZaavXVA?g_st=aw"
+                  target="_blank"
+                  rel="noreferrer noopener"
+                  className="hover:underline"
+                >
+                  {siteSettings.address}
+                </a>
               </li>
               <li className="flex gap-2">
                 <Clock className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />

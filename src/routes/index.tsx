@@ -537,16 +537,16 @@ function HomePage() {
       {sections.showFeaturedProducts && recentProducts.length > 0 ? (
         <section className="container-page py-14">
           <Reveal direction="up">
-            <div className="grid grid-cols-[minmax(0,1fr)_auto] items-end gap-4">
-              <div className="min-w-0">
-                <p className="eyebrow">Our collection</p>
-                <h2 className="mt-2 text-2xl font-extrabold sm:text-4xl md:text-[40px]">
+            <div className="flex flex-col">
+              <p className="eyebrow">Our collection</p>
+              <div className="mt-2 flex items-center justify-between gap-4">
+                <h2 className="min-w-0 text-2xl font-extrabold sm:text-4xl md:text-[40px]">
                   Explore our products
                 </h2>
+                <Link to="/products" className="shrink-0 text-sm md:text-base font-semibold hover:underline">
+                  View all
+                </Link>
               </div>
-              <Link to="/products" className="shrink-0 text-sm font-semibold hover:underline">
-                View all
-              </Link>
             </div>
           </Reveal>
           <div className="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
