@@ -3,8 +3,8 @@
 @import "tw-animate-css";
 
 @custom-variant dark (&:is(.dark *));
-@custom-variant hover (&:hover);
-@custom-variant group-hover (:is(.group:hover) &);
+@custom-variant hover (@media (hover: hover) { &:hover }, &.touch-hover);
+@custom-variant group-hover (@media (hover: hover) { :is(.group:hover) & }, :is(.group.touch-hover) &);
 
 /*
  * Gauge16 Hotelwares design system.
@@ -201,9 +201,4 @@
     transform: scaleX(0.95);
     opacity: 1;
   }
-}
-
-/* Momentarily removes pointer-events to clear sticky :hover on touch devices */
-.touch-hover-clear {
-  pointer-events: none !important;
 }

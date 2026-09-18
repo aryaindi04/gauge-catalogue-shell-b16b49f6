@@ -129,21 +129,31 @@ function RootComponent() {
   const { queryClient } = Route.useRouteContext();
 
   useEffect(() => {
-    const handleTouchEnd = (e: TouchEvent) => {
+    let activeTouchElement: HTMLElement | null = null;
+
+    const handleTouchStart = (e: TouchEvent) => {
       const target = (e.target as Element).closest('button, a, [role="button"], .group\\/btn');
       if (!target) return;
-      
-      const el = target as HTMLElement;
-      // Immediately clear the sticky hover state by briefly disabling pointer events
-      el.classList.add('touch-hover-clear');
-      setTimeout(() => {
-        el.classList.remove('touch-hover-clear');
-      }, 50);
+      activeTouchElement = target as HTMLElement;
+      activeTouchElement.classList.add('touch-hover');
     };
 
+    const handleTouchEnd = () => {
+      if (activeTouchElement) {
+        const el = activeTouchElement;
+        setTimeout(() => {
+          el.classList.remove('touch-hover');
+        }, 50);
+        activeTouchElement = null;
+      }
+    };
+
+    document.addEventListener('touchstart', handleTouchStart, { passive: true });
     document.addEventListener('touchend', handleTouchEnd, { passive: true });
     document.addEventListener('touchcancel', handleTouchEnd, { passive: true });
+    
     return () => {
+      document.removeEventListener('touchstart', handleTouchStart);
       document.removeEventListener('touchend', handleTouchEnd);
       document.removeEventListener('touchcancel', handleTouchEnd);
     };
