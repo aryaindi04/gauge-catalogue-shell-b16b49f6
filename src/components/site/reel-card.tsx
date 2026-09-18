@@ -20,7 +20,7 @@ export function ReelCard({ reel }: { reel: InstagramReel }) {
           className="absolute inset-0 grid place-items-center bg-foreground/25 pointer-events-none"
           aria-hidden="true"
         >
-          <span className="grid h-12 w-12 place-items-center rounded-full bg-white hover:bg-[#FFC300] hover:scale-[1.05] transition-all duration-200 ease-out pointer-events-auto">
+          <span className="group/btn grid h-12 w-12 place-items-center rounded-full bg-white hover:bg-[#FFC300] hover:scale-[1.05] transition-all duration-200 ease-out pointer-events-auto">
             <Play className="h-5 w-5 text-[#000814]" />
           </span>
         </span>
