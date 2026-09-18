@@ -237,7 +237,7 @@ function HeroCategoryCarousel({ categories }: { categories: Category[] }) {
             return (
               <div
                 key={`${category.id}-${index}`}
-                className={`absolute top-1/2 -translate-y-1/2 left-1/2 w-[220px] md:w-[240px] lg:w-[320px] h-[264px] md:h-[288px] lg:h-[384px] will-change-transform ${!isActive ? "cursor-pointer" : ""}`}
+                className={`absolute top-1/2 -translate-y-1/2 left-1/2 w-[220px] md:w-[240px] lg:w-[320px] h-[280px] md:h-[288px] lg:h-[384px] will-change-transform ${!isActive ? "cursor-pointer" : ""}`}
                 style={{
                   ...getCardStyle(index),
                   transformOrigin: "center center",
@@ -258,7 +258,7 @@ function HeroCategoryCarousel({ categories }: { categories: Category[] }) {
                       search={{ category: category.slug }}
                       className="block w-full h-full relative group"
                     >
-                      <div className="absolute inset-x-0 top-0 bottom-[72px] lg:bottom-[88px] overflow-hidden bg-[#f9f9f9]">
+                      <div className="absolute inset-x-0 top-0 bottom-[96px] md:bottom-[72px] lg:bottom-[88px] overflow-hidden bg-[#f9f9f9]">
                         <img
                           src={category.image}
                           alt={category.name}
@@ -266,8 +266,8 @@ function HeroCategoryCarousel({ categories }: { categories: Category[] }) {
                         />
                         <div className="absolute bottom-0 left-0 right-0 h-[25%] bg-gradient-to-t from-white to-transparent pointer-events-none" />
                       </div>
-                      <div className="absolute bottom-0 inset-x-0 h-[72px] lg:h-[88px] px-4 lg:px-5 flex flex-row justify-between items-center bg-white">
-                        <h3 className="text-[18px] lg:text-[22px] font-extrabold text-[#000814] truncate pr-3">
+                      <div className="absolute bottom-0 inset-x-0 h-[96px] md:h-[72px] lg:h-[88px] px-4 lg:px-5 flex flex-col md:flex-row justify-center md:justify-between items-start md:items-center gap-1.5 md:gap-0 bg-white">
+                        <h3 className="text-[18px] lg:text-[22px] font-extrabold text-[#000814] w-full text-left leading-tight md:truncate md:pr-3">
                           {category.name}
                         </h3>
                         <div className="group/btn shrink-0 px-4 py-2 lg:py-2.5 rounded-full bg-[#000814] text-white flex items-center gap-1.5 text-[12px] lg:text-[14px] font-bold shadow-md transition-all duration-200 ease-out hover:bg-[#FFC300] hover:text-[#000814] hover:-translate-y-0.5 hover:shadow-lg">
@@ -277,7 +277,7 @@ function HeroCategoryCarousel({ categories }: { categories: Category[] }) {
                     </Link>
                   ) : (
                     <div className="block w-full h-full relative group">
-                      <div className="absolute inset-x-0 top-0 bottom-[72px] lg:bottom-[88px] overflow-hidden bg-[#f9f9f9]">
+                      <div className="absolute inset-x-0 top-0 bottom-[96px] md:bottom-[72px] lg:bottom-[88px] overflow-hidden bg-[#f9f9f9]">
                         <img
                           src={category.image}
                           alt={category.name}
@@ -285,8 +285,8 @@ function HeroCategoryCarousel({ categories }: { categories: Category[] }) {
                         />
                         <div className="absolute bottom-0 left-0 right-0 h-[25%] bg-gradient-to-t from-white to-transparent pointer-events-none" />
                       </div>
-                      <div className="absolute bottom-0 inset-x-0 h-[72px] lg:h-[88px] px-4 lg:px-5 flex flex-row justify-between items-center bg-white">
-                        <h3 className="text-[18px] lg:text-[22px] font-extrabold text-[#000814] truncate pr-3">
+                      <div className="absolute bottom-0 inset-x-0 h-[96px] md:h-[72px] lg:h-[88px] px-4 lg:px-5 flex flex-col md:flex-row justify-center md:justify-between items-start md:items-center gap-1.5 md:gap-0 bg-white">
+                        <h3 className="text-[18px] lg:text-[22px] font-extrabold text-[#000814] w-full text-left leading-tight md:truncate md:pr-3">
                           {category.name}
                         </h3>
                         <div className="group/btn shrink-0 px-4 py-2 lg:py-2.5 rounded-full bg-[#000814] text-white flex items-center gap-1.5 text-[12px] lg:text-[14px] font-bold shadow-md transition-all duration-200 ease-out hover:bg-[#FFC300] hover:text-[#000814] hover:-translate-y-0.5 hover:shadow-lg">
