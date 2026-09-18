@@ -1,5 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useCallback, useEffect, useState, useMemo } from "react";
+import { useCallback, useEffect, useState, useMemo, useRef } from "react";
 import { ArrowRight, Star, ChevronLeft, ChevronRight } from "lucide-react";
 import heroImage from "@/assets/hero-hotelware.jpg";
 import { ProductCard } from "@/components/site/product-card";
@@ -62,6 +62,9 @@ function TestimonialCarousel({ testimonials }: { testimonials: Testimonial[] }) 
   const [api, setApi] = useState<CarouselApi>();
   const [currentIndex, setCurrentIndex] = useState(0);
   const [slideCount, setSlideCount] = useState(0);
+  const [isHovered, setIsHovered] = useState(false);
+  const timeRemainingRef = useRef(4000);
+  const lastTickRef = useRef(Date.now());
 
   const onSelect = useCallback(() => {
     if (!api) return;
@@ -79,9 +82,36 @@ function TestimonialCarousel({ testimonials }: { testimonials: Testimonial[] }) 
       api.off("reInit", onSelect);
     };
   }, [api, onSelect]);
+
+  useEffect(() => {
+    if (!api) return;
+    
+    let timeout: ReturnType<typeof setTimeout>;
+
+    if (isHovered) {
+      const elapsed = Date.now() - lastTickRef.current;
+      timeRemainingRef.current = Math.max(0, timeRemainingRef.current - elapsed);
+    } else {
+      lastTickRef.current = Date.now();
+      const tick = () => {
+        api.scrollNext();
+        timeRemainingRef.current = 4000;
+        lastTickRef.current = Date.now();
+        timeout = setTimeout(tick, 4000);
+      };
+      timeout = setTimeout(tick, timeRemainingRef.current);
+    }
+    
+    return () => clearTimeout(timeout);
+  }, [api, isHovered]);
+
   return (
-    <div className="relative w-full">
-      <Carousel setApi={setApi} opts={{ align: "start", loop: false }} className="w-full">
+    <div 
+      className="relative w-full"
+      onMouseEnter={() => setIsHovered(true)}
+      onMouseLeave={() => setIsHovered(false)}
+    >
+      <Carousel setApi={setApi} opts={{ align: "start", loop: true }} className="w-full">
         <CarouselContent className="-ml-4 md:-ml-6">
           {testimonials.map((t) => {
             const text = t.testimonial;
@@ -90,8 +120,9 @@ function TestimonialCarousel({ testimonials }: { testimonials: Testimonial[] }) 
 
             return (
               <CarouselItem key={t.id} className="pl-4 md:pl-6 basis-full">
-                <div className="mx-auto flex h-full w-full max-w-[440px] flex-col rounded-[20px] bg-[#F7F7F5] p-6 sm:p-8">
-                  <div className="mb-5">
+                <Reveal direction="up" delay={0.4} className="h-full">
+                  <div className="mx-auto flex h-full w-full max-w-[440px] flex-col rounded-[20px] bg-[#F7F7F5] p-6 sm:p-8">
+                    <div className="mb-5">
                     <svg
                       width="36"
                       height="26"
@@ -124,6 +155,7 @@ function TestimonialCarousel({ testimonials }: { testimonials: Testimonial[] }) 
                     </div>
                   </footer>
                 </div>
+                </Reveal>
               </CarouselItem>
             );
           })}
@@ -153,6 +185,8 @@ function TestimonialCarousel({ testimonials }: { testimonials: Testimonial[] }) 
 function HeroCategoryCarousel({ categories }: { categories: Category[] }) {
   const [activeIndex, setActiveIndex] = useState(0);
   const [isHovered, setIsHovered] = useState(false);
+  const timeRemainingRef = useRef(3200);
+  const lastTickRef = useRef(Date.now());
 
   const displayCategories = useMemo(() => {
     if (categories.length === 0) return [];
@@ -165,11 +199,25 @@ function HeroCategoryCarousel({ categories }: { categories: Category[] }) {
   }, [categories]);
 
   useEffect(() => {
-    if (displayCategories.length === 0 || isHovered) return;
-    const timer = setInterval(() => {
-      setActiveIndex((prev) => prev + 1);
-    }, 3200); // Slightly slower, premium pace
-    return () => clearInterval(timer);
+    if (displayCategories.length === 0) return;
+    
+    let timeout: ReturnType<typeof setTimeout>;
+
+    if (isHovered) {
+      const elapsed = Date.now() - lastTickRef.current;
+      timeRemainingRef.current = Math.max(0, timeRemainingRef.current - elapsed);
+    } else {
+      lastTickRef.current = Date.now();
+      const tick = () => {
+        setActiveIndex((prev) => prev + 1);
+        timeRemainingRef.current = 3200;
+        lastTickRef.current = Date.now();
+        timeout = setTimeout(tick, 3200);
+      };
+      timeout = setTimeout(tick, timeRemainingRef.current);
+    }
+
+    return () => clearTimeout(timeout);
   }, [displayCategories.length, isHovered]);
 
   const N = displayCategories.length;
@@ -453,9 +501,9 @@ function HomePage() {
                 </Button>
               </Reveal>
             </div>
-            <Reveal direction="up" delay={0.4} className="w-full">
+            <div className="w-full">
               <TestimonialCarousel testimonials={featuredTestimonials} />
-            </Reveal>
+            </div>
           </div>
         </section>
       ) : null}
