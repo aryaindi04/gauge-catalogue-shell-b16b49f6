@@ -34,7 +34,10 @@ export function SiteHeader() {
       <div className="mx-auto flex max-w-[1600px] items-center justify-between px-4 py-4 md:px-[24px] lg:px-[40px] md:py-[16px] lg:py-[18px] gap-2 lg:gap-4">
         <Wordmark />
 
-        <nav aria-label="Main" className="hidden md:flex shrink-0 items-center gap-0 lg:gap-1 bg-[#f2f1ec] rounded-full p-1 lg:p-[5px] lg:absolute lg:left-1/2 lg:-translate-x-1/2">
+        <nav
+          aria-label="Main"
+          className="hidden md:flex shrink-0 items-center gap-0 lg:gap-1 bg-[#f2f1ec] rounded-full p-1 lg:p-[5px] lg:absolute lg:left-1/2 lg:-translate-x-1/2"
+        >
           {navItems.map((item) => (
             <Link
               key={item.to}
