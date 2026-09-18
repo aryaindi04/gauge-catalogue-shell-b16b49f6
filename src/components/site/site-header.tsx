@@ -55,7 +55,7 @@ export function SiteHeader() {
         <div className="flex items-center gap-2 md:gap-4">
           <Button
             asChild
-            className="hidden md:inline-flex shrink-0 bg-[#FFC300] font-semibold text-black hover:bg-[#e5af00] rounded-full px-4 md:px-[20px] lg:px-[26px] h-auto py-2 md:py-[10px] lg:py-[12px] shadow-none border-none text-[13px] md:text-[14px]"
+            className="hidden md:inline-flex shrink-0 bg-[#FFC300] text-[#000814] border border-[#000814] hover:bg-[#000814] hover:text-[#FFFFFF] transition-colors duration-200 ease-out rounded-full px-4 md:px-[20px] lg:px-[26px] h-auto py-2 md:py-[10px] lg:py-[12px] shadow-none font-semibold text-[13px] md:text-[14px]"
           >
             <Link to="/request-a-quote">Request a Quote</Link>
           </Button>
@@ -80,7 +80,7 @@ export function SiteHeader() {
                     {item.label}
                   </Link>
                 ))}
-                <Button asChild className="mt-6">
+                <Button asChild className="mt-6 bg-[#FFC300] text-[#000814] border border-[#000814] hover:bg-[#000814] hover:text-[#FFFFFF] transition-colors duration-200 ease-out">
                   <Link to="/request-a-quote" onClick={() => setOpen(false)}>
                     Request a Quote
                   </Link>

@@ -318,10 +318,10 @@ function QuotePage() {
                 <Button
                   type="submit"
                   size="lg"
-                  className="mt-7 w-full sm:w-auto"
+                  className="mt-7 w-full sm:w-auto bg-[#FFC300] text-[#000814] border border-[#000814] hover:bg-[#000814] hover:text-[#FFFFFF] transition-colors duration-200 ease-out"
                   disabled={submitting}
                 >
-                  {submitting ? "Submitting…" : "Submit enquiry"}
+                  {submitting ? "Submitting." : "Submit enquiry"}
                 </Button>
               </Reveal>
               <Reveal direction="up" delay={0.5}>

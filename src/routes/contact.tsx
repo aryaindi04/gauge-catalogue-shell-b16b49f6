@@ -69,8 +69,8 @@ function ContactPage() {
       <div className="container-page py-12">
         <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
           {details.map(({ icon: Icon, label, value, href, external }, index) => (
-            <Reveal key={label} direction="up" delay={0.1 + index * 0.1}>
-              <div className="rounded-lg border border-border bg-card p-6 shadow-card">
+            <Reveal key={label} direction="up" delay={0.1 + index * 0.1} className="h-full">
+              <div className="rounded-lg border border-border bg-card p-6 shadow-card h-full flex flex-col">
                 <Icon className="h-5 w-5 text-accent" aria-hidden="true" />
                 <h2 className="mt-4 text-sm font-semibold text-muted-foreground">{label}</h2>
                 {href ? (
@@ -82,7 +82,7 @@ function ContactPage() {
                     {value}
                   </a>
                 ) : (
-                  <p className="mt-1 break-words text-base font-bold">{value}</p>
+                  <p className="mt-1 break-words text-base font-bold whitespace-pre-wrap">{value}</p>
                 )}
               </div>
             </Reveal>
@@ -100,7 +100,7 @@ function ContactPage() {
             </p>
           </Reveal>
           <Reveal direction="up" delay={0.2}>
-            <Button asChild size="lg" className="mt-6">
+            <Button asChild size="lg" className="mt-6 bg-[#FFC300] text-[#000814] border border-[#000814] hover:bg-[#000814] hover:text-[#FFFFFF] transition-colors duration-200 ease-out">
               <Link to="/request-a-quote">Request a quote</Link>
             </Button>
           </Reveal>
