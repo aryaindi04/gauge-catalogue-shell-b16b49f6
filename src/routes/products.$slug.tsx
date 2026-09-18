@@ -177,7 +177,7 @@ function ProductDetailPage() {
 
           <Reveal direction="up" delay={0.4}>
             <div className="mt-9 flex flex-wrap gap-3">
-              <Button asChild size="lg">
+              <Button asChild size="lg" className="bg-[#FFC300] text-[#000814] border border-[#000814] hover:bg-[#000814] hover:text-[#FFFFFF] transition-colors duration-200 ease-out">
                 <Link to="/request-a-quote" search={{ product: product.slug }}>
                   Request a quote
                 </Link>
@@ -231,7 +231,7 @@ function ProductNotFound() {
       </p>
       <Link
         to="/products"
-        className="mt-8 inline-flex items-center justify-center rounded-md bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground hover:bg-primary/90"
+        className="mt-8 inline-flex items-center justify-center rounded-md px-4 py-2 text-sm font-semibold bg-[#000814] text-white border border-[#000814] hover:bg-[#FFC300] hover:text-[#000814] transition-colors duration-200 ease-out"
       >
         Browse products
       </Link>

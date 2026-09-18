@@ -29,6 +29,7 @@ export function Reveal({
   return (
     <div style={{ width }} className={className}>
       <motion.div
+        className={className?.includes("h-full") ? "h-full" : undefined}
         variants={{
           hidden: { opacity: 0, y: shouldReduceMotion ? 0 : y, x: shouldReduceMotion ? 0 : x },
           visible: { opacity: 1, y: 0, x: 0 },

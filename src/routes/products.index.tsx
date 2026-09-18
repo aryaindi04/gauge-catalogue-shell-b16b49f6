@@ -255,7 +255,7 @@ function ProductsPage() {
             </p>
             <Link
               to="/request-a-quote"
-              className="mt-6 inline-flex items-center justify-center rounded-md bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground hover:bg-primary/90"
+              className="mt-6 inline-flex items-center justify-center rounded-md px-4 py-2 text-sm font-semibold bg-[#FFC300] text-[#000814] border border-[#000814] hover:bg-[#000814] hover:text-[#FFFFFF] transition-colors duration-200 ease-out"
             >
               Request a quote
             </Link>

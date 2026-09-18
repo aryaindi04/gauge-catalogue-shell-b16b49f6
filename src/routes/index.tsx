@@ -208,43 +208,26 @@ function HeroCategoryCarousel({ categories }: { categories: Category[] }) {
   if (categories.length === 0) return null;
 
   return (
-    <div
-      className="w-full mt-10 lg:mt-0 lg:pb-0"
-      style={{
-        maskImage:
-          "linear-gradient(to right, transparent 0%, black 10%, black 90%, transparent 100%)",
-        WebkitMaskImage:
-          "linear-gradient(to right, transparent 0%, black 10%, black 90%, transparent 100%)",
-      }}
-    >
+    <div className="relative w-full mt-10 lg:mt-0 lg:pb-0">
       <div
-        className="relative w-full h-[280px] md:h-[320px] lg:h-[420px] mx-auto max-w-[1400px]"
-        style={{ perspective: "1200px" }}
-        onMouseEnter={() => setIsHovered(true)}
-        onMouseLeave={() => setIsHovered(false)}
+        className="w-full"
+        style={{
+          maskImage:
+            "linear-gradient(to right, transparent 0%, black 10%, black 90%, transparent 100%)",
+          WebkitMaskImage:
+            "linear-gradient(to right, transparent 0%, black 10%, black 90%, transparent 100%)",
+        }}
       >
-        {/* Navigation Arrows */}
-        <div className="absolute top-1/2 -translate-y-1/2 left-1/2 -translate-x-1/2 w-full max-w-[280px] md:max-w-[320px] lg:max-w-[520px] flex justify-between z-[60] pointer-events-none px-2">
-          <button
-            onClick={prevSlide}
-            className="pointer-events-auto w-10 h-10 md:w-12 md:h-12 rounded-full bg-white shadow-lg flex items-center justify-center text-black hover:bg-gray-50 transition-colors border border-gray-100 -ml-4 md:-ml-8"
-            aria-label="Previous category"
-          >
-            <ChevronLeft className="w-5 h-5 md:w-6 md:h-6" />
-          </button>
-          <button
-            onClick={nextSlide}
-            className="pointer-events-auto w-10 h-10 md:w-12 md:h-12 rounded-full bg-white shadow-lg flex items-center justify-center text-black hover:bg-gray-50 transition-colors border border-gray-100 -mr-4 md:-mr-8"
-            aria-label="Next category"
-          >
-            <ChevronRight className="w-5 h-5 md:w-6 md:h-6" />
-          </button>
-        </div>
-
         <div
-          className="absolute inset-0 flex justify-center items-center"
-          style={{ transformStyle: "preserve-3d" }}
+          className="relative w-full h-[280px] md:h-[320px] lg:h-[420px] mx-auto max-w-[1400px]"
+          style={{ perspective: "1200px" }}
+          onMouseEnter={() => setIsHovered(true)}
+          onMouseLeave={() => setIsHovered(false)}
         >
+          <div
+            className="absolute inset-0 flex justify-center items-center"
+            style={{ transformStyle: "preserve-3d" }}
+          >
           {displayCategories.map((category, index) => {
             let distance = (index - activeIndex) % N;
             if (distance < -Math.floor(N / 2)) distance += N;
@@ -319,6 +302,29 @@ function HeroCategoryCarousel({ categories }: { categories: Category[] }) {
         </div>
       </div>
     </div>
+
+      {/* Navigation Arrows */}
+      <div
+        className="absolute top-1/2 -translate-y-1/2 left-1/2 -translate-x-1/2 w-full max-w-[280px] md:max-w-[320px] lg:max-w-[520px] flex justify-between z-[60] pointer-events-none px-2"
+        onMouseEnter={() => setIsHovered(true)}
+        onMouseLeave={() => setIsHovered(false)}
+      >
+        <button
+          onClick={prevSlide}
+          className="pointer-events-auto w-10 h-10 md:w-12 md:h-12 rounded-full bg-white shadow-lg flex items-center justify-center text-black hover:bg-gray-50 transition-colors border border-gray-100 -ml-4 md:-ml-8"
+          aria-label="Previous category"
+        >
+          <ChevronLeft className="w-5 h-5 md:w-6 md:h-6" />
+        </button>
+        <button
+          onClick={nextSlide}
+          className="pointer-events-auto w-10 h-10 md:w-12 md:h-12 rounded-full bg-white shadow-lg flex items-center justify-center text-black hover:bg-gray-50 transition-colors border border-gray-100 -mr-4 md:-mr-8"
+          aria-label="Next category"
+        >
+          <ChevronRight className="w-5 h-5 md:w-6 md:h-6" />
+        </button>
+      </div>
+    </div>
   );
 }
 
@@ -381,20 +387,19 @@ function HomePage() {
               <div className="flex flex-wrap justify-start gap-3 md:gap-[14px]">
                 <Button
                   asChild
-                  className="h-auto rounded-[10px] px-5 py-3 md:px-[26px] md:py-[15px] text-sm md:text-base hover:bg-[#000814] hover:text-white transition-all duration-300"
+                  className="bg-[#000814] text-white border border-[#000814] hover:bg-[#FFC300] hover:text-[#000814] transition-colors duration-200 ease-out h-auto rounded-[10px] px-5 py-3 md:px-[26px] md:py-[15px] text-sm md:text-base group"
                 >
                   <Link to="/products">
                     Browse products
                     <ArrowRight
-                      className="ml-2 h-4 w-4 group-hover:translate-x-1"
+                      className="ml-2 h-4 w-4 transition-transform duration-200 ease-out group-hover:translate-x-1"
                       aria-hidden="true"
                     />
                   </Link>
                 </Button>
                 <Button
                   asChild
-                  variant="outline"
-                  className="h-auto rounded-[10px] px-5 py-3 md:px-[26px] md:py-[15px] text-sm md:text-base"
+                  className="bg-[#FFC300] text-[#000814] border border-[#000814] hover:bg-[#000814] hover:text-[#FFFFFF] transition-colors duration-200 ease-out h-auto rounded-[10px] px-5 py-3 md:px-[26px] md:py-[15px] text-sm md:text-base"
                 >
                   <Link to="/request-a-quote">Request a quote</Link>
                 </Button>
@@ -436,12 +441,12 @@ function HomePage() {
                 <Button
                   asChild
                   size="lg"
-                  className="rounded-full bg-[#FFC300] hover:bg-[#e5af00] text-black font-semibold px-8 h-12 shadow-none border-none group"
+                  className="bg-[#FFC300] text-[#000814] border border-[#000814] hover:bg-[#000814] hover:text-[#FFFFFF] transition-colors duration-200 ease-out rounded-full font-semibold px-8 h-12 shadow-none group"
                 >
                   <Link to="/request-a-quote">
                     Request a Quote
                     <ArrowRight
-                      className="ml-2 h-4 w-4 group-hover:translate-x-1"
+                      className="ml-2 h-4 w-4 transition-transform duration-200 ease-out group-hover:translate-x-1"
                       aria-hidden="true"
                     />
                   </Link>
@@ -555,7 +560,7 @@ function HomePage() {
           </Reveal>
           <Reveal direction="up" delay={0.2}>
             <div className="mt-7 flex flex-wrap justify-center gap-3">
-              <Button asChild size="lg" variant="secondary">
+              <Button asChild size="lg" className="bg-[#FFC300] text-[#000814] border border-[#000814] hover:bg-[#000814] hover:text-[#FFFFFF] transition-colors duration-200 ease-out">
                 <Link to="/request-a-quote">Request a quote</Link>
               </Button>
               <Button

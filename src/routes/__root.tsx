@@ -19,7 +19,6 @@ import { SiteSettingsProvider } from "@/lib/site-settings-context";
 import { GlobalErrorBoundary } from "@/components/global-error-boundary";
 import { RouteProgress } from "@/components/site/route-progress";
 
-
 function NotFoundComponent() {
   return (
     <div className="container-page flex min-h-[60vh] flex-col items-center justify-center py-20 text-center">
@@ -32,7 +31,7 @@ function NotFoundComponent() {
       <div className="mt-8 flex flex-wrap justify-center gap-3">
         <Link
           to="/products"
-          className="inline-flex items-center justify-center rounded-md bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary/90"
+          className="inline-flex items-center justify-center rounded-md px-4 py-2 text-sm font-semibold bg-[#000814] text-white border border-[#000814] hover:bg-[#FFC300] hover:text-[#000814] transition-colors duration-200 ease-out"
         >
           Browse products
         </Link>
@@ -149,4 +148,3 @@ function RootComponent() {
     </QueryClientProvider>
   );
 }
-
