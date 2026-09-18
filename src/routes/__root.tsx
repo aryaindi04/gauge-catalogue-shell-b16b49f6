@@ -128,6 +128,24 @@ function RootShell({ children }: { children: ReactNode }) {
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
 
+  useEffect(() => {
+    const handleTouchEnd = (e: TouchEvent) => {
+      const target = (e.target as Element).closest('button, a, [role="button"], .group\\/btn');
+      if (!target) return;
+      
+      const el = target as HTMLElement;
+      setTimeout(() => {
+        el.classList.add('touch-hover-clear');
+        setTimeout(() => {
+          el.classList.remove('touch-hover-clear');
+        }, 50);
+      }, 150);
+    };
+
+    document.addEventListener('touchend', handleTouchEnd, { passive: true });
+    return () => document.removeEventListener('touchend', handleTouchEnd);
+  }, []);
+
   return (
     <QueryClientProvider client={queryClient}>
       <SiteSettingsProvider>

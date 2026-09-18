@@ -200,3 +200,8 @@
     opacity: 1;
   }
 }
+
+/* Momentarily removes pointer-events to clear sticky :hover on touch devices */
+.touch-hover-clear {
+  pointer-events: none !important;
+}
