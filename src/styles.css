@@ -3,6 +3,8 @@
 @import "tw-animate-css";
 
 @custom-variant dark (&:is(.dark *));
+@custom-variant hover (&:hover);
+@custom-variant group-hover (:is(.group:hover) &);
 
 /*
  * Gauge16 Hotelwares design system.

@@ -134,16 +134,19 @@ function RootComponent() {
       if (!target) return;
       
       const el = target as HTMLElement;
+      // Immediately clear the sticky hover state by briefly disabling pointer events
+      el.classList.add('touch-hover-clear');
       setTimeout(() => {
-        el.classList.add('touch-hover-clear');
-        setTimeout(() => {
-          el.classList.remove('touch-hover-clear');
-        }, 50);
-      }, 150);
+        el.classList.remove('touch-hover-clear');
+      }, 50);
     };
 
     document.addEventListener('touchend', handleTouchEnd, { passive: true });
-    return () => document.removeEventListener('touchend', handleTouchEnd);
+    document.addEventListener('touchcancel', handleTouchEnd, { passive: true });
+    return () => {
+      document.removeEventListener('touchend', handleTouchEnd);
+      document.removeEventListener('touchcancel', handleTouchEnd);
+    };
   }, []);
 
   return (
