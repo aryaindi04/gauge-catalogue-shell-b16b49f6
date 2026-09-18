@@ -419,7 +419,7 @@ function HomePage() {
 
       {sections.showTestimonials && featuredTestimonials.length > 0 ? (
         <section className="border-b border-border py-12 lg:py-16 bg-white">
-          <div className="container-page grid grid-cols-1 lg:grid-cols-2 gap-8 lg:gap-12 items-center">
+          <div className="container-page grid grid-cols-1 md:grid-cols-2 gap-8 lg:gap-12 items-center">
             <div className="flex flex-col items-start max-w-xl">
               <Reveal direction="up">
                 <p className="uppercase tracking-widest text-sm font-bold text-black mb-4">
@@ -429,7 +429,7 @@ function HomePage() {
               <Reveal direction="up" delay={0.1}>
                 <h2 className="text-2xl sm:text-4xl md:text-[40px] font-extrabold text-black leading-[1.1] mb-4 tracking-tight">
                   What our
-                  <br className="hidden lg:block" /> clients say
+                  <br className="hidden md:block" /> clients say
                 </h2>
               </Reveal>
               <Reveal direction="up" delay={0.2}>
