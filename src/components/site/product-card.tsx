@@ -1,21 +1,24 @@
 import { Link } from "@tanstack/react-router";
-import { useResolvedImageUrls } from "@/lib/product-images";
+import { useResolvedImageUrls, getTransformedImageUrl } from "@/lib/product-images";
 import type { Product } from "@/lib/types";
 
 export function ProductCard({
   product,
   categoryName,
   fallbackImage,
+  priority,
 }: {
   product: Product;
   categoryName?: string | undefined;
   fallbackImage?: string | undefined;
+  priority?: boolean;
 }) {
   const displayCategory = categoryName;
 
   const primary = product.images[0];
   const resolved = useResolvedImageUrls(primary ? [primary] : []);
-  const image = resolved[0] || fallbackImage;
+  const rawImage = resolved[0] || fallbackImage;
+  const image = getTransformedImageUrl(rawImage, 400);
 
   return (
     <article className="group flex h-full flex-col overflow-hidden rounded-lg border border-border bg-card shadow-card transition-all duration-300 ease-out hover:-translate-y-1 hover:shadow-lg hover:border-accent">
@@ -28,7 +31,8 @@ export function ProductCard({
           <img
             src={image}
             alt={product.name}
-            loading="lazy"
+            loading={priority ? "eager" : "lazy"}
+            fetchPriority={priority ? "high" : "auto"}
             width={1024}
             height={768}
             className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"

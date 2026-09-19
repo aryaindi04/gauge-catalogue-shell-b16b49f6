@@ -109,6 +109,24 @@ export async function resolveImageUrls(values: string[]): Promise<string[]> {
     .filter(Boolean);
 }
 
+/** Transforms a resolved Supabase image URL (public or signed) to use Image Transformations. */
+export function getTransformedImageUrl(url: string | undefined, width: number = 400): string | undefined {
+  if (!url) return url;
+  
+  // For signed URLs
+  if (url.includes('/storage/v1/object/sign/')) {
+    return url.replace('/storage/v1/object/sign/', '/storage/v1/render/image/sign/') + `&width=${width}&format=webp`;
+  }
+  
+  // For public URLs
+  if (url.includes('/storage/v1/object/public/')) {
+    const separator = url.includes('?') ? '&' : '?';
+    return url.replace('/storage/v1/object/public/', '/storage/v1/render/image/public/') + `${separator}width=${width}&format=webp`;
+  }
+  
+  return url;
+}
+
 /** React hook wrapper around {@link resolveImageUrls}. */
 export function useResolvedImageUrls(values: string[]): string[] {
   const key = values.join("|");

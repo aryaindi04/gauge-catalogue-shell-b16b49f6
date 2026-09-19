@@ -1,7 +1,7 @@
-import catHotelware from "@/assets/cat-hotelware.jpg";
-import catDinnerware from "@/assets/cat-dinnerware.jpg";
-import catServeware from "@/assets/cat-serveware.jpg";
-import catKitchenware from "@/assets/cat-kitchenware.jpg";
+import catHotelware from "@/assets/cat-hotelware.webp";
+import catDinnerware from "@/assets/cat-dinnerware.webp";
+import catServeware from "@/assets/cat-serveware.webp";
+import catKitchenware from "@/assets/cat-kitchenware.webp";
 import { supabase } from "@/integrations/supabase/client";
 import { isStoragePath, resolveImageUrls } from "@/lib/product-images";
 import type { Category, Product, SiteSettings, Testimonial } from "@/lib/types";

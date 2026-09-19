@@ -456,7 +456,7 @@ function HomePage() {
           </div>
 
           {categories.length > 0 && (
-            <Reveal direction="up" delay={0.4} className="w-full lg:w-[55%] relative">
+            <Reveal direction="up" delay={0} className="w-full lg:w-[55%] relative">
               <div className="flex justify-center lg:justify-end w-full">
                 <HeroCategoryCarousel categories={categories} />
               </div>
@@ -552,7 +552,7 @@ function HomePage() {
           <div className="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
             {recentProducts.map((product, index) => (
               <Reveal key={product.id} direction="up" delay={0.1 + index * 0.1}>
-                <ProductCard product={product} categoryName={categoryMap.get(product.categoryId)} />
+                <ProductCard product={product} categoryName={categoryMap.get(product.categoryId)} priority={true} />
               </Reveal>
             ))}
           </div>
