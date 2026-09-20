@@ -108,8 +108,11 @@ function TestimonialCarousel({ testimonials }: { testimonials: Testimonial[] }) 
   return (
     <div 
       className="relative w-full"
-      onMouseEnter={() => setIsHovered(true)}
-      onMouseLeave={() => setIsHovered(false)}
+      onPointerEnter={(e) => { if (e.pointerType === 'mouse') setIsHovered(true) }}
+      onPointerLeave={(e) => { if (e.pointerType === 'mouse') setIsHovered(false) }}
+      onPointerDown={() => setIsHovered(true)}
+      onPointerUp={() => setIsHovered(false)}
+      onPointerCancel={() => setIsHovered(false)}
     >
       <Carousel setApi={setApi} opts={{ align: "start", loop: true }} className="w-full">
         <CarouselContent className="-ml-4 md:-ml-6">
@@ -432,22 +435,22 @@ function HomePage() {
               </p>
             </Reveal>
             <Reveal direction="up" delay={0.3}>
-              <div className="flex flex-wrap justify-start gap-3 md:gap-[14px]">
+              <div className="flex flex-row flex-nowrap justify-start gap-2.5 md:gap-[14px]">
                 <Button
                   asChild
-                  className="bg-[#000814] text-white border border-[#000814] hover:bg-[#FFC300] hover:text-[#000814] transition-colors duration-200 ease-out h-auto rounded-[10px] px-5 py-3 md:px-[26px] md:py-[15px] text-sm md:text-base group"
+                  className="bg-[#000814] text-white border border-[#000814] hover:bg-[#FFC300] hover:text-[#000814] transition-colors duration-200 ease-out h-auto rounded-[10px] px-3.5 py-3 md:px-[26px] md:py-[15px] text-[13px] md:text-base group whitespace-nowrap"
                 >
-                  <Link to="/products">
+                  <Link to="/products" className="flex items-center">
                     Browse products
                     <ArrowRight
-                      className="ml-2 h-4 w-4 transition-transform duration-200 ease-out group-hover:translate-x-1"
+                      className="ml-1.5 h-3.5 w-3.5 md:ml-2 md:h-4 md:w-4 transition-transform duration-200 ease-out group-hover:translate-x-1 shrink-0"
                       aria-hidden="true"
                     />
                   </Link>
                 </Button>
                 <Button
                   asChild
-                  className="bg-[#FFC300] text-[#000814] border border-[#000814] hover:bg-[#000814] hover:text-[#FFFFFF] transition-colors duration-200 ease-out h-auto rounded-[10px] px-5 py-3 md:px-[26px] md:py-[15px] text-sm md:text-base"
+                  className="bg-[#FFC300] text-[#000814] border border-[#000814] hover:bg-[#000814] hover:text-[#FFFFFF] transition-colors duration-200 ease-out h-auto rounded-[10px] px-3.5 py-3 md:px-[26px] md:py-[15px] text-[13px] md:text-base whitespace-nowrap"
                 >
                   <Link to="/request-a-quote">Request a quote</Link>
                 </Button>
