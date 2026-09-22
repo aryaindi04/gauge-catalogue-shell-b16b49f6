@@ -16,34 +16,30 @@ export interface AboutGalleryItem {
 export const aboutGallery: AboutGalleryItem[] = [
   {
     id: "building",
-    label: "Building / Store",
-    note: "Exterior of the premises",
-    image:
-      "https://images.unsplash.com/photo-1566073771259-6a8506099945?auto=format&fit=crop&w=1600&q=80",
+    label: "Gauge16",
+    note: "Headquarters",
+    image: "/assets/gauge16-building.png",
     active: true,
   },
   {
-    id: "team",
-    label: "Team / Group",
-    note: "Team or group photograph",
-    image:
-      "https://images.unsplash.com/photo-1521737711867-e3b97375f902?auto=format&fit=crop&w=1600&q=80",
+    id: "tableware",
+    label: "Tableware",
+    note: "Crockery & Ceramics",
+    image: "/assets/about-tableware.jpg",
     active: true,
   },
   {
-    id: "showroom",
-    label: "Showroom",
-    note: "Display and product showroom",
-    image:
-      "https://images.unsplash.com/photo-1600566753190-17f0baa2a6c3?auto=format&fit=crop&w=1600&q=80",
+    id: "finedining",
+    label: "Fine Dining",
+    note: "Restaurant Setting",
+    image: "/assets/about-fine-dining.jpg",
     active: true,
   },
   {
-    id: "fabrication",
-    label: "Fabrication / Work",
-    note: "Fabrication or work in progress",
-    image:
-      "https://images.unsplash.com/photo-1503387762-592deb58ef4e?auto=format&fit=crop&w=1600&q=80",
+    id: "kitchen",
+    label: "Professional",
+    note: "Kitchen Operations",
+    image: "/assets/about-professional-kitchen.jpg",
     active: true,
   },
 ];
