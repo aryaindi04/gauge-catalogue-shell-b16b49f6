@@ -106,8 +106,18 @@ export function AboutGallery({ items }: { items: AboutGalleryItem[] }) {
             onPointerEnter={(e) => { if (e.pointerType === 'mouse') setIsPaused(true) }}
             onPointerLeave={(e) => { if (e.pointerType === 'mouse') setIsPaused(false) }}
             onPointerDown={() => setIsPaused(true)}
-            onPointerUp={() => setIsPaused(false)}
-            onPointerCancel={() => setIsPaused(false)}
+            onPointerUp={(e) => {
+              if (e.pointerType !== "mouse") {
+                timeRemainingRef.current = AUTOPLAY_MS;
+              }
+              setIsPaused(false);
+            }}
+            onPointerCancel={(e) => {
+              if (e.pointerType !== "mouse") {
+                timeRemainingRef.current = AUTOPLAY_MS;
+              }
+              setIsPaused(false);
+            }}
           >
             <div className="overflow-hidden" ref={emblaRef}>
               <div className="flex touch-pan-y">
