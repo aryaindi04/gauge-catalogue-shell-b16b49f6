@@ -409,7 +409,7 @@ function HomePage() {
   return (
     <>
       <section
-        className="border-b border-border overflow-hidden"
+        className="relative isolate border-b border-border overflow-hidden"
         style={{ background: "linear-gradient(105deg, #ffffff 20%, #fff2b3 60%, #ffe680 100%)" }}
       >
         <div className="mx-auto flex w-full max-w-[1600px] flex-col lg:flex-row items-center justify-between px-6 pt-8 pb-14 md:px-[32px] lg:px-[56px] md:pb-[50px] md:pt-[30px] lg:pb-[70px] lg:pt-[40px] gap-8 lg:gap-12">
