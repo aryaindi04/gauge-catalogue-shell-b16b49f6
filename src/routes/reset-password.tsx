@@ -37,7 +37,7 @@ function ResetPasswordPage() {
     }
 
     const { error: resetError } = await supabase.auth.resetPasswordForEmail(trimmedEmail, {
-      redirectTo: "https://gauge16.in/update-password",
+      redirectTo: "https://gauge16.lovable.app/update-password",
     });
 
     if (resetError) {
