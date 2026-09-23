@@ -19,13 +19,7 @@ import prodChafingDish from "@/assets/products/chafing-dish.jpg";
 import prodServingPlatter from "@/assets/products/serving-platter.jpg";
 import prodStockpot from "@/assets/products/stockpot.jpg";
 import prodChefsKnifeSet from "@/assets/products/chefs-knife-set.jpg";
-import type {
-  Category,
-  InstagramReel,
-  Product,
-  SiteSettings,
-  Testimonial,
-} from "@/lib/types";
+import type { Category, InstagramReel, Product, SiteSettings, Testimonial } from "@/lib/types";
 import { calculateRelevanceScore, SEARCH_THRESHOLD } from "@/lib/search";
 
 export const siteSettings: SiteSettings = {
@@ -40,8 +34,7 @@ export const siteSettings: SiteSettings = {
   homepage: {
     heroEyebrow: "B2B hospitality supplies",
     heroTitle: "Hotelware supplied at hospitality scale",
-    heroSubtitle:
-      "Tableware, buffet equipment, linen and guest amenities for hotels, resorts, restaurants and catering operations. Browse the catalogue and request a quote for your requirement.",
+    heroSubtitle: "Everything your hospitality operation needs.",
     aboutSummary:
       "Gauge16 Hotelwares LLP supplies hospitality products to hotels, restaurants and catering businesses. We work on a quotation basis so pricing reflects your volume, specification and delivery needs.",
   },
@@ -95,7 +88,8 @@ export const products: Product[] = [
     detailedDescription:
       "An elegant bone china tea set designed for hotel in-room dining and restaurant table service. Includes a teapot, cups, saucers and a sugar bowl with a refined gold-rim finish. Chip-resistant and suitable for commercial dishwashers.",
     images: [prodBoneChinaTeaSet],
-    specifications: "Material: bone china\nFinish: gold rim\nSet: teapot, 6 cups & saucers, sugar bowl\nDishwasher safe: yes",
+    specifications:
+      "Material: bone china\nFinish: gold rim\nSet: teapot, 6 cups & saucers, sugar bowl\nDishwasher safe: yes",
     featured: true,
     active: true,
   },
@@ -109,7 +103,8 @@ export const products: Product[] = [
     detailedDescription:
       "A premium room service tray with a mirror-polished cloche cover. Designed for hotel room dining, this tray features ergonomic handles and a non-slip base. Available in multiple sizes to suit different service standards.",
     images: [prodRoomServiceTray],
-    specifications: "Material: 18/10 stainless steel\nFinish: mirror polish\nCloche: included\nSizes: available on request",
+    specifications:
+      "Material: 18/10 stainless steel\nFinish: mirror polish\nCloche: included\nSizes: available on request",
     featured: false,
     active: true,
   },
@@ -125,7 +120,8 @@ export const products: Product[] = [
     detailedDescription:
       "Commercial-grade porcelain dinner plates with a rolled edge profile for chip resistance. The glazed white finish is suitable for commercial dishwashers and maintains its appearance over thousands of cycles. Available in 10″ and 12″ diameters.",
     images: [prodDinnerPlateSet],
-    specifications: "Material: porcelain\nFinish: glazed white\nDiameters: 10″, 12″\nPack size: on request",
+    specifications:
+      "Material: porcelain\nFinish: glazed white\nDiameters: 10″, 12″\nPack size: on request",
     featured: true,
     active: true,
   },
@@ -139,7 +135,8 @@ export const products: Product[] = [
     detailedDescription:
       "A versatile collection of ceramic soup bowls designed for commercial hospitality settings. The stackable design saves storage space, while the heavy-duty construction withstands daily commercial use. Available in 12 oz and 16 oz capacities.",
     images: [prodSoupBowlCollection],
-    specifications: "Material: ceramic\nFinish: glazed white\nCapacity: 12 oz, 16 oz\nStackable: yes",
+    specifications:
+      "Material: ceramic\nFinish: glazed white\nCapacity: 12 oz, 16 oz\nStackable: yes",
     featured: false,
     active: true,
   },
@@ -155,7 +152,8 @@ export const products: Product[] = [
     detailedDescription:
       "A commercial-grade rectangular chafing dish with a roll-top lid for elegant buffet service. Features dual fuel holders, a removable water pan and food pan, and a sturdy folding frame. Ideal for breakfast buffets, banquet halls and outdoor catering setups.",
     images: [prodChafingDish],
-    specifications: "Material: stainless steel\nCapacity: 9L / full-size GN pan\nLid: roll-top\nFuel holders: 2",
+    specifications:
+      "Material: stainless steel\nCapacity: 9L / full-size GN pan\nLid: roll-top\nFuel holders: 2",
     featured: true,
     active: true,
   },
@@ -169,7 +167,8 @@ export const products: Product[] = [
     detailedDescription:
       "A premium oval serving platter in mirror-polished 18/10 stainless steel. The generous surface area suits main course presentations, appetiser displays and carving stations. The rolled rim provides strength and an elegant finish.",
     images: [prodServingPlatter],
-    specifications: "Material: 18/10 stainless steel\nFinish: mirror polish\nShape: oval\nSizes: available on request",
+    specifications:
+      "Material: 18/10 stainless steel\nFinish: mirror polish\nShape: oval\nSizes: available on request",
     featured: false,
     active: true,
   },
@@ -185,7 +184,8 @@ export const products: Product[] = [
     detailedDescription:
       "A professional-grade stockpot designed for high-volume commercial kitchens. The tri-ply encapsulated base ensures even heat distribution, while the riveted handles and tight-fitting lid make it suitable for soups, stocks and large-batch cooking.",
     images: [prodStockpot],
-    specifications: "Material: 18/10 stainless steel\nBase: tri-ply encapsulated\nCapacity: 20L, 40L, 60L\nInduction compatible: yes",
+    specifications:
+      "Material: 18/10 stainless steel\nBase: tri-ply encapsulated\nCapacity: 20L, 40L, 60L\nInduction compatible: yes",
     featured: true,
     active: true,
   },
@@ -199,7 +199,8 @@ export const products: Product[] = [
     detailedDescription:
       "A comprehensive set of professional chef's knives forged from high-carbon stainless steel. Includes a chef's knife, santoku, bread knife, utility knife, paring knife and honing steel. Ergonomic handles provide comfort during extended use.",
     images: [prodChefsKnifeSet],
-    specifications: "Material: high-carbon stainless steel\nHandle: ergonomic composite\nSet: 6 knives + honing steel\nBlock: optional",
+    specifications:
+      "Material: high-carbon stainless steel\nHandle: ergonomic composite\nSet: 6 knives + honing steel\nBlock: optional",
     featured: false,
     active: true,
   },
@@ -284,8 +285,7 @@ export const activeProducts = () => products.filter((p) => p.active);
 
 export const featuredProducts = () => activeProducts().filter((p) => p.featured);
 
-export const getProductBySlug = (slug: string) =>
-  activeProducts().find((p) => p.slug === slug);
+export const getProductBySlug = (slug: string) => activeProducts().find((p) => p.slug === slug);
 
 export const getCategoryById = (id: string) => categories.find((c) => c.id === id);
 
@@ -322,9 +322,5 @@ export function searchProducts(query: string, categorySlug?: string) {
   return scored.map((entry) => entry.product);
 }
 
-
-
 export const whatsappUrl = (message?: string) =>
-  `https://wa.me/${siteSettings.whatsapp}${
-    message ? `?text=${encodeURIComponent(message)}` : ""
-  }`;
+  `https://wa.me/${siteSettings.whatsapp}${message ? `?text=${encodeURIComponent(message)}` : ""}`;

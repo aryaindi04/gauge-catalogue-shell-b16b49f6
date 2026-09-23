@@ -18,7 +18,7 @@ import {
   fetchActiveProducts,
   fetchAllTestimonials,
 } from "@/data/catalogue-db";
-import { activeReels } from "@/data/catalogue";
+import { activeReels, activeCategories, activeProducts } from "@/data/catalogue";
 import { useSiteSettings } from "@/lib/site-settings-context";
 import type { Category, Product, Testimonial } from "@/lib/types";
 import { Reveal } from "@/components/ui/reveal";
@@ -85,7 +85,7 @@ function TestimonialCarousel({ testimonials }: { testimonials: Testimonial[] }) 
 
   useEffect(() => {
     if (!api) return;
-    
+
     let timeout: ReturnType<typeof setTimeout>;
 
     if (isHovered) {
@@ -101,15 +101,19 @@ function TestimonialCarousel({ testimonials }: { testimonials: Testimonial[] }) 
       };
       timeout = setTimeout(tick, timeRemainingRef.current);
     }
-    
+
     return () => clearTimeout(timeout);
   }, [api, isHovered]);
 
   return (
-    <div 
+    <div
       className="relative w-full"
-      onPointerEnter={(e) => { if (e.pointerType === 'mouse') setIsHovered(true) }}
-      onPointerLeave={(e) => { if (e.pointerType === 'mouse') setIsHovered(false) }}
+      onPointerEnter={(e) => {
+        if (e.pointerType === "mouse") setIsHovered(true);
+      }}
+      onPointerLeave={(e) => {
+        if (e.pointerType === "mouse") setIsHovered(false);
+      }}
       onPointerDown={() => setIsHovered(true)}
       onPointerUp={() => setIsHovered(false)}
       onPointerCancel={() => setIsHovered(false)}
@@ -126,38 +130,38 @@ function TestimonialCarousel({ testimonials }: { testimonials: Testimonial[] }) 
                 <Reveal direction="up" delay={0.4} className="h-full">
                   <div className="mx-auto flex h-full w-full max-w-[440px] flex-col rounded-[20px] bg-[#F7F7F5] p-6 sm:p-8">
                     <div className="mb-5">
-                    <svg
-                      width="36"
-                      height="26"
-                      viewBox="0 0 44 32"
-                      fill="none"
-                      xmlns="http://www.w3.org/2000/svg"
-                    >
-                      <path
-                        d="M19 0H6L0 16v16h19V16H8l4-16zm25 0H31l-6 16v16h19V16H33l4-16z"
-                        fill="#FFC300"
-                      />
-                    </svg>
+                      <svg
+                        width="36"
+                        height="26"
+                        viewBox="0 0 44 32"
+                        fill="none"
+                        xmlns="http://www.w3.org/2000/svg"
+                      >
+                        <path
+                          d="M19 0H6L0 16v16h19V16H8l4-16zm25 0H31l-6 16v16h19V16H33l4-16z"
+                          fill="#FFC300"
+                        />
+                      </svg>
+                    </div>
+
+                    <hr className="mb-6 border-t border-dashed border-gray-300" />
+
+                    <p className="flex-1 text-[17px] sm:text-[19px] font-medium text-black leading-relaxed mb-8">
+                      &ldquo;{text}&rdquo;
+                    </p>
+
+                    <footer className="mt-auto flex flex-row items-center sm:items-end justify-between gap-4">
+                      <div className="min-w-0 pr-2">
+                        <p className="text-base font-bold text-black">{name}</p>
+                        {role && <p className="mt-1 text-xs text-gray-500">{role}</p>}
+                      </div>
+
+                      <div className="flex shrink-0 items-center gap-2">
+                        <CarouselPrevious className="static translate-x-0 translate-y-0 h-11 w-11 border border-gray-300 bg-transparent hover:bg-gray-200 hover:text-black text-black shadow-none transition-colors" />
+                        <CarouselNext className="static translate-x-0 translate-y-0 h-11 w-11 border border-gray-300 bg-transparent hover:bg-gray-200 hover:text-black text-black shadow-none transition-colors" />
+                      </div>
+                    </footer>
                   </div>
-
-                  <hr className="mb-6 border-t border-dashed border-gray-300" />
-
-                  <p className="flex-1 text-[17px] sm:text-[19px] font-medium text-black leading-relaxed mb-8">
-                    &ldquo;{text}&rdquo;
-                  </p>
-
-                  <footer className="mt-auto flex flex-row items-center sm:items-end justify-between gap-4">
-                    <div className="min-w-0 pr-2">
-                      <p className="text-base font-bold text-black">{name}</p>
-                      {role && <p className="mt-1 text-xs text-gray-500">{role}</p>}
-                    </div>
-
-                    <div className="flex shrink-0 items-center gap-2">
-                      <CarouselPrevious className="static translate-x-0 translate-y-0 h-11 w-11 border border-gray-300 bg-transparent hover:bg-gray-200 hover:text-black text-black shadow-none transition-colors" />
-                      <CarouselNext className="static translate-x-0 translate-y-0 h-11 w-11 border border-gray-300 bg-transparent hover:bg-gray-200 hover:text-black text-black shadow-none transition-colors" />
-                    </div>
-                  </footer>
-                </div>
                 </Reveal>
               </CarouselItem>
             );
@@ -203,7 +207,7 @@ function HeroCategoryCarousel({ categories }: { categories: Category[] }) {
 
   useEffect(() => {
     if (displayCategories.length === 0) return;
-    
+
     let timeout: ReturnType<typeof setTimeout>;
 
     if (isHovered) {
@@ -279,80 +283,82 @@ function HeroCategoryCarousel({ categories }: { categories: Category[] }) {
             className="absolute inset-0 flex justify-center items-center"
             style={{ transformStyle: "preserve-3d" }}
           >
-          {displayCategories.map((category, index) => {
-            let distance = (index - activeIndex) % N;
-            if (distance < -Math.floor(N / 2)) distance += N;
-            if (distance > Math.floor(N / 2)) distance -= N;
-            const isActive = distance === 0;
+            {displayCategories.map((category, index) => {
+              let distance = (index - activeIndex) % N;
+              if (distance < -Math.floor(N / 2)) distance += N;
+              if (distance > Math.floor(N / 2)) distance -= N;
+              const isActive = distance === 0;
 
-            return (
-              <div
-                key={`${category.id}-${index}`}
-                className={`absolute top-1/2 -translate-y-1/2 left-1/2 w-[220px] md:w-[240px] lg:w-[320px] h-[280px] md:h-[288px] lg:h-[384px] will-change-transform ${!isActive ? "cursor-pointer" : ""}`}
-                style={{
-                  ...getCardStyle(index),
-                  transformOrigin: "center center",
-                }}
-                onClick={() => {
-                  if (!isActive) {
-                    setActiveIndex((prev) => prev + distance);
-                  }
-                }}
-              >
-                {/* The Card */}
+              return (
                 <div
-                  className={`w-full h-full rounded-[16px] lg:rounded-[24px] bg-white overflow-hidden transition-all duration-700 flex flex-col ${isActive ? "shadow-[0_20px_50px_-12px_rgba(0,0,0,0.15)] ring-1 ring-black/5" : "shadow-lg opacity-80"}`}
+                  key={`${category.id}-${index}`}
+                  className={`absolute top-1/2 -translate-y-1/2 left-1/2 w-[220px] md:w-[240px] lg:w-[320px] h-[280px] md:h-[288px] lg:h-[384px] will-change-transform ${!isActive ? "cursor-pointer" : ""}`}
+                  style={{
+                    ...getCardStyle(index),
+                    transformOrigin: "center center",
+                  }}
+                  onClick={() => {
+                    if (!isActive) {
+                      setActiveIndex((prev) => prev + distance);
+                    }
+                  }}
                 >
-                  {isActive ? (
-                    <Link
-                      to="/products"
-                      search={{ category: category.slug }}
-                      className="block w-full h-full relative group"
-                    >
-                      <div className="absolute inset-x-0 top-0 bottom-[96px] md:bottom-[72px] lg:bottom-[88px] overflow-hidden bg-[#f9f9f9]">
-                        <img
-                          src={category.image}
-                          alt={category.name}
-                          className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
-                        />
-                        <div className="absolute bottom-0 left-0 right-0 h-[25%] bg-gradient-to-t from-white to-transparent pointer-events-none" />
-                      </div>
-                      <div className="absolute bottom-0 inset-x-0 h-[96px] md:h-[72px] lg:h-[88px] px-4 lg:px-5 flex flex-col md:flex-row justify-center md:justify-between items-start md:items-center gap-1.5 md:gap-0 bg-white">
-                        <h3 className="text-[18px] lg:text-[22px] font-extrabold text-[#000814] w-full text-left leading-tight md:truncate md:pr-3">
-                          {category.name}
-                        </h3>
-                        <div className="group/btn shrink-0 px-4 py-2 lg:py-2.5 rounded-full bg-[#000814] text-white flex items-center gap-1.5 text-[12px] lg:text-[14px] font-bold shadow-md transition-all duration-200 ease-out hover:bg-[#FFC300] hover:text-[#000814] hover:-translate-y-0.5 hover:shadow-lg">
-                          Explore <ArrowRight className="w-3.5 h-3.5 lg:w-4 lg:h-4 transition-transform duration-200 ease-out group-hover/btn:translate-x-1" />
+                  {/* The Card */}
+                  <div
+                    className={`w-full h-full rounded-[16px] lg:rounded-[24px] bg-white overflow-hidden transition-all duration-700 flex flex-col ${isActive ? "shadow-[0_20px_50px_-12px_rgba(0,0,0,0.15)] ring-1 ring-black/5" : "shadow-lg opacity-80"}`}
+                  >
+                    {isActive ? (
+                      <Link
+                        to="/products"
+                        search={{ category: category.slug }}
+                        className="block w-full h-full relative group"
+                      >
+                        <div className="absolute inset-x-0 top-0 bottom-[96px] md:bottom-[72px] lg:bottom-[88px] overflow-hidden bg-[#f9f9f9]">
+                          <img
+                            src={category.image}
+                            alt={category.name}
+                            className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
+                          />
+                          <div className="absolute bottom-0 left-0 right-0 h-[25%] bg-gradient-to-t from-white to-transparent pointer-events-none" />
+                        </div>
+                        <div className="absolute bottom-0 inset-x-0 h-[96px] md:h-[72px] lg:h-[88px] px-4 lg:px-5 flex flex-col md:flex-row justify-center md:justify-between items-start md:items-center gap-1.5 md:gap-0 bg-white">
+                          <h3 className="text-[18px] lg:text-[22px] font-extrabold text-[#000814] w-full text-left leading-tight md:truncate md:pr-3">
+                            {category.name}
+                          </h3>
+                          <div className="group/btn shrink-0 px-4 py-2 lg:py-2.5 rounded-full bg-[#000814] text-white flex items-center gap-1.5 text-[12px] lg:text-[14px] font-bold shadow-md transition-all duration-200 ease-out hover:bg-[#FFC300] hover:text-[#000814] hover:-translate-y-0.5 hover:shadow-lg">
+                            Explore{" "}
+                            <ArrowRight className="w-3.5 h-3.5 lg:w-4 lg:h-4 transition-transform duration-200 ease-out group-hover/btn:translate-x-1" />
+                          </div>
+                        </div>
+                      </Link>
+                    ) : (
+                      <div className="block w-full h-full relative group">
+                        <div className="absolute inset-x-0 top-0 bottom-[96px] md:bottom-[72px] lg:bottom-[88px] overflow-hidden bg-[#f9f9f9]">
+                          <img
+                            src={category.image}
+                            alt={category.name}
+                            className="w-full h-full object-cover"
+                          />
+                          <div className="absolute bottom-0 left-0 right-0 h-[25%] bg-gradient-to-t from-white to-transparent pointer-events-none" />
+                        </div>
+                        <div className="absolute bottom-0 inset-x-0 h-[96px] md:h-[72px] lg:h-[88px] px-4 lg:px-5 flex flex-col md:flex-row justify-center md:justify-between items-start md:items-center gap-1.5 md:gap-0 bg-white">
+                          <h3 className="text-[18px] lg:text-[22px] font-extrabold text-[#000814] w-full text-left leading-tight md:truncate md:pr-3">
+                            {category.name}
+                          </h3>
+                          <div className="group/btn shrink-0 px-4 py-2 lg:py-2.5 rounded-full bg-[#000814] text-white flex items-center gap-1.5 text-[12px] lg:text-[14px] font-bold shadow-md transition-all duration-200 ease-out hover:bg-[#FFC300] hover:text-[#000814] hover:-translate-y-0.5 hover:shadow-lg">
+                            Explore{" "}
+                            <ArrowRight className="w-3.5 h-3.5 lg:w-4 lg:h-4 transition-transform duration-200 ease-out group-hover/btn:translate-x-1" />
+                          </div>
                         </div>
                       </div>
-                    </Link>
-                  ) : (
-                    <div className="block w-full h-full relative group">
-                      <div className="absolute inset-x-0 top-0 bottom-[96px] md:bottom-[72px] lg:bottom-[88px] overflow-hidden bg-[#f9f9f9]">
-                        <img
-                          src={category.image}
-                          alt={category.name}
-                          className="w-full h-full object-cover"
-                        />
-                        <div className="absolute bottom-0 left-0 right-0 h-[25%] bg-gradient-to-t from-white to-transparent pointer-events-none" />
-                      </div>
-                      <div className="absolute bottom-0 inset-x-0 h-[96px] md:h-[72px] lg:h-[88px] px-4 lg:px-5 flex flex-col md:flex-row justify-center md:justify-between items-start md:items-center gap-1.5 md:gap-0 bg-white">
-                        <h3 className="text-[18px] lg:text-[22px] font-extrabold text-[#000814] w-full text-left leading-tight md:truncate md:pr-3">
-                          {category.name}
-                        </h3>
-                        <div className="group/btn shrink-0 px-4 py-2 lg:py-2.5 rounded-full bg-[#000814] text-white flex items-center gap-1.5 text-[12px] lg:text-[14px] font-bold shadow-md transition-all duration-200 ease-out hover:bg-[#FFC300] hover:text-[#000814] hover:-translate-y-0.5 hover:shadow-lg">
-                          Explore <ArrowRight className="w-3.5 h-3.5 lg:w-4 lg:h-4 transition-transform duration-200 ease-out group-hover/btn:translate-x-1" />
-                        </div>
-                      </div>
-                    </div>
-                  )}
+                    )}
+                  </div>
                 </div>
-              </div>
-            );
-          })}
+              );
+            })}
+          </div>
         </div>
       </div>
-    </div>
 
       {/* Navigation Arrows */}
       <div
@@ -382,8 +388,8 @@ function HeroCategoryCarousel({ categories }: { categories: Category[] }) {
 function HomePage() {
   const siteSettings = useSiteSettings();
   const { homepage, sections } = siteSettings;
-  const [categories, setCategories] = useState<Category[]>([]);
-  const [recentProducts, setRecentProducts] = useState<Product[]>([]);
+  const [categories, setCategories] = useState<Category[]>(activeCategories());
+  const [recentProducts, setRecentProducts] = useState<Product[]>(activeProducts().slice(0, 4));
   const [featuredTestimonials, setFeaturedTestimonials] = useState<Testimonial[]>([]);
   const reels = activeReels();
 
@@ -546,7 +552,10 @@ function HomePage() {
                 <h2 className="min-w-0 text-2xl font-extrabold sm:text-4xl md:text-[40px]">
                   Explore our products
                 </h2>
-                <Link to="/products" className="shrink-0 text-sm md:text-base font-semibold hover:underline">
+                <Link
+                  to="/products"
+                  className="shrink-0 text-sm md:text-base font-semibold hover:underline"
+                >
                   View all
                 </Link>
               </div>
@@ -555,7 +564,11 @@ function HomePage() {
           <div className="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
             {recentProducts.map((product, index) => (
               <Reveal key={product.id} direction="up" delay={0.1 + index * 0.1}>
-                <ProductCard product={product} categoryName={categoryMap.get(product.categoryId)} priority={true} />
+                <ProductCard
+                  product={product}
+                  categoryName={categoryMap.get(product.categoryId)}
+                  priority={true}
+                />
               </Reveal>
             ))}
           </div>
@@ -611,7 +624,11 @@ function HomePage() {
           </Reveal>
           <Reveal direction="up" delay={0.2}>
             <div className="mt-7 flex flex-wrap justify-center gap-3">
-              <Button asChild size="lg" className="bg-[#FFC300] text-[#000814] border border-[#000814] hover:bg-[#000814] hover:text-[#FFFFFF] transition-colors duration-200 ease-out">
+              <Button
+                asChild
+                size="lg"
+                className="bg-[#FFC300] text-[#000814] border border-[#000814] hover:bg-[#000814] hover:text-[#FFFFFF] transition-colors duration-200 ease-out"
+              >
                 <Link to="/request-a-quote">Request a quote</Link>
               </Button>
               <Button
