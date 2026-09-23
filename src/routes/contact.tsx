@@ -68,25 +68,48 @@ function ContactPage() {
 
       <div className="container-page py-12">
         <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-          {details.map(({ icon: Icon, label, value, href, external }, index) => (
-            <Reveal key={label} direction="up" delay={0.1 + index * 0.1} className="h-full">
-              <div className="rounded-lg border border-border bg-card p-6 shadow-card h-full flex flex-col">
-                <Icon className="h-5 w-5 text-accent" aria-hidden="true" />
-                <h2 className="mt-4 text-sm font-semibold text-muted-foreground">{label}</h2>
-                {href ? (
+          {details.map(({ icon: Icon, label, value, href, external }, index) => {
+            const isAddress = label === "Address";
+            
+            if (isAddress) {
+              return (
+                <Reveal key={label} direction="up" delay={0.1 + index * 0.1} className="h-full">
                   <a
-                    href={href}
-                    {...(external ? { target: "_blank", rel: "noreferrer noopener" } : {})}
-                    className="mt-1 block break-words text-base font-bold hover:underline"
+                    href="https://maps.app.goo.gl/4bR4LJzRwDZaavXVA?g_st=aw"
+                    target="_blank"
+                    rel="noreferrer noopener"
+                    className="block rounded-lg border border-border bg-card p-6 shadow-card h-full flex flex-col group transition-colors hover:bg-muted/50 focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2"
                   >
-                    {value}
+                    <Icon className="h-5 w-5 text-accent" aria-hidden="true" />
+                    <h2 className="mt-4 text-sm font-semibold text-muted-foreground">{label}</h2>
+                    <p className="mt-1 break-words text-base font-bold whitespace-pre-wrap group-hover:underline">
+                      {value}
+                    </p>
                   </a>
-                ) : (
-                  <p className="mt-1 break-words text-base font-bold whitespace-pre-wrap">{value}</p>
-                )}
-              </div>
-            </Reveal>
-          ))}
+                </Reveal>
+              );
+            }
+
+            return (
+              <Reveal key={label} direction="up" delay={0.1 + index * 0.1} className="h-full">
+                <div className="rounded-lg border border-border bg-card p-6 shadow-card h-full flex flex-col">
+                  <Icon className="h-5 w-5 text-accent" aria-hidden="true" />
+                  <h2 className="mt-4 text-sm font-semibold text-muted-foreground">{label}</h2>
+                  {href ? (
+                    <a
+                      href={href}
+                      {...(external ? { target: "_blank", rel: "noreferrer noopener" } : {})}
+                      className="mt-1 block break-words text-base font-bold hover:underline focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 rounded"
+                    >
+                      {value}
+                    </a>
+                  ) : (
+                    <p className="mt-1 break-words text-base font-bold whitespace-pre-wrap">{value}</p>
+                  )}
+                </div>
+              </Reveal>
+            );
+          })}
         </div>
 
         <div className="mt-10 rounded-lg border border-border bg-surface p-8 text-center">
