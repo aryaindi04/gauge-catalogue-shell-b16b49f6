@@ -16,12 +16,7 @@ import { supabase } from "@/integrations/supabase/client";
 
 export const PRODUCT_IMAGE_BUCKET = "product-images";
 
-export const ALLOWED_IMAGE_TYPES = [
-  "image/jpeg",
-  "image/png",
-  "image/webp",
-  "image/avif",
-] as const;
+export const ALLOWED_IMAGE_TYPES = ["image/jpeg", "image/png", "image/webp", "image/avif"] as const;
 
 export const MAX_IMAGE_BYTES = 5 * 1024 * 1024;
 
@@ -105,25 +100,34 @@ export async function resolveImageUrls(values: string[]): Promise<string[]> {
   }
 
   return values
-    .map((value) => (isStoragePath(value) ? signedByPath.get(value) ?? "" : value))
+    .map((value) => (isStoragePath(value) ? (signedByPath.get(value) ?? "") : value))
     .filter(Boolean);
 }
 
 /** Transforms a resolved Supabase image URL (public or signed) to use Image Transformations. */
-export function getTransformedImageUrl(url: string | undefined, width: number = 400): string | undefined {
+export function getTransformedImageUrl(
+  url: string | undefined,
+  width: number = 400,
+): string | undefined {
   if (!url) return url;
-  
+
   // For signed URLs
-  if (url.includes('/storage/v1/object/sign/')) {
-    return url.replace('/storage/v1/object/sign/', '/storage/v1/render/image/sign/') + `&width=${width}&format=webp`;
+  if (url.includes("/storage/v1/object/sign/")) {
+    return (
+      url.replace("/storage/v1/object/sign/", "/storage/v1/render/image/sign/") +
+      `&width=${width}&format=webp`
+    );
   }
-  
+
   // For public URLs
-  if (url.includes('/storage/v1/object/public/')) {
-    const separator = url.includes('?') ? '&' : '?';
-    return url.replace('/storage/v1/object/public/', '/storage/v1/render/image/public/') + `${separator}width=${width}&format=webp`;
+  if (url.includes("/storage/v1/object/public/")) {
+    const separator = url.includes("?") ? "&" : "?";
+    return (
+      url.replace("/storage/v1/object/public/", "/storage/v1/render/image/public/") +
+      `${separator}width=${width}&format=webp`
+    );
   }
-  
+
   return url;
 }
 

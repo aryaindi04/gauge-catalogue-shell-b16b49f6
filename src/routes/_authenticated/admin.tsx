@@ -6,12 +6,7 @@ import { TestimonialManager } from "@/components/admin/testimonial-manager";
 import { PageHeader } from "@/components/site/page-header";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import {
-  Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/ui/dialog";
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { supabase } from "@/integrations/supabase/client";
 import type { Tables } from "@/integrations/supabase/types";
 import {
@@ -99,18 +94,18 @@ function AdminPage() {
   const navigate = useNavigate();
   const { enquiry: enquiryId } = Route.useSearch();
   const [adminEmail, setAdminEmail] = useState<string | null>(null);
-  
+
   // Data state
   const [products, setProducts] = useState<Product[]>([]);
   const [categories, setCategories] = useState<Category[]>([]);
   const [enquiries, setEnquiries] = useState<Enquiry[]>([]);
-  
+
   // Loading & UI state
   const [enquiriesLoading, setEnquiriesLoading] = useState(true);
   const [loading, setLoading] = useState(true);
   const [updatingStatus, setUpdatingStatus] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
-  
+
   // Filters state
   const [searchFilter, setSearchFilter] = useState("");
   const [statusFilter, setStatusFilter] = useState("All");
@@ -128,7 +123,11 @@ function AdminPage() {
   const [uploading, setUploading] = useState(false);
 
   // Category form state
-  const [catForm, setCatForm] = useState<{ name: string; image_url: string; active: boolean }>({ name: "", image_url: "", active: true });
+  const [catForm, setCatForm] = useState<{ name: string; image_url: string; active: boolean }>({
+    name: "",
+    image_url: "",
+    active: true,
+  });
   const [catEditingId, setCatEditingId] = useState<string | null>(null);
   const [catFormOpen, setCatFormOpen] = useState(false);
   const [catSaving, setCatSaving] = useState(false);
@@ -141,7 +140,7 @@ function AdminPage() {
   const catPreviewUrls = useResolvedImageUrls(catForm.image_url ? [catForm.image_url] : []);
   const catPreviewUrl = catForm.image_url
     ? isStoragePath(catForm.image_url)
-      ? catPreviewUrls[0] ?? null
+      ? (catPreviewUrls[0] ?? null)
       : catForm.image_url
     : null;
 
@@ -185,7 +184,9 @@ function AdminPage() {
       supabase.from("categories").select("*").order("name"),
       supabase
         .from("enquiries")
-        .select("id, customer_name, business_name, phone, email, product_id, quantity, requirement, status, submitted_at, updated_at, internal_notes")
+        .select(
+          "id, customer_name, business_name, phone, email, product_id, quantity, requirement, status, submitted_at, updated_at, internal_notes",
+        )
         .order("submitted_at", { ascending: false }),
     ]);
 
@@ -221,7 +222,7 @@ function AdminPage() {
   // Handle deep-link opening for enquiries once data is loaded
   useEffect(() => {
     if (enquiryId && !enquiriesLoading && enquiries.length > 0 && !selectedEnquiry) {
-      const match = enquiries.find(e => e.id === enquiryId);
+      const match = enquiries.find((e) => e.id === enquiryId);
       if (match) {
         setSelectedEnquiry(match);
         setActiveTab("enquiries");
@@ -238,7 +239,9 @@ function AdminPage() {
     setMessage(null);
     setFormOpen(true);
     window.setTimeout(() => {
-      document.getElementById("product-form")?.scrollIntoView({ behavior: "smooth", block: "start" });
+      document
+        .getElementById("product-form")
+        ?.scrollIntoView({ behavior: "smooth", block: "start" });
     }, 0);
   }
 
@@ -258,7 +261,9 @@ function AdminPage() {
     setMessage(null);
     setFormOpen(true);
     window.setTimeout(() => {
-      document.getElementById("product-form")?.scrollIntoView({ behavior: "smooth", block: "start" });
+      document
+        .getElementById("product-form")
+        ?.scrollIntoView({ behavior: "smooth", block: "start" });
     }, 0);
   }
 
@@ -298,9 +303,7 @@ function AdminPage() {
 
     // Clean up storage for images that were removed during editing
     if (editingId) {
-      const removedImages = originalImagesRef.current.filter(
-        (img) => !form.images.includes(img),
-      );
+      const removedImages = originalImagesRef.current.filter((img) => !form.images.includes(img));
       if (removedImages.length > 0) {
         deleteProductImages(removedImages).catch(() => {
           /* best-effort cleanup */
@@ -346,7 +349,9 @@ function AdminPage() {
     setCatMessage(null);
     setCatFormOpen(true);
     window.setTimeout(() => {
-      document.getElementById("category-form")?.scrollIntoView({ behavior: "smooth", block: "start" });
+      document
+        .getElementById("category-form")
+        ?.scrollIntoView({ behavior: "smooth", block: "start" });
     }, 0);
   }
 
@@ -369,7 +374,9 @@ function AdminPage() {
     setCatMessage(null);
     setCatFormOpen(true);
     window.setTimeout(() => {
-      document.getElementById("category-form")?.scrollIntoView({ behavior: "smooth", block: "start" });
+      document
+        .getElementById("category-form")
+        ?.scrollIntoView({ behavior: "smooth", block: "start" });
     }, 0);
   }
 
@@ -389,7 +396,9 @@ function AdminPage() {
       const path = await uploadCategoryImage(file, catForm.name ? makeSlug(catForm.name) : "misc");
       // If there was a previous storage image, queue it for cleanup
       if (catForm.image_url && isStoragePath(catForm.image_url)) {
-        deleteCategoryImage(catForm.image_url).catch(() => { /* best-effort */ });
+        deleteCategoryImage(catForm.image_url).catch(() => {
+          /* best-effort */
+        });
       }
       setCatForm({ ...catForm, image_url: path });
     } catch (err) {
@@ -433,8 +442,14 @@ function AdminPage() {
     }
 
     // Clean up original storage image if it was removed or replaced
-    if (catEditingId && catOriginalImageRef.current && catOriginalImageRef.current !== catForm.image_url) {
-      deleteCategoryImage(catOriginalImageRef.current).catch(() => { /* best-effort */ });
+    if (
+      catEditingId &&
+      catOriginalImageRef.current &&
+      catOriginalImageRef.current !== catForm.image_url
+    ) {
+      deleteCategoryImage(catOriginalImageRef.current).catch(() => {
+        /* best-effort */
+      });
     }
 
     await loadData();
@@ -448,7 +463,7 @@ function AdminPage() {
     const inUseCount = products.filter((p) => p.category_id === category.id).length;
     if (inUseCount > 0) {
       setCatMessage(
-        `Cannot delete "${category.name}" because it is assigned to ${inUseCount} product(s). Please reassign or delete them first.`
+        `Cannot delete "${category.name}" because it is assigned to ${inUseCount} product(s). Please reassign or delete them first.`,
       );
       return;
     }
@@ -461,7 +476,9 @@ function AdminPage() {
 
     // Clean up storage image
     if (category.image_url && isStoragePath(category.image_url)) {
-      deleteCategoryImage(category.image_url).catch(() => { /* best-effort */ });
+      deleteCategoryImage(category.image_url).catch(() => {
+        /* best-effort */
+      });
     }
 
     if (catEditingId === category.id) closeCatForm();
@@ -499,7 +516,6 @@ function AdminPage() {
       <PageHeader eyebrow="Admin" title="Administration" description="Signed-in staff area." />
 
       <main className="container-page py-10 sm:py-12 space-y-8">
-        
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <p className="text-sm text-muted-foreground">
             {adminEmail ? `Signed in as ${adminEmail}.` : "Signed in."}
@@ -511,11 +527,21 @@ function AdminPage() {
 
         <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
           <TabsList className="mb-6 w-full justify-start overflow-x-auto">
-            <TabsTrigger value="products" className="min-w-[120px]">Products</TabsTrigger>
-            <TabsTrigger value="categories" className="min-w-[120px]">Categories</TabsTrigger>
-            <TabsTrigger value="enquiries" className="min-w-[120px]">Enquiries</TabsTrigger>
-            <TabsTrigger value="testimonials" className="min-w-[120px]">Testimonials</TabsTrigger>
-            <TabsTrigger value="settings" className="min-w-[120px]">Site Settings</TabsTrigger>
+            <TabsTrigger value="products" className="min-w-[120px]">
+              Products
+            </TabsTrigger>
+            <TabsTrigger value="categories" className="min-w-[120px]">
+              Categories
+            </TabsTrigger>
+            <TabsTrigger value="enquiries" className="min-w-[120px]">
+              Enquiries
+            </TabsTrigger>
+            <TabsTrigger value="testimonials" className="min-w-[120px]">
+              Testimonials
+            </TabsTrigger>
+            <TabsTrigger value="settings" className="min-w-[120px]">
+              Site Settings
+            </TabsTrigger>
           </TabsList>
 
           <TabsContent value="enquiries" className="space-y-8 outline-none">
@@ -594,49 +620,51 @@ function AdminPage() {
                         </thead>
                         <tbody>
                           {filteredEnquiries.map((enq) => {
-                        const isHighlighted = enq.id === enquiryId;
-                        return (
-                          <tr
-                            key={enq.id}
-                            id={`enquiry-row-${enq.id}`}
-                            className={[
-                              "border-b border-border last:border-0 hover:bg-muted/30 cursor-pointer transition-colors duration-200",
-                              isHighlighted ? "bg-amber-50/50" : "",
-                            ].join(" ")}
-                            onClick={() => setSelectedEnquiry(enq)}
-                          >
-                            <td className="px-4 py-4">
-                              <p className="font-medium">{enq.customer_name}</p>
-                              {enq.business_name && (
-                                <p className="text-xs text-muted-foreground">{enq.business_name}</p>
-                              )}
-                            </td>
-                            <td className="px-4 py-4 text-muted-foreground">
-                              <p>{enq.phone}</p>
-                              <p className="text-xs">{enq.email}</p>
-                            </td>
-                            <td className="px-4 py-4">
-                              <span className="inline-flex items-center rounded-full border border-border px-2 py-0.5 text-xs capitalize">
-                                {enq.status}
-                              </span>
-                            </td>
-                            <td className="px-4 py-4 text-muted-foreground">
-                              {new Date(enq.submitted_at).toLocaleString("en-IN", {
-                                timeZone: "Asia/Kolkata",
-                                dateStyle: "medium",
-                                timeStyle: "short",
-                              })}
-                            </td>
-                            <td className="px-4 py-4 text-right">
-                              <Button type="button" variant="ghost" size="sm">
-                                View
-                              </Button>
-                            </td>
-                          </tr>
-                        );
-                      })}
-                    </tbody>
-                  </table>
+                            const isHighlighted = enq.id === enquiryId;
+                            return (
+                              <tr
+                                key={enq.id}
+                                id={`enquiry-row-${enq.id}`}
+                                className={[
+                                  "border-b border-border last:border-0 hover:bg-muted/30 cursor-pointer transition-colors duration-200",
+                                  isHighlighted ? "bg-amber-50/50" : "",
+                                ].join(" ")}
+                                onClick={() => setSelectedEnquiry(enq)}
+                              >
+                                <td className="px-4 py-4">
+                                  <p className="font-medium">{enq.customer_name}</p>
+                                  {enq.business_name && (
+                                    <p className="text-xs text-muted-foreground">
+                                      {enq.business_name}
+                                    </p>
+                                  )}
+                                </td>
+                                <td className="px-4 py-4 text-muted-foreground">
+                                  <p>{enq.phone}</p>
+                                  <p className="text-xs">{enq.email}</p>
+                                </td>
+                                <td className="px-4 py-4">
+                                  <span className="inline-flex items-center rounded-full border border-border px-2 py-0.5 text-xs capitalize">
+                                    {enq.status}
+                                  </span>
+                                </td>
+                                <td className="px-4 py-4 text-muted-foreground">
+                                  {new Date(enq.submitted_at).toLocaleString("en-IN", {
+                                    timeZone: "Asia/Kolkata",
+                                    dateStyle: "medium",
+                                    timeStyle: "short",
+                                  })}
+                                </td>
+                                <td className="px-4 py-4 text-right">
+                                  <Button type="button" variant="ghost" size="sm">
+                                    View
+                                  </Button>
+                                </td>
+                              </tr>
+                            );
+                          })}
+                        </tbody>
+                      </table>
                     )}
                   </>
                 )}
@@ -646,331 +674,379 @@ function AdminPage() {
 
           <TabsContent value="products" className="space-y-8 outline-none">
             {/* ── Products ── */}
-                <div className="rounded-lg border border-border bg-card p-5 shadow-card sm:p-8">
-                  <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-                    <div>
-                      <h2 className="text-2xl font-semibold tracking-tight">Products</h2>
-                      <p className="mt-1 text-sm text-muted-foreground">
-                        Add and maintain the products shown in the public catalogue.
-                      </p>
-                    </div>
-                    {!showForm && (
-                      <div className="flex flex-col gap-2 sm:flex-row w-full sm:w-auto">
-                        <Button type="button" onClick={openNewProduct} className="w-full sm:w-auto">
-                          Add product
-                        </Button>
-                      </div>
-                    )}
+            <div className="rounded-lg border border-border bg-card p-5 shadow-card sm:p-8">
+              <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+                <div>
+                  <h2 className="text-2xl font-semibold tracking-tight">Products</h2>
+                  <p className="mt-1 text-sm text-muted-foreground">
+                    Add and maintain the products shown in the public catalogue.
+                  </p>
+                </div>
+                {!showForm && (
+                  <div className="flex flex-col gap-2 sm:flex-row w-full sm:w-auto">
+                    <Button type="button" onClick={openNewProduct} className="w-full sm:w-auto">
+                      Add product
+                    </Button>
                   </div>
+                )}
+              </div>
 
-                  {message && (
-                    <div className="mt-5 rounded-md border border-border bg-muted/40 px-4 py-3 text-sm">
-                      {message}
-                    </div>
+              {message && (
+                <div className="mt-5 rounded-md border border-border bg-muted/40 px-4 py-3 text-sm">
+                  {message}
+                </div>
+              )}
+
+              <div className="mt-8 overflow-x-auto rounded-md border border-border">
+                {loading ? (
+                  <p className="p-5 text-sm text-muted-foreground">Loading products…</p>
+                ) : products.length === 0 ? (
+                  <div className="p-5 text-sm text-muted-foreground">
+                    No products yet. Click Add product to create your first product.
+                  </div>
+                ) : (
+                  <table className="w-full min-w-[720px] text-left text-sm">
+                    <thead className="border-b border-border bg-muted/30">
+                      <tr>
+                        <th className="px-4 py-3 font-medium">Product</th>
+                        <th className="px-4 py-3 font-medium">Category</th>
+                        <th className="px-4 py-3 font-medium">Actions</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {products.map((product) => (
+                        <tr key={product.id} className="border-b border-border last:border-0">
+                          <td className="px-4 py-4 font-medium">{product.name}</td>
+                          <td className="px-4 py-4 text-muted-foreground">
+                            {product.category_id
+                              ? (categoryMap.get(product.category_id) ?? "—")
+                              : "Uncategorised"}
+                          </td>
+                          <td className="px-4 py-4">
+                            <div className="flex flex-wrap gap-2">
+                              <Button
+                                type="button"
+                                variant="outline"
+                                size="sm"
+                                onClick={() => startEdit(product)}
+                              >
+                                Edit
+                              </Button>
+                              <Button
+                                type="button"
+                                variant="outline"
+                                size="sm"
+                                onClick={() => deleteProduct(product)}
+                              >
+                                Delete
+                              </Button>
+                            </div>
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                )}
+              </div>
+            </div>
+
+            {showForm && (
+              <form
+                id="product-form"
+                onSubmit={saveProduct}
+                className="rounded-lg border border-border bg-card p-5 shadow-card sm:p-8"
+              >
+                <div className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
+                  <div>
+                    <p className="text-xs font-medium uppercase tracking-[0.18em] text-muted-foreground">
+                      {editingId ? "Edit product" : "New product"}
+                    </p>
+                    <h2 className="mt-1 text-2xl font-semibold tracking-tight">
+                      {editingId ? "Update product" : "Add a product"}
+                    </h2>
+                  </div>
+                  {editingId && (
+                    <Button type="button" variant="ghost" onClick={closeForm}>
+                      Cancel edit
+                    </Button>
                   )}
-
-                  <div className="mt-8 overflow-x-auto rounded-md border border-border">
-                    {loading ? (
-                      <p className="p-5 text-sm text-muted-foreground">Loading products…</p>
-                    ) : products.length === 0 ? (
-                      <div className="p-5 text-sm text-muted-foreground">
-                        No products yet. Click Add product to create your first product.
-                      </div>
-                    ) : (
-                      <table className="w-full min-w-[720px] text-left text-sm">
-                        <thead className="border-b border-border bg-muted/30">
-                          <tr>
-                            <th className="px-4 py-3 font-medium">Product</th>
-                            <th className="px-4 py-3 font-medium">Category</th>
-                            <th className="px-4 py-3 font-medium">Actions</th>
-                          </tr>
-                        </thead>
-                        <tbody>
-                          {products.map((product) => (
-                            <tr key={product.id} className="border-b border-border last:border-0">
-                              <td className="px-4 py-4 font-medium">{product.name}</td>
-                              <td className="px-4 py-4 text-muted-foreground">
-                                {product.category_id ? categoryMap.get(product.category_id) ?? "—" : "Uncategorised"}
-                              </td>
-                              <td className="px-4 py-4">
-                                <div className="flex flex-wrap gap-2">
-                                  <Button type="button" variant="outline" size="sm" onClick={() => startEdit(product)}>
-                                    Edit
-                                  </Button>
-                                  <Button type="button" variant="outline" size="sm" onClick={() => deleteProduct(product)}>
-                                    Delete
-                                  </Button>
-                                </div>
-                              </td>
-                            </tr>
-                          ))}
-                        </tbody>
-                      </table>
-                    )}
-                  </div>
                 </div>
 
-                {showForm && (
-                  <form id="product-form" onSubmit={saveProduct} className="rounded-lg border border-border bg-card p-5 shadow-card sm:p-8">
-                    <div className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
-                      <div>
-                        <p className="text-xs font-medium uppercase tracking-[0.18em] text-muted-foreground">
-                          {editingId ? "Edit product" : "New product"}
-                        </p>
-                        <h2 className="mt-1 text-2xl font-semibold tracking-tight">
-                          {editingId ? "Update product" : "Add a product"}
-                        </h2>
-                      </div>
-                      {editingId && (
-                        <Button type="button" variant="ghost" onClick={closeForm}>
-                          Cancel edit
-                        </Button>
-                      )}
-                    </div>
+                <div className="mt-6 grid gap-5 sm:grid-cols-2">
+                  <label className="text-sm font-medium">
+                    Product name *
+                    <input
+                      className="mt-2 flex h-11 w-full rounded-md border border-input bg-background px-3 text-sm font-normal outline-none focus:ring-2 focus:ring-ring"
+                      value={form.name}
+                      onChange={(event) => setForm({ ...form, name: event.target.value })}
+                      placeholder="e.g. Stainless Steel Chafing Dish"
+                      required
+                    />
+                  </label>
 
-                    <div className="mt-6 grid gap-5 sm:grid-cols-2">
-                      <label className="text-sm font-medium">
-                        Product name *
-                        <input
-                          className="mt-2 flex h-11 w-full rounded-md border border-input bg-background px-3 text-sm font-normal outline-none focus:ring-2 focus:ring-ring"
-                          value={form.name}
-                          onChange={(event) => setForm({ ...form, name: event.target.value })}
-                          placeholder="e.g. Stainless Steel Chafing Dish"
-                          required
-                        />
-                      </label>
+                  <label className="text-sm font-medium">
+                    Category
+                    <select
+                      className="mt-2 flex h-11 w-full rounded-md border border-input bg-background px-3 text-sm font-normal outline-none focus:ring-2 focus:ring-ring"
+                      value={form.category_id}
+                      onChange={(event) => setForm({ ...form, category_id: event.target.value })}
+                    >
+                      <option value="">Uncategorised</option>
+                      {categories.map((category) => (
+                        <option key={category.id} value={category.id}>
+                          {category.name}
+                        </option>
+                      ))}
+                    </select>
+                  </label>
 
-                      <label className="text-sm font-medium">
-                        Category
-                        <select
-                          className="mt-2 flex h-11 w-full rounded-md border border-input bg-background px-3 text-sm font-normal outline-none focus:ring-2 focus:ring-ring"
-                          value={form.category_id}
-                          onChange={(event) => setForm({ ...form, category_id: event.target.value })}
-                        >
-                          <option value="">Uncategorised</option>
-                          {categories.map((category) => (
-                            <option key={category.id} value={category.id}>
-                              {category.name}
-                            </option>
-                          ))}
-                        </select>
-                      </label>
+                  <label className="text-sm font-medium sm:col-span-2">
+                    Short description *
+                    <input
+                      className="mt-2 flex h-11 w-full rounded-md border border-input bg-background px-3 text-sm font-normal outline-none focus:ring-2 focus:ring-ring"
+                      value={form.short_description}
+                      onChange={(event) =>
+                        setForm({ ...form, short_description: event.target.value })
+                      }
+                      placeholder="A concise description for catalogue cards"
+                      required
+                    />
+                  </label>
 
-                      <label className="text-sm font-medium sm:col-span-2">
-                        Short description *
-                        <input
-                          className="mt-2 flex h-11 w-full rounded-md border border-input bg-background px-3 text-sm font-normal outline-none focus:ring-2 focus:ring-ring"
-                          value={form.short_description}
-                          onChange={(event) => setForm({ ...form, short_description: event.target.value })}
-                          placeholder="A concise description for catalogue cards"
-                          required
-                        />
-                      </label>
+                  <label className="text-sm font-medium sm:col-span-2">
+                    Detailed description
+                    <textarea
+                      className="mt-2 min-h-28 w-full rounded-md border border-input bg-background px-3 py-2 text-sm font-normal outline-none focus:ring-2 focus:ring-ring"
+                      value={form.detailed_description}
+                      onChange={(event) =>
+                        setForm({ ...form, detailed_description: event.target.value })
+                      }
+                      placeholder="Optional product details"
+                    />
+                  </label>
 
-                      <label className="text-sm font-medium sm:col-span-2">
-                        Detailed description
-                        <textarea
-                          className="mt-2 min-h-28 w-full rounded-md border border-input bg-background px-3 py-2 text-sm font-normal outline-none focus:ring-2 focus:ring-ring"
-                          value={form.detailed_description}
-                          onChange={(event) => setForm({ ...form, detailed_description: event.target.value })}
-                          placeholder="Optional product details"
-                        />
-                      </label>
+                  <label className="text-sm font-medium sm:col-span-2">
+                    Specifications
+                    <textarea
+                      className="mt-2 min-h-28 w-full rounded-md border border-input bg-background px-3 py-2 text-sm font-normal outline-none focus:ring-2 focus:ring-ring"
+                      value={form.specifications}
+                      onChange={(event) => setForm({ ...form, specifications: event.target.value })}
+                      placeholder="Optional sizes, materials, finishes, etc."
+                    />
+                  </label>
 
-                      <label className="text-sm font-medium sm:col-span-2">
-                        Specifications
-                        <textarea
-                          className="mt-2 min-h-28 w-full rounded-md border border-input bg-background px-3 py-2 text-sm font-normal outline-none focus:ring-2 focus:ring-ring"
-                          value={form.specifications}
-                          onChange={(event) => setForm({ ...form, specifications: event.target.value })}
-                          placeholder="Optional sizes, materials, finishes, etc."
-                        />
-                      </label>
+                  <ProductImageManager
+                    values={form.images}
+                    folder={form.name ? makeSlug(form.name) : "new-product"}
+                    onChange={(next) => setForm({ ...form, images: next })}
+                    onUploadingChange={setUploading}
+                  />
+                </div>
 
-                      <ProductImageManager
-                        values={form.images}
-                        folder={form.name ? makeSlug(form.name) : "new-product"}
-                        onChange={(next) => setForm({ ...form, images: next })}
-                        onUploadingChange={setUploading}
-                      />
-                    </div>
-
-
-
-                    <div className="mt-7 flex flex-col gap-3 sm:flex-row">
-                      <Button type="submit" disabled={saving || uploading} className="w-full sm:w-auto">
-                        {saving ? "Saving…" : editingId ? "Save changes" : "Add product"}
-                      </Button>
-                      <Button type="button" variant="outline" onClick={closeForm} className="w-full sm:w-auto">
-                        Cancel
-                      </Button>
-                    </div>
-                  </form>
+                <div className="mt-7 flex flex-col gap-3 sm:flex-row">
+                  <Button type="submit" disabled={saving || uploading} className="w-full sm:w-auto">
+                    {saving ? "Saving…" : editingId ? "Save changes" : "Add product"}
+                  </Button>
+                  <Button
+                    type="button"
+                    variant="outline"
+                    onClick={closeForm}
+                    className="w-full sm:w-auto"
+                  >
+                    Cancel
+                  </Button>
+                </div>
+              </form>
             )}
           </TabsContent>
 
           <TabsContent value="categories" className="space-y-8 outline-none">
             {/* ── Categories ── */}
-                <div className="rounded-lg border border-border bg-card p-5 shadow-card sm:p-8">
-                  <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-                    <div>
-                      <h2 className="text-2xl font-semibold tracking-tight">Categories</h2>
-                      <p className="mt-1 text-sm text-muted-foreground">
-                        Manage the product categories used in the public catalogue.
-                      </p>
-                    </div>
-                    {!catFormOpen && (
-                      <Button type="button" onClick={openNewCategory} className="w-full sm:w-auto">
-                        Add category
-                      </Button>
-                    )}
+            <div className="rounded-lg border border-border bg-card p-5 shadow-card sm:p-8">
+              <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+                <div>
+                  <h2 className="text-2xl font-semibold tracking-tight">Categories</h2>
+                  <p className="mt-1 text-sm text-muted-foreground">
+                    Manage the product categories used in the public catalogue.
+                  </p>
+                </div>
+                {!catFormOpen && (
+                  <Button type="button" onClick={openNewCategory} className="w-full sm:w-auto">
+                    Add category
+                  </Button>
+                )}
+              </div>
+
+              {catMessage && (
+                <div className="mt-5 rounded-md border border-border bg-muted/40 px-4 py-3 text-sm">
+                  {catMessage}
+                </div>
+              )}
+
+              <div className="mt-8 overflow-x-auto rounded-md border border-border">
+                {loading ? (
+                  <p className="p-5 text-sm text-muted-foreground">Loading categories…</p>
+                ) : categories.length === 0 ? (
+                  <div className="p-5 text-sm text-muted-foreground">
+                    No categories yet. Click Add category to create one.
                   </div>
+                ) : (
+                  <table className="w-full min-w-[520px] text-left text-sm">
+                    <thead className="border-b border-border bg-muted/30">
+                      <tr>
+                        <th className="px-4 py-3 font-medium">Category</th>
+                        <th className="px-4 py-3 font-medium">Slug</th>
+                        <th className="px-4 py-3 font-medium">Status</th>
+                        <th className="px-4 py-3 font-medium">Actions</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {categories.map((cat) => (
+                        <tr key={cat.id} className="border-b border-border last:border-0">
+                          <td className="px-4 py-4 font-medium">{cat.name}</td>
+                          <td className="px-4 py-4 text-muted-foreground">{cat.slug}</td>
+                          <td className="px-4 py-4 text-muted-foreground">
+                            {cat.active ? "Active" : "Inactive"}
+                          </td>
+                          <td className="px-4 py-4">
+                            <div className="flex flex-wrap gap-2">
+                              <Button
+                                type="button"
+                                variant="outline"
+                                size="sm"
+                                onClick={() => startCatEdit(cat)}
+                              >
+                                Edit
+                              </Button>
+                              <Button
+                                type="button"
+                                variant="outline"
+                                size="sm"
+                                onClick={() => deleteCategory(cat)}
+                              >
+                                Delete
+                              </Button>
+                            </div>
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                )}
+              </div>
+            </div>
 
-                  {catMessage && (
-                    <div className="mt-5 rounded-md border border-border bg-muted/40 px-4 py-3 text-sm">
-                      {catMessage}
-                    </div>
+            {catFormOpen && (
+              <form
+                id="category-form"
+                onSubmit={saveCategory}
+                className="rounded-lg border border-border bg-card p-5 shadow-card sm:p-8"
+              >
+                <div className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
+                  <div>
+                    <p className="text-xs font-medium uppercase tracking-[0.18em] text-muted-foreground">
+                      {catEditingId ? "Edit category" : "New category"}
+                    </p>
+                    <h2 className="mt-1 text-2xl font-semibold tracking-tight">
+                      {catEditingId ? "Update category" : "Add a category"}
+                    </h2>
+                  </div>
+                  {catEditingId && (
+                    <Button type="button" variant="ghost" onClick={closeCatForm}>
+                      Cancel edit
+                    </Button>
                   )}
+                </div>
 
-                  <div className="mt-8 overflow-x-auto rounded-md border border-border">
-                    {loading ? (
-                      <p className="p-5 text-sm text-muted-foreground">Loading categories…</p>
-                    ) : categories.length === 0 ? (
-                      <div className="p-5 text-sm text-muted-foreground">
-                        No categories yet. Click Add category to create one.
+                <div className="mt-6 grid gap-5 sm:grid-cols-2">
+                  <label className="text-sm font-medium">
+                    Category name *
+                    <input
+                      className="mt-2 flex h-11 w-full rounded-md border border-input bg-background px-3 text-sm font-normal outline-none focus:ring-2 focus:ring-ring"
+                      value={catForm.name}
+                      onChange={(e) => setCatForm({ ...catForm, name: e.target.value })}
+                      placeholder="e.g. Tableware"
+                      required
+                    />
+                  </label>
+
+                  <div className="text-sm font-medium sm:col-span-2">
+                    <p>Category image</p>
+                    <p className="mt-1 text-xs font-normal text-muted-foreground">
+                      JPG, PNG, WebP or AVIF up to 5 MB.
+                    </p>
+
+                    <div className="mt-3 flex flex-col gap-2 sm:flex-row sm:items-center">
+                      <input
+                        ref={catFileInputRef}
+                        type="file"
+                        accept={ALLOWED_IMAGE_TYPES.join(",")}
+                        onChange={(event) => handleCatImageUpload(event.target.files)}
+                        className="block w-full min-w-0 cursor-pointer rounded-md border border-input bg-background p-2 text-sm file:mr-3 file:rounded file:border-0 file:bg-secondary file:px-3 file:py-1.5 file:text-sm file:font-medium"
+                      />
+                      {catUploading && (
+                        <span className="text-xs text-muted-foreground">Uploading…</span>
+                      )}
+                    </div>
+
+                    {catPreviewUrl ? (
+                      <div className="mt-4 inline-flex flex-col overflow-hidden rounded-md border border-border bg-background">
+                        <div className="relative aspect-[4/3] w-48 bg-muted">
+                          <img
+                            src={catPreviewUrl}
+                            alt="Category image preview"
+                            className="h-full w-full object-cover"
+                          />
+                        </div>
+                        <div className="flex gap-1.5 p-2">
+                          <Button
+                            type="button"
+                            size="sm"
+                            variant="ghost"
+                            className="h-7 px-2 text-xs"
+                            onClick={removeCatImage}
+                          >
+                            Remove
+                          </Button>
+                        </div>
                       </div>
                     ) : (
-                      <table className="w-full min-w-[520px] text-left text-sm">
-                        <thead className="border-b border-border bg-muted/30">
-                          <tr>
-                            <th className="px-4 py-3 font-medium">Category</th>
-                            <th className="px-4 py-3 font-medium">Slug</th>
-                            <th className="px-4 py-3 font-medium">Status</th>
-                            <th className="px-4 py-3 font-medium">Actions</th>
-                          </tr>
-                        </thead>
-                        <tbody>
-                          {categories.map((cat) => (
-                            <tr key={cat.id} className="border-b border-border last:border-0">
-                              <td className="px-4 py-4 font-medium">{cat.name}</td>
-                              <td className="px-4 py-4 text-muted-foreground">{cat.slug}</td>
-                              <td className="px-4 py-4 text-muted-foreground">
-                                {cat.active ? "Active" : "Inactive"}
-                              </td>
-                              <td className="px-4 py-4">
-                                <div className="flex flex-wrap gap-2">
-                                  <Button type="button" variant="outline" size="sm" onClick={() => startCatEdit(cat)}>
-                                    Edit
-                                  </Button>
-                                  <Button type="button" variant="outline" size="sm" onClick={() => deleteCategory(cat)}>
-                                    Delete
-                                  </Button>
-                                </div>
-                              </td>
-                            </tr>
-                          ))}
-                        </tbody>
-                      </table>
+                      <p className="mt-4 rounded-md border border-dashed border-border px-4 py-6 text-center text-xs text-muted-foreground">
+                        No image yet. The category card will use a default placeholder.
+                      </p>
                     )}
                   </div>
                 </div>
 
-                {catFormOpen && (
-                  <form id="category-form" onSubmit={saveCategory} className="rounded-lg border border-border bg-card p-5 shadow-card sm:p-8">
-                    <div className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
-                      <div>
-                        <p className="text-xs font-medium uppercase tracking-[0.18em] text-muted-foreground">
-                          {catEditingId ? "Edit category" : "New category"}
-                        </p>
-                        <h2 className="mt-1 text-2xl font-semibold tracking-tight">
-                          {catEditingId ? "Update category" : "Add a category"}
-                        </h2>
-                      </div>
-                      {catEditingId && (
-                        <Button type="button" variant="ghost" onClick={closeCatForm}>
-                          Cancel edit
-                        </Button>
-                      )}
-                    </div>
+                <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:gap-6">
+                  <label className="flex items-center gap-2 text-sm">
+                    <input
+                      type="checkbox"
+                      checked={catForm.active}
+                      onChange={(e) => setCatForm({ ...catForm, active: e.target.checked })}
+                    />
+                    Active
+                  </label>
+                </div>
 
-                    <div className="mt-6 grid gap-5 sm:grid-cols-2">
-                      <label className="text-sm font-medium">
-                        Category name *
-                        <input
-                          className="mt-2 flex h-11 w-full rounded-md border border-input bg-background px-3 text-sm font-normal outline-none focus:ring-2 focus:ring-ring"
-                          value={catForm.name}
-                          onChange={(e) => setCatForm({ ...catForm, name: e.target.value })}
-                          placeholder="e.g. Tableware"
-                          required
-                        />
-                      </label>
-
-                      <div className="text-sm font-medium sm:col-span-2">
-                        <p>Category image</p>
-                        <p className="mt-1 text-xs font-normal text-muted-foreground">
-                          JPG, PNG, WebP or AVIF up to 5 MB.
-                        </p>
-
-                        <div className="mt-3 flex flex-col gap-2 sm:flex-row sm:items-center">
-                          <input
-                            ref={catFileInputRef}
-                            type="file"
-                            accept={ALLOWED_IMAGE_TYPES.join(",")}
-                            onChange={(event) => handleCatImageUpload(event.target.files)}
-                            className="block w-full min-w-0 cursor-pointer rounded-md border border-input bg-background p-2 text-sm file:mr-3 file:rounded file:border-0 file:bg-secondary file:px-3 file:py-1.5 file:text-sm file:font-medium"
-                          />
-                          {catUploading && <span className="text-xs text-muted-foreground">Uploading…</span>}
-                        </div>
-
-                        {catPreviewUrl ? (
-                          <div className="mt-4 inline-flex flex-col overflow-hidden rounded-md border border-border bg-background">
-                            <div className="relative aspect-[4/3] w-48 bg-muted">
-                              <img
-                                src={catPreviewUrl}
-                                alt="Category image preview"
-                                className="h-full w-full object-cover"
-                              />
-                            </div>
-                            <div className="flex gap-1.5 p-2">
-                              <Button
-                                type="button"
-                                size="sm"
-                                variant="ghost"
-                                className="h-7 px-2 text-xs"
-                                onClick={removeCatImage}
-                              >
-                                Remove
-                              </Button>
-                            </div>
-                          </div>
-                        ) : (
-                          <p className="mt-4 rounded-md border border-dashed border-border px-4 py-6 text-center text-xs text-muted-foreground">
-                            No image yet. The category card will use a default placeholder.
-                          </p>
-                        )}
-                      </div>
-                    </div>
-
-                    <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:gap-6">
-                      <label className="flex items-center gap-2 text-sm">
-                        <input
-                          type="checkbox"
-                          checked={catForm.active}
-                          onChange={(e) => setCatForm({ ...catForm, active: e.target.checked })}
-                        />
-                        Active
-                      </label>
-                    </div>
-
-                    <div className="mt-7 flex flex-col gap-3 sm:flex-row">
-                      <Button type="submit" disabled={catSaving || catUploading} className="w-full sm:w-auto">
-                        {catSaving ? "Saving…" : catEditingId ? "Save changes" : "Add category"}
-                      </Button>
-                      <Button type="button" variant="outline" onClick={closeCatForm} className="w-full sm:w-auto">
-                        Cancel
-                      </Button>
-                    </div>
-                  </form>
+                <div className="mt-7 flex flex-col gap-3 sm:flex-row">
+                  <Button
+                    type="submit"
+                    disabled={catSaving || catUploading}
+                    className="w-full sm:w-auto"
+                  >
+                    {catSaving ? "Saving…" : catEditingId ? "Save changes" : "Add category"}
+                  </Button>
+                  <Button
+                    type="button"
+                    variant="outline"
+                    onClick={closeCatForm}
+                    className="w-full sm:w-auto"
+                  >
+                    Cancel
+                  </Button>
+                </div>
+              </form>
             )}
           </TabsContent>
 
@@ -997,7 +1073,9 @@ function AdminPage() {
                     <p className="text-sm font-medium text-muted-foreground">Customer</p>
                     <p className="mt-1 font-medium">{selectedEnquiry.customer_name}</p>
                     {selectedEnquiry.business_name && (
-                      <p className="text-sm text-muted-foreground">{selectedEnquiry.business_name}</p>
+                      <p className="text-sm text-muted-foreground">
+                        {selectedEnquiry.business_name}
+                      </p>
                     )}
                   </div>
                   <div>
@@ -1006,7 +1084,7 @@ function AdminPage() {
                     <p className="text-sm text-muted-foreground">{selectedEnquiry.email}</p>
                   </div>
                 </div>
-                
+
                 <div className="grid grid-cols-2 gap-4 border-b border-border pb-4">
                   <div>
                     <p className="text-sm font-medium text-muted-foreground">Submitted</p>
@@ -1039,9 +1117,11 @@ function AdminPage() {
                     <div>
                       <p className="text-sm font-medium text-muted-foreground">Product</p>
                       <p className="mt-1 text-sm">
-                        {selectedEnquiry.product_id && productMap.get(selectedEnquiry.product_id) 
-                          ? productMap.get(selectedEnquiry.product_id) 
-                          : selectedEnquiry.product_id ? "Unknown Product" : "—"}
+                        {selectedEnquiry.product_id && productMap.get(selectedEnquiry.product_id)
+                          ? productMap.get(selectedEnquiry.product_id)
+                          : selectedEnquiry.product_id
+                            ? "Unknown Product"
+                            : "—"}
                       </p>
                     </div>
                     <div>

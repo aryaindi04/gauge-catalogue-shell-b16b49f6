@@ -31,11 +31,7 @@ export function SiteSettingsProvider({ children }: { children: ReactNode }) {
     };
   }, []);
 
-  return (
-    <SiteSettingsContext.Provider value={settings}>
-      {children}
-    </SiteSettingsContext.Provider>
-  );
+  return <SiteSettingsContext.Provider value={settings}>{children}</SiteSettingsContext.Provider>;
 }
 
 /**

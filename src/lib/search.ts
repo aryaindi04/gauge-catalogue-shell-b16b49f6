@@ -30,7 +30,6 @@ function levenshtein(a: string, b: string): number {
   }
 
   return prev[b.length]!;
-
 }
 
 /* ---- Tokenizer ---- */
@@ -77,10 +76,7 @@ function scoreToken(queryToken: string, targetTokens: string[]): number {
       const minLen = Math.min(queryToken.length, target.length);
       for (let overlap = minLen; overlap >= 3; overlap--) {
         // Query suffix matches target suffix
-        if (
-          queryToken.slice(-overlap) === target.slice(-overlap) &&
-          overlap >= 3
-        ) {
+        if (queryToken.slice(-overlap) === target.slice(-overlap) && overlap >= 3) {
           const overlapRatio = overlap / Math.max(queryToken.length, target.length);
           best = Math.max(best, 20 + 25 * overlapRatio); // 23–45
           break;
@@ -132,10 +128,7 @@ export interface SearchField {
  * @returns A number ≥ 0. Higher = more relevant.
  *          Returns 0 when the query is empty.
  */
-export function calculateRelevanceScore(
-  query: string,
-  fields: SearchField[],
-): number {
+export function calculateRelevanceScore(query: string, fields: SearchField[]): number {
   const queryTokens = tokenize(query);
   if (queryTokens.length === 0) return 0;
 

@@ -41,8 +41,6 @@ function escapeHtml(text: string): string {
     .replace(/'/g, "&#039;");
 }
 
-
-
 Deno.serve(async (req: Request): Promise<Response> => {
   // Supabase Database Webhooks always send POST
   if (req.method !== "POST") {
@@ -62,7 +60,7 @@ Deno.serve(async (req: Request): Promise<Response> => {
   // Parse the webhook payload
   let payload: WebhookPayload;
   try {
-    payload = await req.json() as WebhookPayload;
+    payload = (await req.json()) as WebhookPayload;
   } catch {
     return new Response("Bad Request: invalid JSON", { status: 400 });
   }
@@ -73,9 +71,7 @@ Deno.serve(async (req: Request): Promise<Response> => {
   }
 
   const row = payload.record;
-  const displayName = row.business_name?.trim()
-    ? row.business_name.trim()
-    : row.customer_name;
+  const displayName = row.business_name?.trim() ? row.business_name.trim() : row.customer_name;
 
   const viewUrl = `${SITE_URL}/admin?enquiry=${encodeURIComponent(row.id)}`;
   const submittedAt = new Date(row.submitted_at).toLocaleString("en-IN", {
@@ -90,8 +86,8 @@ Deno.serve(async (req: Request): Promise<Response> => {
   const enquiryLine = requirement
     ? requirement.replace(/\s+/g, " ").slice(0, 200) + (requirement.length > 200 ? "…" : "")
     : row.product_id
-    ? `Product ID: ${row.product_id}`
-    : "General enquiry";
+      ? `Product ID: ${row.product_id}`
+      : "General enquiry";
 
   const textBody = [
     `New enquiry received — ${submittedAt} IST`,
@@ -107,10 +103,11 @@ Deno.serve(async (req: Request): Promise<Response> => {
     ``,
     `--`,
     `Gauge16 Hotelwares notification`,
-  ].filter((line): line is string => line !== null).join("\n");
+  ]
+    .filter((line): line is string => line !== null)
+    .join("\n");
 
   const htmlBody = `<pre style="font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-size: 14px; line-height: 1.6; color: #111;">${escapeHtml(textBody)}</pre>`;
-
 
   // Send via Resend REST API
   const resendResponse = await fetch("https://api.resend.com/emails", {
@@ -134,7 +131,7 @@ Deno.serve(async (req: Request): Promise<Response> => {
     return new Response("Email send failed", { status: 500 });
   }
 
-  const result = await resendResponse.json() as { id?: string };
+  const result = (await resendResponse.json()) as { id?: string };
   console.log(`[notify-new-enquiry] Email sent. Resend message id: ${result.id}`);
   return new Response(JSON.stringify({ ok: true, messageId: result.id }), {
     status: 200,

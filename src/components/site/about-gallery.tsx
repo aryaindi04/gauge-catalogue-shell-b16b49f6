@@ -103,8 +103,12 @@ export function AboutGallery({ items }: { items: AboutGalleryItem[] }) {
         <div className="min-w-0">
           <div
             className="relative"
-            onPointerEnter={(e) => { if (e.pointerType === 'mouse') setIsPaused(true) }}
-            onPointerLeave={(e) => { if (e.pointerType === 'mouse') setIsPaused(false) }}
+            onPointerEnter={(e) => {
+              if (e.pointerType === "mouse") setIsPaused(true);
+            }}
+            onPointerLeave={(e) => {
+              if (e.pointerType === "mouse") setIsPaused(false);
+            }}
             onPointerDown={() => setIsPaused(true)}
             onPointerUp={(e) => {
               if (e.pointerType !== "mouse") {

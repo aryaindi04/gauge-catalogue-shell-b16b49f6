@@ -75,12 +75,11 @@ export async function fetchActiveCategories(): Promise<Category[]> {
     id: row.id,
     slug: row.slug,
     name: row.name,
-    image:
-      row.image_url
-        ? isStoragePath(row.image_url)
-          ? signedMap.get(row.image_url) ?? categoryImage(row.slug)
-          : row.image_url
-        : categoryImage(row.slug),
+    image: row.image_url
+      ? isStoragePath(row.image_url)
+        ? (signedMap.get(row.image_url) ?? categoryImage(row.slug))
+        : row.image_url
+      : categoryImage(row.slug),
     active: row.active,
   }));
 
@@ -97,7 +96,9 @@ export async function fetchActiveCategories(): Promise<Category[]> {
 export async function fetchActiveProducts(): Promise<Product[]> {
   const { data, error } = await supabase
     .from("products")
-    .select("id, slug, name, category_id, short_description, detailed_description, images, specifications, featured, active")
+    .select(
+      "id, slug, name, category_id, short_description, detailed_description, images, specifications, featured, active",
+    )
     .eq("active", true)
     .order("name");
 
@@ -125,7 +126,9 @@ export async function fetchFeaturedProducts(): Promise<Product[]> {
 export async function fetchProductBySlug(slug: string): Promise<Product | undefined> {
   const { data, error } = await supabase
     .from("products")
-    .select("id, slug, name, category_id, short_description, detailed_description, images, specifications, featured, active")
+    .select(
+      "id, slug, name, category_id, short_description, detailed_description, images, specifications, featured, active",
+    )
     .eq("slug", slug)
     .eq("active", true)
     .maybeSingle();
@@ -147,11 +150,12 @@ export async function fetchProductBySlug(slug: string): Promise<Product | undefi
   };
 }
 
-
 export async function fetchSiteSettings(): Promise<SiteSettings | undefined> {
   const { data, error } = await supabase
     .from("site_settings")
-    .select("company_name, legal_name, phone, whatsapp, email, address, business_hours, instagram, homepage_copy, section_visibility")
+    .select(
+      "company_name, legal_name, phone, whatsapp, email, address, business_hours, instagram, homepage_copy, section_visibility",
+    )
     .limit(1)
     .maybeSingle();
 

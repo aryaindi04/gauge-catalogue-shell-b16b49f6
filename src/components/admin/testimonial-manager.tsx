@@ -53,7 +53,9 @@ export function TestimonialManager() {
     setMessage(null);
     setFormOpen(true);
     window.setTimeout(() => {
-      document.getElementById("testimonial-form")?.scrollIntoView({ behavior: "smooth", block: "start" });
+      document
+        .getElementById("testimonial-form")
+        ?.scrollIntoView({ behavior: "smooth", block: "start" });
     }, 0);
   }
 
@@ -75,7 +77,9 @@ export function TestimonialManager() {
     setMessage(null);
     setFormOpen(true);
     window.setTimeout(() => {
-      document.getElementById("testimonial-form")?.scrollIntoView({ behavior: "smooth", block: "start" });
+      document
+        .getElementById("testimonial-form")
+        ?.scrollIntoView({ behavior: "smooth", block: "start" });
     }, 0);
   }
 
@@ -115,7 +119,12 @@ export function TestimonialManager() {
   }
 
   async function deleteTestimonial(testimonial: Testimonial) {
-    if (!window.confirm(`Delete testimonial from "${testimonial.customer_name}"? This cannot be undone.`)) return;
+    if (
+      !window.confirm(
+        `Delete testimonial from "${testimonial.customer_name}"? This cannot be undone.`,
+      )
+    )
+      return;
 
     const { error } = await supabase.from("testimonials").delete().eq("id", testimonial.id);
     if (error) {
@@ -182,10 +191,20 @@ export function TestimonialManager() {
                   </td>
                   <td className="px-4 py-4">
                     <div className="flex flex-wrap gap-2">
-                      <Button type="button" variant="outline" size="sm" onClick={() => startEdit(t)}>
+                      <Button
+                        type="button"
+                        variant="outline"
+                        size="sm"
+                        onClick={() => startEdit(t)}
+                      >
                         Edit
                       </Button>
-                      <Button type="button" variant="outline" size="sm" onClick={() => deleteTestimonial(t)}>
+                      <Button
+                        type="button"
+                        variant="outline"
+                        size="sm"
+                        onClick={() => deleteTestimonial(t)}
+                      >
                         Delete
                       </Button>
                     </div>
@@ -198,7 +217,11 @@ export function TestimonialManager() {
       </div>
 
       {formOpen && (
-        <form id="testimonial-form" onSubmit={saveTestimonial} className="mt-8 border-t border-border pt-8">
+        <form
+          id="testimonial-form"
+          onSubmit={saveTestimonial}
+          className="mt-8 border-t border-border pt-8"
+        >
           <div className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
             <div>
               <p className="text-xs font-medium uppercase tracking-[0.18em] text-muted-foreground">
@@ -256,18 +279,23 @@ export function TestimonialManager() {
                 max="5"
                 className="mt-2 flex h-11 w-full rounded-md border border-input bg-background px-3 text-sm font-normal outline-none focus:ring-2 focus:ring-ring"
                 value={form.rating ?? ""}
-                onChange={(e) => setForm({ ...form, rating: e.target.value ? parseInt(e.target.value) : null })}
+                onChange={(e) =>
+                  setForm({ ...form, rating: e.target.value ? parseInt(e.target.value) : null })
+                }
               />
             </label>
           </div>
-
-
 
           <div className="mt-7 flex flex-col gap-3 sm:flex-row">
             <Button type="submit" disabled={saving} className="w-full sm:w-auto">
               {saving ? "Saving…" : editingId ? "Save changes" : "Add testimonial"}
             </Button>
-            <Button type="button" variant="outline" onClick={closeForm} className="w-full sm:w-auto">
+            <Button
+              type="button"
+              variant="outline"
+              onClick={closeForm}
+              className="w-full sm:w-auto"
+            >
               Cancel
             </Button>
           </div>

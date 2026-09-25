@@ -1,0 +1,14 @@
+@import "tailwindcss";
+@custom-variant hover {
+  @media (hover: hover) {
+    &:hover {
+      @slot;
+    }
+  }
+  &.touch-hover {
+    @slot;
+  }
+}
+.test {
+  @apply hover:bg-red-500;
+}
