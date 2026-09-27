@@ -26,13 +26,13 @@ import { Reveal } from "@/components/ui/reveal";
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "Gauge16 Hotelwares — Hotel & Restaurant Supplies (B2B)" },
+      { title: "Velora Hospitality — Hotel & Restaurant Supplies (B2B)" },
       {
         name: "description",
         content:
           "Browse hotelware for hotels, resorts, restaurants and caterers: tableware, buffet equipment, linen and guest amenities. Request a quote for your requirement.",
       },
-      { property: "og:title", content: "Gauge16 Hotelwares — Hotel & Restaurant Supplies" },
+      { property: "og:title", content: "Velora Hospitality — Hotel & Restaurant Supplies" },
       {
         property: "og:description",
         content:
@@ -387,7 +387,7 @@ function HeroCategoryCarousel({ categories }: { categories: Category[] }) {
 
 function HomePage() {
   const siteSettings = useSiteSettings();
-  const { homepage, sections } = siteSettings;
+  const { homepage } = siteSettings;
   const [categories, setCategories] = useState<Category[]>(activeCategories());
   const [recentProducts, setRecentProducts] = useState<Product[]>(activeProducts().slice(0, 4));
   const [featuredTestimonials, setFeaturedTestimonials] = useState<Testimonial[]>([]);
@@ -474,7 +474,7 @@ function HomePage() {
         </div>
       </section>
 
-      {sections.showTestimonials && featuredTestimonials.length > 0 ? (
+      {featuredTestimonials.length > 0 ? (
         <section className="border-b border-border py-12 lg:py-16 bg-white">
           <div className="container-page grid grid-cols-1 md:grid-cols-2 gap-8 lg:gap-12 items-center">
             <div className="flex flex-col items-start max-w-xl">
@@ -520,7 +520,7 @@ function HomePage() {
       <section className="border-b border-border bg-surface py-14">
         <div className="container-page max-w-3xl">
           <Reveal direction="up">
-            <p className="eyebrow">About Gauge16</p>
+            <p className="eyebrow">About Velora</p>
             <h2 className="mt-2 text-2xl font-extrabold sm:text-4xl md:text-[40px]">
               A supply partner for hospitality operations
             </h2>
@@ -537,13 +537,13 @@ function HomePage() {
           </Reveal>
           <Reveal direction="up" delay={0.2}>
             <Button asChild variant="outline" className="mt-7">
-              <Link to="/about">Learn More About Gauge16</Link>
+              <Link to="/about">Learn More About Velora</Link>
             </Button>
           </Reveal>
         </div>
       </section>
 
-      {sections.showFeaturedProducts && recentProducts.length > 0 ? (
+      {recentProducts.length > 0 ? (
         <section className="container-page py-14">
           <Reveal direction="up">
             <div className="flex flex-col">

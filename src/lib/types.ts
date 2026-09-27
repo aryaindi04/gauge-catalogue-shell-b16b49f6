@@ -1,5 +1,5 @@
 /**
- * Core domain types for the Gauge16 Hotelwares catalogue.
+ * Core domain types for the Velora Hospitality catalogue.
  * These mirror the intended database schema so the public site can be
  * switched from local prototype data to Lovable Cloud without UI changes.
  */
@@ -36,7 +36,6 @@ export interface Testimonial {
   featured: boolean;
   active?: boolean;
 }
-
 
 /** A curated Instagram Reel/video card shown on the homepage. */
 export interface InstagramReel {
@@ -80,10 +79,5 @@ export interface SiteSettings {
     heroTitle: string;
     heroSubtitle: string;
     aboutSummary: string;
-  };
-  sections: {
-    showFeaturedProducts: boolean;
-    showCategories: boolean;
-    showTestimonials: boolean;
   };
 }

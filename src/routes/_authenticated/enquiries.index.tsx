@@ -10,9 +10,12 @@ type Enquiry = Tables<"enquiries">;
 export const Route = createFileRoute("/_authenticated/enquiries/")({
   head: () => ({
     meta: [
-      { title: "Enquiries — Gauge16 Admin" },
-      { name: "description", content: "Protected list of enquiries submitted through the website." },
-      { property: "og:title", content: "Enquiries — Gauge16 Admin" },
+      { title: "Enquiries — Velora Admin" },
+      {
+        name: "description",
+        content: "Protected list of enquiries submitted through the website.",
+      },
+      { property: "og:title", content: "Enquiries — Velora Admin" },
       { property: "og:description", content: "Protected list of website enquiries." },
       { name: "robots", content: "noindex, nofollow" },
     ],
@@ -86,7 +89,9 @@ function EnquiriesPage() {
               <tbody>
                 {enquiries.map((enquiry) => (
                   <tr key={enquiry.id} className="border-b border-border last:border-0">
-                    <td className="px-4 py-4 text-muted-foreground">{formatDate(enquiry.submitted_at)}</td>
+                    <td className="px-4 py-4 text-muted-foreground">
+                      {formatDate(enquiry.submitted_at)}
+                    </td>
                     <td className="px-4 py-4 font-medium">{enquiry.business_name || "—"}</td>
                     <td className="px-4 py-4 text-muted-foreground">
                       {enquiry.customer_name}

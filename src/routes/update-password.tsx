@@ -10,7 +10,7 @@ import { supabase } from "@/integrations/supabase/client";
 export const Route = createFileRoute("/update-password")({
   head: () => ({
     meta: [
-      { title: "Update Password — Gauge16 Hotelwares" },
+      { title: "Update Password — Velora Hospitality" },
       { name: "robots", content: "noindex, nofollow" },
     ],
   }),
@@ -142,7 +142,9 @@ function UpdatePasswordPage() {
                     size="icon"
                     className="absolute right-0 top-0 h-full px-3 py-2 hover:bg-transparent text-muted-foreground hover:text-foreground"
                     onClick={() => setShowConfirmPassword(!showConfirmPassword)}
-                    aria-label={showConfirmPassword ? "Hide confirm password" : "Show confirm password"}
+                    aria-label={
+                      showConfirmPassword ? "Hide confirm password" : "Show confirm password"
+                    }
                   >
                     {showConfirmPassword ? (
                       <EyeOff className="h-4 w-4" aria-hidden="true" />

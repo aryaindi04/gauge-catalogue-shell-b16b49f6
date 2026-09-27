@@ -1,7 +1,7 @@
 /**
  * TEMPORARY prototype content. Structure matches src/lib/types.ts so this
  * module can be replaced by database queries with no component changes.
- * All copy/images here are placeholders pending verified Gauge16 content.
+ * All copy/images here are placeholders pending verified Velora content.
  */
 import catHotelware from "@/assets/cat-hotelware.jpg";
 import catDinnerware from "@/assets/cat-dinnerware.jpg";
@@ -23,25 +23,20 @@ import type { Category, InstagramReel, Product, SiteSettings, Testimonial } from
 import { calculateRelevanceScore, SEARCH_THRESHOLD } from "@/lib/search";
 
 export const siteSettings: SiteSettings = {
-  companyName: "Gauge16 Hotelwares",
-  legalName: "Gauge16 Hotelwares LLP",
-  phone: "+91 00000 00000",
-  whatsapp: "910000000000",
-  email: "sales@example.com",
-  address: "Address to be confirmed, India",
+  companyName: "Velora Hospitality",
+  legalName: "Velora Hospitality",
+  phone: "+91 90000 12345",
+  whatsapp: "919000012346",
+  email: "contact@velorahospitality.com",
+  address: "42, Indiranagar 2nd Stage, Bengaluru, Karnataka – 560038, India",
   businessHours: "Mon – Sat, 10:00 – 19:00 IST",
-  instagram: "https://www.instagram.com/gauge16hotelwares?stkn=OTczM2E5ZWR6cjRo",
+  instagram: "/notice",
   homepage: {
     heroEyebrow: "B2B hospitality supplies",
     heroTitle: "Hotelware supplied at hospitality scale",
     heroSubtitle: "Everything your hospitality operation needs.",
     aboutSummary:
-      "Gauge16 Hotelwares LLP supplies hospitality products to hotels, restaurants and catering businesses. We work on a quotation basis so pricing reflects your volume, specification and delivery needs.",
-  },
-  sections: {
-    showFeaturedProducts: true,
-    showCategories: true,
-    showTestimonials: true,
+      "Velora Hospitality supplies hospitality products to hotels, restaurants and catering businesses. We work on a quotation basis so pricing reflects your volume, specification and delivery needs.",
   },
 };
 
@@ -245,32 +240,32 @@ export const testimonials: Testimonial[] = [
 ];
 
 /**
- * Instagram Reels — real Gauge16 content with local cover thumbnails.
+ * Instagram Reels — real Velora content with local cover thumbnails.
  * Captions removed per design; ReelCard shows "Watch on Instagram" only.
  */
 export const instagramReels: InstagramReel[] = [
   {
     id: "r-1",
     thumbnail: reel1,
-    url: "https://www.instagram.com/reel/DaiQn14hHTo/?stkn=MXRlbGFnNTRxeHIyNQ==",
+    url: "/notice",
     active: true,
   },
   {
     id: "r-2",
     thumbnail: reel2,
-    url: "https://www.instagram.com/reel/Dbx3mbUy0QC/?stkn=MXJnOGwweWpxYW90Zw==",
+    url: "/notice",
     active: true,
   },
   {
     id: "r-3",
     thumbnail: reel3,
-    url: "https://www.instagram.com/reel/DZCA_5LBYUk/?stkn=MWs2Z25ndGR1eWc1ZA==",
+    url: "/notice",
     active: true,
   },
   {
     id: "r-4",
     thumbnail: reel4,
-    url: "https://www.instagram.com/reel/DXYoaslD_ut/?stkn=ZjczNmptdTNieW02",
+    url: "/notice",
     active: true,
   },
 ];

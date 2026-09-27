@@ -9,7 +9,7 @@ import { supabase } from "@/integrations/supabase/client";
 export const Route = createFileRoute("/reset-password")({
   head: () => ({
     meta: [
-      { title: "Reset Password — Gauge16 Hotelwares" },
+      { title: "Reset Password — Velora Hospitality" },
       { name: "robots", content: "noindex, nofollow" },
     ],
   }),
@@ -37,7 +37,7 @@ function ResetPasswordPage() {
     }
 
     const { error: resetError } = await supabase.auth.resetPasswordForEmail(trimmedEmail, {
-      redirectTo: "https://gauge16.lovable.app/update-password",
+      redirectTo: `${window.location.origin}/update-password`,
     });
 
     if (resetError) {

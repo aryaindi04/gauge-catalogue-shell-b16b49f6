@@ -28,13 +28,13 @@ export const Route = createFileRoute("/request-a-quote")({
   }),
   head: () => ({
     meta: [
-      { title: "Request a Quote — Gauge16 Hotelwares" },
+      { title: "Request a Quote — Velora Hospitality" },
       {
         name: "description",
         content:
-          "Send your hotelware requirement — product, quantity and delivery details — and receive a quotation from Gauge16 Hotelwares.",
+          "Send your hotelware requirement — product, quantity and delivery details — and receive a quotation from Velora Hospitality.",
       },
-      { property: "og:title", content: "Request a Quote — Gauge16 Hotelwares" },
+      { property: "og:title", content: "Request a Quote — Velora Hospitality" },
       {
         property: "og:description",
         content: "Share your requirement and quantities to receive a B2B quotation.",
@@ -185,8 +185,8 @@ function QuotePage() {
   }
 
   const whatsappMessage = selected
-    ? `Hello Gauge16, I'd like a quote for ${selected.name}.`
-    : "Hello Gauge16, I'd like a quote.";
+    ? `Hello Velora, I'd like a quote for ${selected.name}.`
+    : "Hello Velora, I'd like a quote.";
 
   return (
     <>

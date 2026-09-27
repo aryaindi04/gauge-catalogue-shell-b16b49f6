@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { supabase } from "@/integrations/supabase/client";
 import type { Tables } from "@/integrations/supabase/types";
+import { useDemoMode } from "@/lib/demo-mode-context";
 
 type Testimonial = Tables<"testimonials">;
 
@@ -29,7 +30,15 @@ export function TestimonialManager() {
   const [formOpen, setFormOpen] = useState(false);
   const [saving, setSaving] = useState(false);
 
+  const { isDemoMode, demoState, setDemoTestimonials } = useDemoMode();
+
   async function loadData() {
+    if (isDemoMode && demoState) {
+      setTestimonials(demoState.testimonials as Testimonial[]);
+      setLoading(false);
+      return;
+    }
+
     const { data, error } = await supabase
       .from("testimonials")
       .select("*")
@@ -46,6 +55,14 @@ export function TestimonialManager() {
   useEffect(() => {
     loadData();
   }, []);
+
+  // Keep local state in sync with the demo sandbox.
+  useEffect(() => {
+    if (isDemoMode && demoState) {
+      setTestimonials(demoState.testimonials as Testimonial[]);
+      setLoading(false);
+    }
+  }, [isDemoMode, demoState]);
 
   function openNewForm() {
     setEditingId(null);
@@ -102,18 +119,35 @@ export function TestimonialManager() {
       updated_at: new Date().toISOString(),
     };
 
-    const result = editingId
-      ? await supabase.from("testimonials").update(payload).eq("id", editingId)
-      : await supabase.from("testimonials").insert(payload);
+    if (isDemoMode) {
+      if (editingId) {
+        setDemoTestimonials((prev) =>
+          prev.map((t) => (t.id === editingId ? { ...t, ...payload } : t))
+        );
+      } else {
+        const newTestimonial = {
+          ...payload,
+          id: `demo-testimonial-${Date.now()}`,
+          created_at: new Date().toISOString(),
+        } as Testimonial;
+        setDemoTestimonials((prev) => [newTestimonial, ...prev]);
+      }
+      setSaving(false);
+    } else {
+      const result = editingId
+        ? await supabase.from("testimonials").update(payload).eq("id", editingId)
+        : await supabase.from("testimonials").insert(payload);
 
-    setSaving(false);
+      setSaving(false);
 
-    if (result.error) {
-      setMessage(result.error.message);
-      return;
+      if (result.error) {
+        setMessage(result.error.message);
+        return;
+      }
+
+      await loadData();
     }
 
-    await loadData();
     setMessage(editingId ? "Testimonial updated." : "Testimonial added.");
     closeForm();
   }
@@ -126,14 +160,18 @@ export function TestimonialManager() {
     )
       return;
 
-    const { error } = await supabase.from("testimonials").delete().eq("id", testimonial.id);
-    if (error) {
-      setMessage(error.message);
-      return;
+    if (isDemoMode) {
+      setDemoTestimonials((prev) => prev.filter((t) => t.id !== testimonial.id));
+    } else {
+      const { error } = await supabase.from("testimonials").delete().eq("id", testimonial.id);
+      if (error) {
+        setMessage(error.message);
+        return;
+      }
+      await loadData();
     }
 
     if (editingId === testimonial.id) closeForm();
-    await loadData();
     setMessage("Testimonial deleted.");
   }
 

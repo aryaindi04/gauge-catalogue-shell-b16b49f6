@@ -154,7 +154,7 @@ export async function fetchSiteSettings(): Promise<SiteSettings | undefined> {
   const { data, error } = await supabase
     .from("site_settings")
     .select(
-      "company_name, legal_name, phone, whatsapp, email, address, business_hours, instagram, homepage_copy, section_visibility",
+      "company_name, legal_name, phone, whatsapp, email, address, business_hours, instagram, homepage_copy",
     )
     .limit(1)
     .maybeSingle();
@@ -163,7 +163,6 @@ export async function fetchSiteSettings(): Promise<SiteSettings | undefined> {
   if (!data) return undefined;
 
   const homepage = (data.homepage_copy ?? {}) as Record<string, unknown>;
-  const sections = (data.section_visibility ?? {}) as Record<string, unknown>;
   const str = (value: unknown) => (typeof value === "string" ? value : "");
 
   return {
@@ -180,11 +179,6 @@ export async function fetchSiteSettings(): Promise<SiteSettings | undefined> {
       heroTitle: str(homepage["heroTitle"]),
       heroSubtitle: str(homepage["heroSubtitle"]),
       aboutSummary: str(homepage["aboutSummary"]),
-    },
-    sections: {
-      showFeaturedProducts: sections["showFeaturedProducts"] !== false,
-      showCategories: sections["showCategories"] !== false,
-      showTestimonials: sections["showTestimonials"] !== false,
     },
   };
 }

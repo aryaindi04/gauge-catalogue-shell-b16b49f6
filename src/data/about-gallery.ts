@@ -8,7 +8,7 @@ export interface AboutGalleryItem {
   id: string;
   label: string;
   note: string;
-  /** Image URL/import; replace with verified Gauge16 photography later. */
+  /** Image URL/import; replace with verified Velora photography later. */
   image?: string;
   active: boolean;
 }
@@ -16,7 +16,7 @@ export interface AboutGalleryItem {
 export const aboutGallery: AboutGalleryItem[] = [
   {
     id: "building",
-    label: "Gauge16",
+    label: "Velora",
     note: "Headquarters",
     image: "/assets/gauge16-building.png",
     active: true,

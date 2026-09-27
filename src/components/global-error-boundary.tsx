@@ -74,7 +74,7 @@ function ErrorFallback({ error }: { error: Error | undefined }) {
         </div>
       </div>
       <p className="mt-6 text-xs text-muted-foreground">
-        Gauge16 Hotelwares LLP &middot; B2B Hotel Supplies
+        Velora Hospitality &middot; B2B Hotel Supplies
       </p>
     </div>
   );

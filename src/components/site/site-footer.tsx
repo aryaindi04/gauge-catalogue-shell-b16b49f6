@@ -57,7 +57,7 @@ export function SiteFooter() {
               <li className="flex gap-2">
                 <MessageCircle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
                 <a
-                  href={whatsappUrl("Hello Gauge16, I would like a quote.")}
+                  href={whatsappUrl("Hello Velora, I would like a quote.")}
                   target="_blank"
                   rel="noreferrer noopener"
                   className="hover:text-foreground"
@@ -94,14 +94,9 @@ export function SiteFooter() {
             <ul className="mt-4 space-y-3 text-sm text-muted-foreground">
               <li className="flex gap-2">
                 <MapPin className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
-                <a
-                  href="https://maps.app.goo.gl/4bR4LJzRwDZaavXVA?g_st=aw"
-                  target="_blank"
-                  rel="noreferrer noopener"
-                  className="hover:underline"
-                >
+                <Link to="/notice" className="hover:underline">
                   {siteSettings.address}
-                </a>
+                </Link>
               </li>
               <li className="flex gap-2">
                 <Clock className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
@@ -117,7 +112,7 @@ export function SiteFooter() {
           <p>
             © {year} {siteSettings.legalName}. All rights reserved.
           </p>
-          <p>Prototype content — details pending verification.</p>
+          <p>Portfolio project — fictional brand created for demonstration.</p>
         </div>
       </div>
     </footer>

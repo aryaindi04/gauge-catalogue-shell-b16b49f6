@@ -18,9 +18,9 @@ function Wordmark() {
   return (
     <Link to="/" className="flex shrink-0 items-center" aria-label={siteSettings.companyName}>
       <img
-        src="/gauge16-logo-cropped.png"
+        src="/velora-logo-cropped.png"
         alt={siteSettings.companyName}
-        className="h-8 w-auto max-w-[180px] object-contain sm:h-[46px] sm:max-w-[260px] md:h-[40px] md:max-w-[200px] lg:h-[46px] lg:max-w-[260px]"
+        className="h-10 w-auto max-w-[220px] object-contain sm:h-[60px] sm:max-w-[320px] md:h-[56px] md:max-w-[280px] lg:h-[64px] lg:max-w-[340px]"
       />
     </Link>
   );
@@ -80,7 +80,10 @@ export function SiteHeader() {
                     {item.label}
                   </Link>
                 ))}
-                <Button asChild className="mt-6 bg-[#FFC300] text-[#000814] border border-[#000814] hover:bg-[#000814] hover:text-[#FFFFFF] transition-colors duration-200 ease-out">
+                <Button
+                  asChild
+                  className="mt-6 bg-[#FFC300] text-[#000814] border border-[#000814] hover:bg-[#000814] hover:text-[#FFFFFF] transition-colors duration-200 ease-out"
+                >
                   <Link to="/request-a-quote" onClick={() => setOpen(false)}>
                     Request a Quote
                   </Link>

@@ -98,7 +98,7 @@ export function AboutGallery({ items }: { items: AboutGalleryItem[] }) {
   if (items.length === 0) return null;
 
   return (
-    <section aria-label="Gauge16 gallery" className="container-page overflow-hidden pt-10">
+    <section aria-label="Velora gallery" className="container-page overflow-hidden pt-10">
       <div className="grid min-w-0 gap-4 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
         <div className="min-w-0">
           <div

@@ -5,13 +5,13 @@ import { useSiteSettings } from "@/lib/site-settings-context";
 export const Route = createFileRoute("/privacy-policy")({
   head: () => ({
     meta: [
-      { title: "Privacy Policy — Gauge16 Hotelwares" },
+      { title: "Privacy Policy — Velora Hospitality" },
       {
         name: "description",
         content:
-          "How Gauge16 Hotelwares LLP collects, uses and protects the information you submit through enquiry forms on this website.",
+          "How Velora Hospitality collects, uses and protects the information you submit through enquiry forms on this website.",
       },
-      { property: "og:title", content: "Privacy Policy — Gauge16 Hotelwares" },
+      { property: "og:title", content: "Privacy Policy — Velora Hospitality" },
       {
         property: "og:description",
         content: "How we handle enquiry information submitted through this website.",

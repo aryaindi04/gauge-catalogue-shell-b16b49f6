@@ -3,6 +3,8 @@ import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
+import { siteSettings as hardcodedSettings } from "@/data/catalogue";
+import { useDemoMode } from "@/lib/demo-mode-context";
 
 interface SiteSettingsForm {
   company_name: string;
@@ -17,9 +19,6 @@ interface SiteSettingsForm {
   hero_title: string;
   hero_subtitle: string;
   about_summary: string;
-  show_featured_products: boolean;
-  show_categories: boolean;
-  show_testimonials: boolean;
 }
 
 const emptyForm: SiteSettingsForm = {
@@ -35,9 +34,6 @@ const emptyForm: SiteSettingsForm = {
   hero_title: "",
   hero_subtitle: "",
   about_summary: "",
-  show_featured_products: true,
-  show_categories: true,
-  show_testimonials: true,
 };
 
 export function SiteSettingsManager() {
@@ -45,15 +41,26 @@ export function SiteSettingsManager() {
   const [existingId, setExistingId] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
+  
+  const { isDemoMode, demoState, setDemoSiteSettings } = useDemoMode();
 
   async function loadSettings() {
     setLoading(true);
     try {
-      const { data, error } = await supabase
-        .from("site_settings")
-        .select("*")
-        .limit(1)
-        .maybeSingle();
+      let data = null;
+      let error = null;
+
+      if (isDemoMode && demoState?.siteSettings) {
+        data = demoState.siteSettings;
+      } else {
+        const result = await supabase
+          .from("site_settings")
+          .select("*")
+          .limit(1)
+          .maybeSingle();
+        data = result.data;
+        error = result.error;
+      }
 
       if (error) {
         toast.error("Could not load site settings: " + error.message);
@@ -65,25 +72,21 @@ export function SiteSettingsManager() {
         setExistingId(data.id);
 
         const homepage = (data.homepage_copy ?? {}) as Record<string, unknown>;
-        const sections = (data.section_visibility ?? {}) as Record<string, unknown>;
         const str = (v: unknown) => (typeof v === "string" ? v : "");
 
         setForm({
-          company_name: data.company_name ?? "",
-          legal_name: data.legal_name ?? "",
-          phone: data.phone ?? "",
-          whatsapp: data.whatsapp ?? "",
-          email: data.email ?? "",
-          address: data.address ?? "",
-          business_hours: data.business_hours ?? "",
-          instagram: data.instagram ?? "",
+          company_name: hardcodedSettings.companyName,
+          legal_name: hardcodedSettings.legalName,
+          phone: hardcodedSettings.phone,
+          whatsapp: hardcodedSettings.whatsapp,
+          email: hardcodedSettings.email,
+          address: hardcodedSettings.address,
+          business_hours: hardcodedSettings.businessHours,
+          instagram: hardcodedSettings.instagram ?? "",
           hero_eyebrow: str(homepage["heroEyebrow"]),
           hero_title: str(homepage["heroTitle"]),
           hero_subtitle: str(homepage["heroSubtitle"]),
-          about_summary: str(homepage["aboutSummary"]),
-          show_featured_products: sections["showFeaturedProducts"] !== false,
-          show_categories: sections["showCategories"] !== false,
-          show_testimonials: sections["showTestimonials"] !== false,
+          about_summary: hardcodedSettings.homepage.aboutSummary,
         });
       } else {
         // No existing row — keep defaults
@@ -136,47 +139,67 @@ export function SiteSettingsManager() {
         heroSubtitle: form.hero_subtitle.trim(),
         aboutSummary: form.about_summary.trim(),
       },
-      section_visibility: {
-        showFeaturedProducts: form.show_featured_products,
-        showCategories: form.show_categories,
-        showTestimonials: form.show_testimonials,
-      },
       updated_at: new Date().toISOString(),
     };
 
+    // Remove portfolio identity fields so they don't overwrite the real database
+    const {
+      company_name,
+      legal_name,
+      phone,
+      whatsapp,
+      email,
+      address,
+      business_hours,
+      instagram,
+      ...safePayload
+    } = payload;
+
     try {
-      if (existingId) {
-        // Update existing row
-        const { error } = await supabase
-          .from("site_settings")
-          .update(payload)
-          .eq("id", existingId);
-
-        if (error) {
-          toast.error("Failed to save settings: " + error.message);
-          setSaving(false);
-          return;
-        }
-        toast.success("Site settings saved.");
+      if (isDemoMode) {
+        // In demo mode we store the FULL payload (including identity fields)
+        // since it's only in-memory and won't touch the real database.
+        const newSettings = {
+          ...payload,
+          id: existingId || `demo-settings-${Date.now()}`,
+        } as any;
+        setDemoSiteSettings(newSettings);
+        setExistingId(newSettings.id);
+        toast.success("Site settings saved in Demo Mode.");
       } else {
-        // Insert new row
-        const { data, error } = await supabase
-          .from("site_settings")
-          .insert(payload)
-          .select("id")
-          .single();
+        if (existingId) {
+          // Update existing row (safely without identity fields)
+          const { error } = await supabase
+            .from("site_settings")
+            .update(safePayload)
+            .eq("id", existingId);
 
-        if (error) {
-          toast.error("Failed to save settings: " + error.message);
-          setSaving(false);
-          return;
+          if (error) {
+            toast.error("Failed to save settings: " + error.message);
+            setSaving(false);
+            return;
+          }
+          toast.success("Site settings saved.");
+        } else {
+          // Insert new row
+          const { data, error } = await supabase
+            .from("site_settings")
+            .insert(safePayload)
+            .select("id")
+            .single();
+
+          if (error) {
+            toast.error("Failed to save settings: " + error.message);
+            setSaving(false);
+            return;
+          }
+          setExistingId(data.id);
+          toast.success("Site settings created.");
         }
-        setExistingId(data.id);
-        toast.success("Site settings created.");
-      }
 
-      // Reload to confirm persistence
-      await loadSettings();
+        // Reload to confirm persistence (real mode only)
+        await loadSettings();
+      }
     } catch (err) {
       toast.error("Unexpected error saving settings.");
       console.error(err);
@@ -206,9 +229,7 @@ export function SiteSettingsManager() {
           <p className="text-xs font-medium uppercase tracking-[0.18em] text-muted-foreground">
             General
           </p>
-          <h2 className="mt-1 text-2xl font-semibold tracking-tight">
-            Company Information
-          </h2>
+          <h2 className="mt-1 text-2xl font-semibold tracking-tight">Company Information</h2>
           <p className="mt-1 text-sm text-muted-foreground">
             Contact details and business information used across the site.
           </p>
@@ -221,7 +242,7 @@ export function SiteSettingsManager() {
               className={inputClass}
               value={form.company_name}
               onChange={(e) => updateField("company_name", e.target.value)}
-              placeholder="e.g. Gauge16 Hotelwares"
+              placeholder="e.g. Velora Hospitality"
             />
           </label>
 
@@ -231,7 +252,7 @@ export function SiteSettingsManager() {
               className={inputClass}
               value={form.legal_name}
               onChange={(e) => updateField("legal_name", e.target.value)}
-              placeholder="e.g. Gauge16 Hotelwares LLP"
+              placeholder="e.g. Velora Hospitality"
             />
           </label>
 
@@ -241,7 +262,7 @@ export function SiteSettingsManager() {
               className={inputClass}
               value={form.phone}
               onChange={(e) => updateField("phone", e.target.value)}
-              placeholder="e.g. +91 00000 00000"
+              placeholder="e.g. +91 90000 12345"
             />
           </label>
 
@@ -251,7 +272,7 @@ export function SiteSettingsManager() {
               className={inputClass}
               value={form.whatsapp}
               onChange={(e) => updateField("whatsapp", e.target.value)}
-              placeholder="e.g. 910000000000"
+              placeholder="e.g. 919000012346"
             />
           </label>
 
@@ -262,7 +283,7 @@ export function SiteSettingsManager() {
               className={inputClass}
               value={form.email}
               onChange={(e) => updateField("email", e.target.value)}
-              placeholder="e.g. sales@example.com"
+              placeholder="e.g. contact@velorahospitality.com"
             />
           </label>
 
@@ -272,7 +293,7 @@ export function SiteSettingsManager() {
               className={inputClass}
               value={form.instagram}
               onChange={(e) => updateField("instagram", e.target.value)}
-              placeholder="e.g. https://instagram.com/gauge16"
+              placeholder="e.g. https://instagram.com/velorahospitality"
             />
           </label>
 
@@ -305,9 +326,7 @@ export function SiteSettingsManager() {
           <p className="text-xs font-medium uppercase tracking-[0.18em] text-muted-foreground">
             Homepage
           </p>
-          <h2 className="mt-1 text-2xl font-semibold tracking-tight">
-            Homepage Copy
-          </h2>
+          <h2 className="mt-1 text-2xl font-semibold tracking-tight">Homepage Copy</h2>
           <p className="mt-1 text-sm text-muted-foreground">
             Text content displayed in the hero section and about area of the homepage.
           </p>
@@ -358,61 +377,7 @@ export function SiteSettingsManager() {
         </div>
       </div>
 
-      {/* ── Section Visibility ── */}
-      <div className="rounded-lg border border-border bg-card p-5 shadow-card sm:p-8">
-        <div>
-          <p className="text-xs font-medium uppercase tracking-[0.18em] text-muted-foreground">
-            Sections
-          </p>
-          <h2 className="mt-1 text-2xl font-semibold tracking-tight">
-            Homepage Sections
-          </h2>
-          <p className="mt-1 text-sm text-muted-foreground">
-            Control which sections are visible on the public homepage.
-          </p>
-        </div>
 
-        <div className="mt-6 space-y-5">
-          <div className="flex items-center justify-between rounded-md border border-border px-4 py-3">
-            <div>
-              <p className="text-sm font-medium">Show Featured Products</p>
-              <p className="text-xs text-muted-foreground">
-                Display the featured products section on the homepage.
-              </p>
-            </div>
-            <Switch
-              checked={form.show_featured_products}
-              onCheckedChange={(checked) => updateField("show_featured_products", checked)}
-            />
-          </div>
-
-          <div className="flex items-center justify-between rounded-md border border-border px-4 py-3">
-            <div>
-              <p className="text-sm font-medium">Show Categories</p>
-              <p className="text-xs text-muted-foreground">
-                Display the product categories section on the homepage.
-              </p>
-            </div>
-            <Switch
-              checked={form.show_categories}
-              onCheckedChange={(checked) => updateField("show_categories", checked)}
-            />
-          </div>
-
-          <div className="flex items-center justify-between rounded-md border border-border px-4 py-3">
-            <div>
-              <p className="text-sm font-medium">Show Testimonials</p>
-              <p className="text-xs text-muted-foreground">
-                Display the customer testimonials section on the homepage.
-              </p>
-            </div>
-            <Switch
-              checked={form.show_testimonials}
-              onCheckedChange={(checked) => updateField("show_testimonials", checked)}
-            />
-          </div>
-        </div>
-      </div>
 
       {/* ── Save Button ── */}
       <div className="flex justify-end">

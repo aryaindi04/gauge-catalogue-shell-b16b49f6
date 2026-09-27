@@ -3,9 +3,7 @@ import type { InstagramReel } from "@/lib/types";
 
 export function ReelCard({ reel }: { reel: InstagramReel }) {
   return (
-    <article
-      className="group flex flex-col overflow-hidden rounded-lg border border-border bg-card shadow-card transition-colors hover:border-accent"
-    >
+    <article className="group flex flex-col overflow-hidden rounded-lg border border-border bg-card shadow-card transition-colors hover:border-accent">
       <div className="relative aspect-[9/16] overflow-hidden bg-muted">
         <img
           src={reel.thumbnail}
@@ -13,9 +11,7 @@ export function ReelCard({ reel }: { reel: InstagramReel }) {
           loading="lazy"
           className="h-full w-full object-cover"
         />
-        <div
-          className="absolute inset-0 grid place-items-center bg-foreground/25 pointer-events-none"
-        >
+        <div className="absolute inset-0 grid place-items-center bg-foreground/25 pointer-events-none">
           <a
             href={reel.url}
             target="_blank"

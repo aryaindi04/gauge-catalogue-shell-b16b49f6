@@ -9,13 +9,13 @@ import { Reveal } from "@/components/ui/reveal";
 export const Route = createFileRoute("/about")({
   head: () => ({
     meta: [
-      { title: "About Gauge16 Hotelwares — Hospitality Supply Partner" },
+      { title: "About Velora Hospitality — Hospitality Supply Partner" },
       {
         name: "description",
         content:
-          "Gauge16 Hotelwares LLP supplies hotelware to hotels, resorts, restaurants and catering businesses on a quotation basis.",
+          "Velora Hospitality supplies hotelware to hotels, resorts, restaurants and catering businesses on a quotation basis.",
       },
-      { property: "og:title", content: "About Gauge16 Hotelwares" },
+      { property: "og:title", content: "About Velora Hospitality" },
       {
         property: "og:description",
         content: "Who we are and how we work with hospitality buyers.",
@@ -82,7 +82,7 @@ function AboutPage() {
           <Reveal direction="up" delay={0.3}>
             <p className="rounded-md border border-dashed border-border p-4 text-xs text-muted-foreground">
               Placeholder copy for the prototype. Company details, history and credentials will be
-              replaced with verified Gauge16 content.
+              replaced with verified Velora content.
             </p>
           </Reveal>
         </div>

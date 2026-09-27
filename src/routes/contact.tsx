@@ -8,13 +8,13 @@ import { Reveal } from "@/components/ui/reveal";
 export const Route = createFileRoute("/contact")({
   head: () => ({
     meta: [
-      { title: "Contact Gauge16 Hotelwares — Phone, WhatsApp & Email" },
+      { title: "Contact Velora Hospitality — Phone, WhatsApp & Email" },
       {
         name: "description",
         content:
-          "Get in touch with Gauge16 Hotelwares LLP by phone, WhatsApp or email for hotelware enquiries and quotations.",
+          "Get in touch with Velora Hospitality by phone, WhatsApp or email for hotelware enquiries and quotations.",
       },
-      { property: "og:title", content: "Contact Gauge16 Hotelwares" },
+      { property: "og:title", content: "Contact Velora Hospitality" },
       {
         property: "og:description",
         content: "Phone, WhatsApp, email and business hours for hotelware enquiries.",
@@ -39,7 +39,7 @@ function ContactPage() {
       icon: MessageCircle,
       label: "WhatsApp",
       value: "Message us",
-      href: whatsappUrl("Hello Gauge16, I have an enquiry."),
+      href: whatsappUrl("Hello Velora, I have an enquiry."),
       external: true,
     },
     { icon: Mail, label: "Email", value: siteSettings.email, href: `mailto:${siteSettings.email}` },
@@ -70,13 +70,13 @@ function ContactPage() {
         <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
           {details.map(({ icon: Icon, label, value, href, external }, index) => {
             const isAddress = label === "Address";
-            
+
             if (isAddress) {
               return (
                 <Reveal key={label} direction="up" delay={0.1 + index * 0.1} className="h-full">
                   <a
-                    href="https://maps.app.goo.gl/4bR4LJzRwDZaavXVA?g_st=aw"
-                    target="_blank"
+                    href="/notice"
+                    target="_self"
                     rel="noreferrer noopener"
                     className="block rounded-lg border border-border bg-card p-6 shadow-card h-full flex flex-col group transition-colors hover:bg-muted/50 focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2"
                   >
@@ -104,7 +104,9 @@ function ContactPage() {
                       {value}
                     </a>
                   ) : (
-                    <p className="mt-1 break-words text-base font-bold whitespace-pre-wrap">{value}</p>
+                    <p className="mt-1 break-words text-base font-bold whitespace-pre-wrap">
+                      {value}
+                    </p>
                   )}
                 </div>
               </Reveal>
@@ -123,7 +125,11 @@ function ContactPage() {
             </p>
           </Reveal>
           <Reveal direction="up" delay={0.2}>
-            <Button asChild size="lg" className="mt-6 bg-[#FFC300] text-[#000814] border border-[#000814] hover:bg-[#000814] hover:text-[#FFFFFF] transition-colors duration-200 ease-out">
+            <Button
+              asChild
+              size="lg"
+              className="mt-6 bg-[#FFC300] text-[#000814] border border-[#000814] hover:bg-[#000814] hover:text-[#FFFFFF] transition-colors duration-200 ease-out"
+            >
               <Link to="/request-a-quote">Request a quote</Link>
             </Button>
           </Reveal>
@@ -131,7 +137,7 @@ function ContactPage() {
 
         <p className="mt-8 text-xs text-muted-foreground">
           Contact details shown are placeholders for the prototype and will be replaced with
-          verified Gauge16 information.
+          verified Velora information.
         </p>
       </div>
     </>

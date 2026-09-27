@@ -18,7 +18,22 @@ export function SiteSettingsProvider({ children }: { children: ReactNode }) {
     fetchSiteSettings()
       .then((dbSettings) => {
         if (mounted && dbSettings) {
-          setSettings(dbSettings);
+          // Force portfolio fictional data over database data
+          setSettings({
+            ...dbSettings,
+            companyName: hardcodedSettings.companyName,
+            legalName: hardcodedSettings.legalName,
+            phone: hardcodedSettings.phone,
+            whatsapp: hardcodedSettings.whatsapp,
+            email: hardcodedSettings.email,
+            address: hardcodedSettings.address,
+            ...(hardcodedSettings.instagram !== undefined ? { instagram: hardcodedSettings.instagram } : {}),
+            businessHours: hardcodedSettings.businessHours,
+            homepage: {
+              ...dbSettings.homepage,
+              aboutSummary: hardcodedSettings.homepage.aboutSummary,
+            },
+          });
         }
         // If dbSettings is undefined (no row), keep hardcoded fallback
       })
@@ -46,6 +61,5 @@ export function useSiteSettings(): SiteSettings {
  */
 export function useWhatsappUrl() {
   const { whatsapp } = useSiteSettings();
-  return (message?: string) =>
-    `https://wa.me/${whatsapp}${message ? `?text=${encodeURIComponent(message)}` : ""}`;
+  return (message?: string) => "/notice";
 }

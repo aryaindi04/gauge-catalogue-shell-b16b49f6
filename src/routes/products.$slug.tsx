@@ -34,7 +34,7 @@ export const Route = createFileRoute("/products/$slug")({
     if (!loaderData) {
       return {
         meta: [
-          { title: "Product not found — Gauge16 Hotelwares" },
+          { title: "Product not found — Velora Hospitality" },
           { name: "robots", content: "noindex" },
         ],
       };
@@ -42,9 +42,9 @@ export const Route = createFileRoute("/products/$slug")({
     const { product } = loaderData;
     return {
       meta: [
-        { title: `${product.name} — Gauge16 Hotelwares` },
+        { title: `${product.name} — Velora Hospitality` },
         { name: "description", content: product.shortDescription },
-        { property: "og:title", content: `${product.name} — Gauge16 Hotelwares` },
+        { property: "og:title", content: `${product.name} — Velora Hospitality` },
         { property: "og:description", content: product.shortDescription },
       ],
     };
@@ -177,14 +177,18 @@ function ProductDetailPage() {
 
           <Reveal direction="up" delay={0.4}>
             <div className="mt-9 flex flex-wrap gap-3">
-              <Button asChild size="lg" className="bg-[#FFC300] text-[#000814] border border-[#000814] hover:bg-[#000814] hover:text-[#FFFFFF] transition-colors duration-200 ease-out">
+              <Button
+                asChild
+                size="lg"
+                className="bg-[#FFC300] text-[#000814] border border-[#000814] hover:bg-[#000814] hover:text-[#FFFFFF] transition-colors duration-200 ease-out"
+              >
                 <Link to="/request-a-quote" search={{ product: product.slug }}>
                   Request a quote
                 </Link>
               </Button>
               <Button asChild size="lg" variant="outline">
                 <a
-                  href={whatsappUrl(`Hello Gauge16, I'd like details on ${product.name}.`)}
+                  href={whatsappUrl(`Hello Velora, I'd like details on ${product.name}.`)}
                   target="_blank"
                   rel="noreferrer noopener"
                 >

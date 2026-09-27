@@ -10,7 +10,7 @@ import { getRequest } from "@tanstack/react-start/server";
  *
  * Configuration required for actual delivery:
  *  - RESEND_API_KEY            (email provider API key)
- *  - ENQUIRY_NOTIFICATION_FROM (verified sender, e.g. "Gauge16 <no-reply@domain>")
+ *  - ENQUIRY_NOTIFICATION_FROM (verified sender, e.g. "Velora <no-reply@domain>")
  *  - ENQUIRY_NOTIFICATION_TO   (admin recipient; falls back to site_settings.email)
  *
  * When the provider is not configured the function returns
@@ -74,7 +74,9 @@ export const notifyNewEnquiry = createServerFn({ method: "POST" })
       `Business: ${enquiry.business_name?.trim() || "—"}`,
       `Contact: ${enquiry.customer_name}`,
       enquiry.quantity ? `Quantity: ${enquiry.quantity}` : null,
-      preview ? `Requirement: ${preview}${(enquiry.requirement ?? "").length > 140 ? "…" : ""}` : null,
+      preview
+        ? `Requirement: ${preview}${(enquiry.requirement ?? "").length > 140 ? "…" : ""}`
+        : null,
       `Received: ${when} IST`,
     ].filter(Boolean) as string[];
 

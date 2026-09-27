@@ -14,6 +14,7 @@ import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/
 import { Route as AboutRouteImport } from './routes/about'
 import { Route as AuthRouteImport } from './routes/auth'
 import { Route as ContactRouteImport } from './routes/contact'
+import { Route as NoticeRouteImport } from './routes/notice'
 import { Route as PrivacyPolicyRouteImport } from './routes/privacy-policy'
 import { Route as RequestAQuoteRouteImport } from './routes/request-a-quote'
 import { Route as ResetPasswordRouteImport } from './routes/reset-password'
@@ -46,6 +47,11 @@ const AuthRoute = AuthRouteImport.update({
 const ContactRoute = ContactRouteImport.update({
   id: '/contact',
   path: '/contact',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const NoticeRoute = NoticeRouteImport.update({
+  id: '/notice',
+  path: '/notice',
   getParentRoute: () => rootRouteImport,
 } as any)
 const PrivacyPolicyRoute = PrivacyPolicyRouteImport.update({
@@ -101,6 +107,7 @@ export interface FileRoutesByFullPath {
   '/about': typeof AboutRoute
   '/auth': typeof AuthRoute
   '/contact': typeof ContactRoute
+  '/notice': typeof NoticeRoute
   '/privacy-policy': typeof PrivacyPolicyRoute
   '/request-a-quote': typeof RequestAQuoteRoute
   '/reset-password': typeof ResetPasswordRoute
@@ -116,6 +123,7 @@ export interface FileRoutesByTo {
   '/about': typeof AboutRoute
   '/auth': typeof AuthRoute
   '/contact': typeof ContactRoute
+  '/notice': typeof NoticeRoute
   '/privacy-policy': typeof PrivacyPolicyRoute
   '/request-a-quote': typeof RequestAQuoteRoute
   '/reset-password': typeof ResetPasswordRoute
@@ -133,6 +141,7 @@ export interface FileRoutesById {
   '/about': typeof AboutRoute
   '/auth': typeof AuthRoute
   '/contact': typeof ContactRoute
+  '/notice': typeof NoticeRoute
   '/privacy-policy': typeof PrivacyPolicyRoute
   '/request-a-quote': typeof RequestAQuoteRoute
   '/reset-password': typeof ResetPasswordRoute
@@ -150,6 +159,7 @@ export interface FileRouteTypes {
     | '/about'
     | '/auth'
     | '/contact'
+    | '/notice'
     | '/privacy-policy'
     | '/request-a-quote'
     | '/reset-password'
@@ -165,6 +175,7 @@ export interface FileRouteTypes {
     | '/about'
     | '/auth'
     | '/contact'
+    | '/notice'
     | '/privacy-policy'
     | '/request-a-quote'
     | '/reset-password'
@@ -181,6 +192,7 @@ export interface FileRouteTypes {
     | '/about'
     | '/auth'
     | '/contact'
+    | '/notice'
     | '/privacy-policy'
     | '/request-a-quote'
     | '/reset-password'
@@ -198,6 +210,7 @@ export interface RootRouteChildren {
   AboutRoute: typeof AboutRoute
   AuthRoute: typeof AuthRoute
   ContactRoute: typeof ContactRoute
+  NoticeRoute: typeof NoticeRoute
   PrivacyPolicyRoute: typeof PrivacyPolicyRoute
   RequestAQuoteRoute: typeof RequestAQuoteRoute
   ResetPasswordRoute: typeof ResetPasswordRoute
@@ -241,6 +254,13 @@ declare module '@tanstack/react-router' {
       path: '/contact'
       fullPath: '/contact'
       preLoaderRoute: typeof ContactRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/notice': {
+      id: '/notice'
+      path: '/notice'
+      fullPath: '/notice'
+      preLoaderRoute: typeof NoticeRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/privacy-policy': {
@@ -330,6 +350,7 @@ const rootRouteChildren: RootRouteChildren = {
   AboutRoute: AboutRoute,
   AuthRoute: AuthRoute,
   ContactRoute: ContactRoute,
+  NoticeRoute: NoticeRoute,
   PrivacyPolicyRoute: PrivacyPolicyRoute,
   RequestAQuoteRoute: RequestAQuoteRoute,
   ResetPasswordRoute: ResetPasswordRoute,

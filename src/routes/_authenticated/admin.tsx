@@ -3,6 +3,8 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { ProductImageManager } from "@/components/admin/product-image-manager";
 import { SiteSettingsManager } from "@/components/admin/site-settings-manager";
 import { TestimonialManager } from "@/components/admin/testimonial-manager";
+import { DemoBanner } from "@/components/admin/demo-banner";
+import { useDemoMode } from "@/lib/demo-mode-context";
 import { PageHeader } from "@/components/site/page-header";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -53,15 +55,15 @@ export const Route = createFileRoute("/_authenticated/admin")({
   }),
   head: () => ({
     meta: [
-      { title: "Admin — Gauge16 Hotelwares" },
+      { title: "Admin — Velora Hospitality" },
       {
         name: "description",
-        content: "Protected administration area for the Gauge16 Hotelwares website.",
+        content: "Protected administration area for the Velora Hospitality website.",
       },
-      { property: "og:title", content: "Admin — Gauge16 Hotelwares" },
+      { property: "og:title", content: "Admin — Velora Hospitality" },
       {
         property: "og:description",
-        content: "Protected administration area for the Gauge16 Hotelwares website.",
+        content: "Protected administration area for the Velora Hospitality website.",
       },
       { name: "robots", content: "noindex, nofollow" },
     ],
@@ -99,6 +101,9 @@ function AdminPage() {
   const [products, setProducts] = useState<Product[]>([]);
   const [categories, setCategories] = useState<Category[]>([]);
   const [enquiries, setEnquiries] = useState<Enquiry[]>([]);
+
+  // Demo context
+  const { isDemoMode, demoState, setDemoProducts, setDemoCategories, setDemoEnquiries, exitDemoMode } = useDemoMode();
 
   // Loading & UI state
   const [enquiriesLoading, setEnquiriesLoading] = useState(true);
@@ -175,6 +180,14 @@ function AdminPage() {
   }, [enquiries, searchFilter, statusFilter, dateFilter]);
 
   async function loadData() {
+    if (isDemoMode && demoState) {
+      setProducts(demoState.products as Product[]);
+      setCategories(demoState.categories as Category[]);
+      setEnquiries(demoState.enquiries as Enquiry[]);
+      setEnquiriesLoading(false);
+      return;
+    }
+
     const [
       { data: productData, error: productError },
       { data: categoryData, error: categoryError },
@@ -206,9 +219,13 @@ function AdminPage() {
   useEffect(() => {
     let mounted = true;
 
-    supabase.auth.getUser().then(({ data }) => {
-      if (mounted) setAdminEmail(data.user?.email ?? null);
-    });
+    if (!isDemoMode) {
+      supabase.auth.getUser().then(({ data }) => {
+        if (mounted) setAdminEmail(data.user?.email ?? null);
+      });
+    } else {
+      setAdminEmail("Demo User");
+    }
 
     loadData().finally(() => {
       if (mounted) setLoading(false);
@@ -218,6 +235,20 @@ function AdminPage() {
       mounted = false;
     };
   }, []);
+
+  // Keep local state in sync with the demo sandbox.
+  // When any demo setter (setDemoProducts, setDemoCategories, etc.) fires,
+  // the context re-derives demoState and this effect pushes the new data
+  // into the component's local state so the UI updates immediately.
+  useEffect(() => {
+    if (isDemoMode && demoState) {
+      setProducts(demoState.products as Product[]);
+      setCategories(demoState.categories as Category[]);
+      setEnquiries(demoState.enquiries as Enquiry[]);
+      setLoading(false);
+      setEnquiriesLoading(false);
+    }
+  }, [isDemoMode, demoState]);
 
   // Handle deep-link opening for enquiries once data is loaded
   useEffect(() => {
@@ -290,19 +321,35 @@ function AdminPage() {
       updated_at: new Date().toISOString(),
     };
 
-    const result = editingId
-      ? await supabase.from("products").update(payload).eq("id", editingId)
-      : await supabase.from("products").insert(payload);
+    if (isDemoMode) {
+      if (editingId) {
+        setDemoProducts((prev) =>
+          prev.map((p) => (p.id === editingId ? { ...p, ...payload } : p))
+        );
+      } else {
+        const newProduct = {
+          ...payload,
+          id: `demo-product-${Date.now()}`,
+          created_at: new Date().toISOString(),
+        } as Product;
+        setDemoProducts((prev) => [newProduct, ...prev]);
+      }
+      setSaving(false);
+    } else {
+      const result = editingId
+        ? await supabase.from("products").update(payload).eq("id", editingId)
+        : await supabase.from("products").insert(payload);
 
-    setSaving(false);
+      setSaving(false);
 
-    if (result.error) {
-      setMessage(result.error.message);
-      return;
+      if (result.error) {
+        setMessage(result.error.message);
+        return;
+      }
     }
 
     // Clean up storage for images that were removed during editing
-    if (editingId) {
+    if (editingId && !isDemoMode) {
       const removedImages = originalImagesRef.current.filter((img) => !form.images.includes(img));
       if (removedImages.length > 0) {
         deleteProductImages(removedImages).catch(() => {
@@ -311,7 +358,7 @@ function AdminPage() {
       }
     }
 
-    await loadData();
+    if (!isDemoMode) await loadData();
     setMessage(editingId ? "Product updated." : "Product added.");
     setEditingId(null);
     setForm(emptyForm);
@@ -322,21 +369,25 @@ function AdminPage() {
   async function deleteProduct(product: Product) {
     if (!window.confirm(`Delete "${product.name}"? This cannot be undone.`)) return;
 
-    const { error } = await supabase.from("products").delete().eq("id", product.id);
-    if (error) {
-      setMessage(error.message);
-      return;
+    if (isDemoMode) {
+      setDemoProducts((prev) => prev.filter((p) => p.id !== product.id));
+    } else {
+      const { error } = await supabase.from("products").delete().eq("id", product.id);
+      if (error) {
+        setMessage(error.message);
+        return;
+      }
     }
 
     // Clean up associated storage images
-    if (product.images.length > 0) {
+    if (product.images.length > 0 && !isDemoMode) {
       deleteProductImages(product.images).catch(() => {
         /* best-effort cleanup */
       });
     }
 
     if (editingId === product.id) closeForm();
-    await loadData();
+    if (!isDemoMode) await loadData();
     setMessage("Product deleted.");
   }
 
@@ -393,12 +444,18 @@ function AdminPage() {
     setCatUploading(true);
     setCatMessage(null);
     try {
-      const path = await uploadCategoryImage(file, catForm.name ? makeSlug(catForm.name) : "misc");
-      // If there was a previous storage image, queue it for cleanup
-      if (catForm.image_url && isStoragePath(catForm.image_url)) {
-        deleteCategoryImage(catForm.image_url).catch(() => {
-          /* best-effort */
-        });
+      let path: string;
+      if (isDemoMode) {
+        // Mock upload in demo mode by generating an object URL
+        path = URL.createObjectURL(file);
+      } else {
+        path = await uploadCategoryImage(file, catForm.name ? makeSlug(catForm.name) : "misc");
+        // If there was a previous storage image, queue it for cleanup
+        if (catForm.image_url && isStoragePath(catForm.image_url)) {
+          deleteCategoryImage(catForm.image_url).catch(() => {
+            /* best-effort */
+          });
+        }
       }
       setCatForm({ ...catForm, image_url: path });
     } catch (err) {
@@ -430,19 +487,36 @@ function AdminPage() {
       updated_at: new Date().toISOString(),
     };
 
-    const result = catEditingId
-      ? await supabase.from("categories").update(payload).eq("id", catEditingId)
-      : await supabase.from("categories").insert(payload);
+    if (isDemoMode) {
+      if (catEditingId) {
+        setDemoCategories((prev) =>
+          prev.map((c) => (c.id === catEditingId ? { ...c, ...payload } : c))
+        );
+      } else {
+        const newCategory = {
+          ...payload,
+          id: `demo-category-${Date.now()}`,
+          created_at: new Date().toISOString(),
+        } as Category;
+        setDemoCategories((prev) => [...prev, newCategory]);
+      }
+      setCatSaving(false);
+    } else {
+      const result = catEditingId
+        ? await supabase.from("categories").update(payload).eq("id", catEditingId)
+        : await supabase.from("categories").insert(payload);
 
-    setCatSaving(false);
+      setCatSaving(false);
 
-    if (result.error) {
-      setCatMessage(result.error.message);
-      return;
+      if (result.error) {
+        setCatMessage(result.error.message);
+        return;
+      }
     }
 
     // Clean up original storage image if it was removed or replaced
     if (
+      !isDemoMode &&
       catEditingId &&
       catOriginalImageRef.current &&
       catOriginalImageRef.current !== catForm.image_url
@@ -452,7 +526,7 @@ function AdminPage() {
       });
     }
 
-    await loadData();
+    if (!isDemoMode) await loadData();
     setCatMessage(catEditingId ? "Category updated." : "Category added.");
     closeCatForm();
   }
@@ -468,21 +542,25 @@ function AdminPage() {
       return;
     }
 
-    const { error } = await supabase.from("categories").delete().eq("id", category.id);
-    if (error) {
-      setCatMessage(error.message);
-      return;
+    if (isDemoMode) {
+      setDemoCategories((prev) => prev.filter((c) => c.id !== category.id));
+    } else {
+      const { error } = await supabase.from("categories").delete().eq("id", category.id);
+      if (error) {
+        setCatMessage(error.message);
+        return;
+      }
     }
 
     // Clean up storage image
-    if (category.image_url && isStoragePath(category.image_url)) {
+    if (!isDemoMode && category.image_url && isStoragePath(category.image_url)) {
       deleteCategoryImage(category.image_url).catch(() => {
         /* best-effort */
       });
     }
 
     if (catEditingId === category.id) closeCatForm();
-    await loadData();
+    if (!isDemoMode) await loadData();
     setCatMessage("Category deleted.");
   }
 
@@ -490,12 +568,20 @@ function AdminPage() {
 
   async function updateEnquiryStatus(id: string, newStatus: string) {
     setUpdatingStatus(true);
-    const { error } = await supabase.from("enquiries").update({ status: newStatus }).eq("id", id);
-    setUpdatingStatus(false);
+    
+    if (isDemoMode) {
+      setDemoEnquiries((prev) => 
+        prev.map((e) => (e.id === id ? { ...e, status: newStatus } : e))
+      );
+      setUpdatingStatus(false);
+    } else {
+      const { error } = await supabase.from("enquiries").update({ status: newStatus }).eq("id", id);
+      setUpdatingStatus(false);
 
-    if (error) {
-      alert("Failed to update status: " + error.message);
-      return;
+      if (error) {
+        alert("Failed to update status: " + error.message);
+        return;
+      }
     }
 
     setEnquiries((prev) => prev.map((e) => (e.id === id ? { ...e, status: newStatus } : e)));
@@ -505,7 +591,13 @@ function AdminPage() {
   }
 
   async function handleSignOut() {
-    await supabase.auth.signOut();
+    // Clear the portfolio explicit-auth flag so the login form is shown again.
+    try { sessionStorage.removeItem("admin_explicit_auth"); } catch { /* SSR / restricted */ }
+    if (isDemoMode) {
+      exitDemoMode();
+    } else {
+      await supabase.auth.signOut();
+    }
     navigate({ to: "/auth", replace: true });
   }
 
@@ -513,6 +605,7 @@ function AdminPage() {
 
   return (
     <>
+      {isDemoMode && <DemoBanner />}
       <PageHeader eyebrow="Admin" title="Administration" description="Signed-in staff area." />
 
       <main className="container-page py-10 sm:py-12 space-y-8">

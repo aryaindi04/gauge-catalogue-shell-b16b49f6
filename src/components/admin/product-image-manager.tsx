@@ -7,6 +7,8 @@ import {
   validateImageFile,
 } from "@/lib/product-images";
 
+import { useDemoMode } from "@/lib/demo-mode-context";
+
 export function ProductImageManager({
   values,
   folder,
@@ -23,6 +25,7 @@ export function ProductImageManager({
   const inputRef = useRef<HTMLInputElement>(null);
   const [uploading, setUploading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const { isDemoMode } = useDemoMode();
   const urls = useResolvedImageUrls(values);
 
   async function handleFiles(fileList: FileList | null) {
@@ -50,7 +53,12 @@ export function ProductImageManager({
 
     for (const file of accepted) {
       try {
-        const path = await uploadProductImage(file, folder);
+        let path: string;
+        if (isDemoMode) {
+          path = URL.createObjectURL(file);
+        } else {
+          path = await uploadProductImage(file, folder);
+        }
         uploaded.push(path);
         onUploaded?.(path);
       } catch (uploadError) {

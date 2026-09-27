@@ -85,11 +85,11 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "Gauge16 Hotelwares — B2B Hotel Supplies" },
+      { title: "Velora Hospitality — B2B Hotel Supplies" },
       {
         name: "description",
         content:
-          "Gauge16 Hotelwares LLP supplies tableware, buffet equipment, linen and guest amenities to hotels, restaurants and caterers.",
+          "Velora Hospitality supplies tableware, buffet equipment, linen and guest amenities to hotels, restaurants and caterers.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
@@ -125,6 +125,8 @@ function RootShell({ children }: { children: ReactNode }) {
   );
 }
 
+import { DemoModeProvider } from "@/lib/demo-mode-context";
+
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
 
@@ -135,46 +137,48 @@ function RootComponent() {
       const target = (e.target as Element).closest('button, a, [role="button"], .group\\/btn');
       if (!target) return;
       activeTouchElement = target as HTMLElement;
-      activeTouchElement.classList.add('touch-hover');
+      activeTouchElement.classList.add("touch-hover");
     };
 
     const handleTouchEnd = () => {
       if (activeTouchElement) {
         const el = activeTouchElement;
         setTimeout(() => {
-          el.classList.remove('touch-hover');
+          el.classList.remove("touch-hover");
         }, 50);
         activeTouchElement = null;
       }
     };
 
-    document.addEventListener('touchstart', handleTouchStart, { passive: true });
-    document.addEventListener('touchend', handleTouchEnd, { passive: true });
-    document.addEventListener('touchcancel', handleTouchEnd, { passive: true });
-    
+    document.addEventListener("touchstart", handleTouchStart, { passive: true });
+    document.addEventListener("touchend", handleTouchEnd, { passive: true });
+    document.addEventListener("touchcancel", handleTouchEnd, { passive: true });
+
     return () => {
-      document.removeEventListener('touchstart', handleTouchStart);
-      document.removeEventListener('touchend', handleTouchEnd);
-      document.removeEventListener('touchcancel', handleTouchEnd);
+      document.removeEventListener("touchstart", handleTouchStart);
+      document.removeEventListener("touchend", handleTouchEnd);
+      document.removeEventListener("touchcancel", handleTouchEnd);
     };
   }, []);
 
   return (
     <QueryClientProvider client={queryClient}>
       <SiteSettingsProvider>
-        <GlobalErrorBoundary>
-          <RouteProgress />
-          <SkipLink />
-          <div className="flex min-h-screen flex-col">
-            <SiteHeader />
-            <main id="main-content" tabIndex={-1} className="flex-1 outline-none">
-              {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
-              <Outlet />
-            </main>
-            <SiteFooter />
-          </div>
-          <Toaster />
-        </GlobalErrorBoundary>
+        <DemoModeProvider>
+          <GlobalErrorBoundary>
+            <RouteProgress />
+            <SkipLink />
+            <div className="flex min-h-screen flex-col">
+              <SiteHeader />
+              <main id="main-content" tabIndex={-1} className="flex-1 outline-none">
+                {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
+                <Outlet />
+              </main>
+              <SiteFooter />
+            </div>
+            <Toaster />
+          </GlobalErrorBoundary>
+        </DemoModeProvider>
       </SiteSettingsProvider>
     </QueryClientProvider>
   );

@@ -25,13 +25,13 @@ export const Route = createFileRoute("/products/")({
 
   head: () => ({
     meta: [
-      { title: "Products — Gauge16 Hotelwares Catalogue" },
+      { title: "Products — Velora Hospitality Catalogue" },
       {
         name: "description",
         content:
-          "Search the Gauge16 hotelware catalogue: tableware and crockery, buffet and service equipment, linen and towels, and guest amenities.",
+          "Search the Velora hotelware catalogue: tableware and crockery, buffet and service equipment, linen and towels, and guest amenities.",
       },
-      { property: "og:title", content: "Products — Gauge16 Hotelwares Catalogue" },
+      { property: "og:title", content: "Products — Velora Hospitality Catalogue" },
       {
         property: "og:description",
         content: "Search hotelware by category and request a quote for your requirement.",
