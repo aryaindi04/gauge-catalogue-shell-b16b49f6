@@ -108,15 +108,11 @@ function TestimonialCarousel({ testimonials }: { testimonials: Testimonial[] }) 
   return (
     <div
       className="relative w-full"
-      onPointerEnter={(e) => {
-        if (e.pointerType === "mouse") setIsHovered(true);
-      }}
-      onPointerLeave={(e) => {
-        if (e.pointerType === "mouse") setIsHovered(false);
-      }}
-      onPointerDown={() => setIsHovered(true)}
-      onPointerUp={() => setIsHovered(false)}
-      onPointerCancel={() => setIsHovered(false)}
+      onMouseEnter={() => setIsHovered(true)}
+      onMouseLeave={() => setIsHovered(false)}
+      onTouchStart={() => setIsHovered(true)}
+      onTouchEnd={() => setIsHovered(false)}
+      onTouchCancel={() => setIsHovered(false)}
     >
       <Carousel setApi={setApi} opts={{ align: "start", loop: true }} className="w-full">
         <CarouselContent className="-ml-4 md:-ml-6">
