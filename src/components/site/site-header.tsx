@@ -10,6 +10,7 @@ const navItems = [
   { to: "/products", label: "Products" },
   { to: "/about", label: "About" },
   { to: "/contact", label: "Contact" },
+  { to: "/admin", label: "Admin" },
 ] as const;
 
 function Wordmark() {
@@ -82,7 +83,7 @@ export function SiteHeader() {
                 ))}
                 <Button
                   asChild
-                  className="mt-6 bg-[#FFC300] text-[#000814] border border-[#000814] hover:bg-[#000814] hover:text-[#FFFFFF] transition-colors duration-200 ease-out"
+                  className="mt-4 bg-[#FFC300] text-[#000814] border border-[#000814] hover:bg-[#000814] hover:text-[#FFFFFF] transition-colors duration-200 ease-out"
                 >
                   <Link to="/request-a-quote" onClick={() => setOpen(false)}>
                     Request a Quote
