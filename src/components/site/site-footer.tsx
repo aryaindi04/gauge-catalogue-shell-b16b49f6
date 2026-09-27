@@ -41,8 +41,8 @@ export function SiteFooter() {
           </nav>
         </Reveal>
 
-        <Reveal direction="up" delay={0.2}>
-          <div>
+        <Reveal direction="up" delay={0.2} className="min-w-0">
+          <div className="break-words">
             <h2 className="text-sm font-semibold">Contact</h2>
             <ul className="mt-4 space-y-3 text-sm text-muted-foreground">
               <li className="flex gap-2">
@@ -67,7 +67,7 @@ export function SiteFooter() {
               </li>
               <li className="flex gap-2">
                 <Mail className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
-                <a href={`mailto:${siteSettings.email}`} className="hover:text-foreground">
+                <a href={`mailto:${siteSettings.email}`} className="hover:text-foreground break-all">
                   {siteSettings.email}
                 </a>
               </li>
@@ -88,8 +88,8 @@ export function SiteFooter() {
           </div>
         </Reveal>
 
-        <Reveal direction="up" delay={0.3}>
-          <div className="col-span-2 md:col-span-4 lg:col-span-1">
+        <Reveal direction="up" delay={0.3} className="min-w-0">
+          <div>
             <h2 className="text-sm font-semibold">Visit</h2>
             <ul className="mt-4 space-y-3 text-sm text-muted-foreground">
               <li className="flex gap-2">
