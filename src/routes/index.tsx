@@ -317,6 +317,8 @@ function HeroCategoryCarousel({ categories }: { categories: Category[] }) {
                           <img
                             src={category.image}
                             alt={category.name}
+                            fetchPriority="high"
+                            loading="eager"
                             className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
                           />
                           <div className="absolute bottom-0 left-0 right-0 h-[25%] bg-gradient-to-t from-white to-transparent pointer-events-none" />
